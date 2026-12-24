@@ -2,8 +2,8 @@ packages:
   - "apps/*"
   - "packages/*"
   - "contracts"
-onlyBuiltDependencies:
-  - esbuild
-  - ffmpeg-static
-  - keccak
-  - secp256k1
+allowBuilds:
+  esbuild: true
+  ffmpeg-static: true
+  keccak: true
+  secp256k1: true
