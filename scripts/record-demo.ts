@@ -140,7 +140,8 @@ async function main() {
 
   const say = async (text: string, pauseMs = 3500) => {
     pushCaption(text);
-    await Promise.all([setCaption(desktop, text).catch(() => {}), setCaption(mobile, text).catch(() => {})]);
+    // Keep caption overlay on the wide desktop viewport only so mobile wallet UI stays completely unobstructed
+    await setCaption(desktop, text).catch(() => {});
     await desktop.waitForTimeout(pauseMs);
   };
 
@@ -148,16 +149,16 @@ async function main() {
     // 1. Landing Page
     await desktop.goto(`${BASE_URL}/`);
     await mobile.goto(`${BASE_URL}/wallet`);
-    await say("Gates ask for ID photocopies. TapTrust proves a claim, never your identity.", 5000);
     await desktop.screenshot({ path: path.join(shotDir, "01-landing.png") });
+    await say("Gates ask for ID photocopies. TapTrust proves a claim, never your identity.", 5000);
 
     // 2. Owner Dashboard & Hostel Gate Policy
     await desktop.goto(`${BASE_URL}/owner`);
     await desktop.locator("#owner-passcode").fill(process.env.OWNER_PASSCODE || "demo1234");
     await desktop.getByRole("button", { name: /Sign in as Owner/i }).click();
     await desktop.waitForURL(/\/owner\/devices/);
-    await say("Owner dashboard: Hostel Gate A requires age 18+ and group hostel-a.", 4500);
     await desktop.screenshot({ path: path.join(shotDir, "02-owner-devices.png") });
+    await say("Owner dashboard: Hostel Gate A requires age 18+ and group hostel-a.", 4500);
 
     // 3. Pair Simulated Reader
     await desktop.goto(`${BASE_URL}/sim/reader/dev_hostel_gate`);
