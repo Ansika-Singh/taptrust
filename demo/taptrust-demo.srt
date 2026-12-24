@@ -1,0 +1,59 @@
+1
+00:00:01,541 --> 00:00:07,670
+Gates ask for ID photocopies. TapTrust proves a claim, never your identity.
+
+2
+00:00:07,670 --> 00:00:14,507
+Owner dashboard: Hostel Gate A requires age 18+ and group hostel-a.
+
+3
+00:00:14,507 --> 00:00:20,254
+Simulated reader paired using one-time code GATEA001.
+
+4
+00:00:20,254 --> 00:00:27,858
+Wallet imports sample e-KYC for Aarav — XMLDSig verified, Aadhaar number never stored.
+
+5
+00:00:27,858 --> 00:00:32,326
+Aarav accepts hostel-a invite and stores a signed access grant.
+
+6
+00:00:32,326 --> 00:00:39,083
+Consent screen: shows exactly what will and will NOT be disclosed.
+
+7
+00:00:39,083 --> 00:00:47,529
+GRANTED — Door unlocks offline with zero personal identity revealed!
+
+8
+00:00:47,529 --> 00:00:52,161
+Meera (17) -> DENIED (ERR_CLAIM_FAIL): age requirement not met.
+
+9
+00:00:52,161 --> 00:00:56,329
+Offline mode: reader verifies from cached signed policy while network is down.
+
+10
+00:00:56,329 --> 00:01:05,681
+Network restored: queued hash-chained events sync automatically.
+
+11
+00:01:05,681 --> 00:01:09,757
+Smart Locker 07: metered session started at ₹2/min.
+
+12
+00:01:09,757 --> 00:01:17,129
+Mock UPI payment (no money moves) -> server-signed ttr1 receipt issued.
+
+13
+00:01:17,129 --> 00:01:22,320
+Audit log: client-side Merkle inclusion proof VERIFIED ✔.
+
+14
+00:01:22,320 --> 00:01:27,071
+Simulate tampering -> verification instantly catches TAMPER DETECTED ✘!
+
+15
+00:01:27,071 --> 00:01:31,609
+TapTrust by Team Dreamers (Ansika Singh, Bishnu Kumar Sardar) · CIT Bengaluru.

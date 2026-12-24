@@ -12,7 +12,7 @@ Physical access gates, hostel turnstiles, lockers, and shared labs routinely dem
 
 - **One-line pitch:** *A consent-first identity wallet that lets a phone prove a claim ("18+ and a registered member") to an ESP32-class reader — opening a door, unlocking a locker, or starting a metered charger — with tamper-evident logs anchored on-chain, without the device ever seeing who you are.*
 - **GitHub Repository:** https://github.com/Ansika-Singh/taptrust
-- **Live Demo (Vercel):** https://taptrust-ansika2004s-projects.vercel.app
+- **Live Demo (Vercel):** https://taptrust-wine.vercel.app
 - **Demo Video:** `demo/taptrust-demo.mp4` (with `demo/taptrust-demo.srt` captions & `docs/DEMO_SCRIPT.md` narration)
 
 > **Disclaimer:** Prototype built for a hackathon. Uses synthetic sample data. Not affiliated with UIDAI or the Government of India.

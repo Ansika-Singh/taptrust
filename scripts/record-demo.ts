@@ -1,5 +1,5 @@
 import { chromium } from "@playwright/test";
-import { execSync } from "node:child_process";
+import { execSync, spawn, type ChildProcess } from "node:child_process";
 import * as fs from "node:fs";
 import * as path from "node:path";
 
@@ -55,6 +55,7 @@ async function setCaption(page: import("@playwright/test").Page, text: string) {
         fontWeight: "600",
         textAlign: "center",
         boxShadow: "0 8px 30px rgba(0,0,0,0.6)",
+        pointerEvents: "none",
       });
       document.body.appendChild(bar);
     }
@@ -78,6 +79,36 @@ async function main() {
   fs.mkdirSync(shotDir, { recursive: true });
 
   console.log(`Recording TapTrust demo against: ${BASE_URL}`);
+  let localServer: ChildProcess | null = null;
+  if (useLocal) {
+    let healthy = false;
+    try {
+      const r = await fetch(`${BASE_URL}/api/health`);
+      healthy = r.ok;
+    } catch {
+      healthy = false;
+    }
+    if (!healthy) {
+      console.log("Starting local production server for demo recording...");
+      localServer = spawn("pnpm", ["--filter", "@taptrust/web", "start"], {
+        shell: true,
+        stdio: "ignore",
+      });
+      for (let i = 0; i < 40; i++) {
+        try {
+          const r = await fetch(`${BASE_URL}/api/health`);
+          if (r.ok) {
+            healthy = true;
+            break;
+          }
+        } catch {
+          // retry
+        }
+        await new Promise((r) => setTimeout(r, 500));
+      }
+      if (!healthy) throw new Error("Local server failed to start on port 3000.");
+    }
+  }
   const browser = await chromium.launch({ headless: true, slowMo: 80 });
   const t0 = Date.now();
   const captions: CaptionEntry[] = [];
@@ -176,6 +207,10 @@ async function main() {
 
     // 7. Meera (17) -> DENIED ERR_CLAIM_FAIL
     await mobile.goto(`${BASE_URL}/wallet/onboard`);
+    if (await mobile.locator("#onboard-pin").isVisible({ timeout: 1500 }).catch(() => false)) {
+      await mobile.locator("#onboard-pin").fill("1234");
+      await mobile.getByRole("button", { name: /Create Encrypted Keypair|Unlock & Continue/i }).click();
+    }
     await mobile.getByRole("button", { name: /Meera Nair/i }).click();
     await mobile.waitForTimeout(500);
     await mobile.getByRole("button", { name: /Verify XMLDSig & Issue Credential/i }).click();
@@ -204,6 +239,10 @@ async function main() {
     }
     await desktop.waitForTimeout(1500);
     await mobile.goto(`${BASE_URL}/wallet/onboard`);
+    if (await mobile.locator("#onboard-pin").isVisible({ timeout: 1500 }).catch(() => false)) {
+      await mobile.locator("#onboard-pin").fill("1234");
+      await mobile.getByRole("button", { name: /Create Encrypted Keypair|Unlock & Continue/i }).click();
+    }
     await mobile.getByRole("button", { name: /Aarav Rao/i }).click();
     await mobile.waitForTimeout(500);
     await mobile.getByRole("button", { name: /Verify XMLDSig & Issue Credential/i }).click();
@@ -243,6 +282,16 @@ async function main() {
     await desktopCtx.close();
     await mobileCtx.close();
     await browser.close();
+    if (localServer) {
+      try {
+        localServer.kill("SIGTERM");
+        if (process.platform === "win32" && localServer.pid) {
+          execSync(`taskkill /pid ${localServer.pid} /T /F`, { stdio: "ignore" });
+        }
+      } catch {
+        // ignore
+      }
+    }
 
     // Write SRT captions
     const srt = captions
