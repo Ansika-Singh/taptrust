@@ -70,4 +70,4 @@ jobs:
         run: pio test -e native
       - name: Compile ESP32 firmware
         working-directory: firmware/taptrust-reader
-        run: pio run
+        run: pio run -e esp32dev

@@ -26,7 +26,7 @@ export default defineConfig({
     ? {}
     : {
         webServer: {
-          command: "pnpm --filter @taptrust/web start",
+          command: "node apps/web/node_modules/next/dist/bin/next start apps/web --port 3000",
           url: `${baseURL}/api/health`,
           reuseExistingServer: !process.env.CI,
           timeout: 120_000,
