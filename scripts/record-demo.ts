@@ -62,6 +62,14 @@ async function setCaption(page: import("@playwright/test").Page, text: string) {
   }, text);
 }
 
+async function unlockIfPrompted(page: import("@playwright/test").Page) {
+  const unlockBtn = page.getByRole("button", { name: /^Unlock$/i });
+  if (await unlockBtn.isVisible({ timeout: 1500 }).catch(() => false)) {
+    await page.locator('input[type="password"]').fill("1234");
+    await unlockBtn.click();
+  }
+}
+
 async function main() {
   const demoDir = path.resolve(process.cwd(), "demo");
   const rawDir = path.join(demoDir, "raw");
@@ -148,6 +156,7 @@ async function main() {
 
     // 5. Accept Invite Grant
     await mobile.goto(`${BASE_URL}/wallet/join?token=INV-HOSTEL-DEMO`);
+    await unlockIfPrompted(mobile);
     await mobile.getByRole("button", { name: /Accept & Store Grant/i }).click();
     await mobile.waitForSelector("text=Grant Received!");
     await say("Aarav accepts hostel-a invite and stores a signed access grant.", 3500);
@@ -155,6 +164,7 @@ async function main() {
     // 6. Present Pass + Consent Screen -> GRANTED
     const code1 = (await desktop.getByTestId("relay-code-display").innerText()).trim();
     await mobile.goto(`${BASE_URL}/wallet/present?code=${code1}`);
+    await unlockIfPrompted(mobile);
     await mobile.getByRole("button", { name: /Verify Reader & Review Request/i }).click();
     await mobile.waitForSelector("text=This device WILL learn:");
     await mobile.screenshot({ path: path.join(shotDir, "04-wallet-consent.png") });
@@ -173,6 +183,7 @@ async function main() {
     await mobile.getByRole("button", { name: /Go to Wallet/i }).click();
     const code2 = (await desktop.getByTestId("relay-code-display").innerText()).trim();
     await mobile.goto(`${BASE_URL}/wallet/present?code=${code2}`);
+    await unlockIfPrompted(mobile);
     await mobile.getByRole("button", { name: /Verify Reader & Review Request/i }).click();
     await mobile.getByRole("button", { name: /Approve & Send/i }).click();
     await desktop.waitForSelector("text=ERR_CLAIM_FAIL");
@@ -199,6 +210,7 @@ async function main() {
     await mobile.waitForSelector("text=Signature Verified!");
     const lockCode = (await desktop.getByTestId("relay-code-display").innerText()).trim();
     await mobile.goto(`${BASE_URL}/wallet/present?code=${lockCode}`);
+    await unlockIfPrompted(mobile);
     await mobile.getByRole("button", { name: /Verify Reader & Review Request/i }).click();
     await mobile.getByRole("button", { name: /Approve & Send/i }).click();
     await desktop.waitForSelector("text=GRANTED");

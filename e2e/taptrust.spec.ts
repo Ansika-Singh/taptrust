@@ -7,13 +7,22 @@ async function ownerLogin(page: import("@playwright/test").Page) {
   await expect(page).toHaveURL(/\/owner\/devices/);
 }
 
+async function unlockIfPrompted(page: import("@playwright/test").Page) {
+  const unlockBtn = page.getByRole("button", { name: /^Unlock$/i });
+  if (await unlockBtn.isVisible({ timeout: 1500 }).catch(() => false)) {
+    const pw = page.locator('input[type="password"]');
+    await pw.fill("1234");
+    await unlockBtn.click();
+  }
+}
+
 async function onboardPersona(
   page: import("@playwright/test").Page,
   persona: "Aarav Rao" | "Meera Nair" | "Kabir Shah",
 ) {
   await page.goto("/wallet/onboard");
   const pinInput = page.locator("#onboard-pin");
-  if (await pinInput.isVisible().catch(() => false)) {
+  if (await pinInput.isVisible({ timeout: 1500 }).catch(() => false)) {
     await pinInput.fill("1234");
     await page.getByRole("button", { name: /Create Encrypted Keypair|Unlock & Continue/i }).click();
   }
@@ -23,6 +32,19 @@ async function onboardPersona(
   await expect(page.getByText(/Signature Verified!/i)).toBeVisible();
   await page.getByRole("button", { name: /Go to Wallet/i }).click();
   await expect(page.getByText(persona)).toBeVisible();
+}
+
+async function presentCode(
+  walletPage: import("@playwright/test").Page,
+  code: string,
+) {
+  await walletPage.goto(`/wallet/present?code=${code}`);
+  await unlockIfPrompted(walletPage);
+  await walletPage.getByRole("button", { name: /Verify Reader & Review Request/i }).click();
+  await expect(walletPage.getByText(/This device WILL learn/i)).toBeVisible();
+  await expect(walletPage.getByText(/This device will NOT learn/i)).toBeVisible();
+  await walletPage.getByRole("button", { name: /Approve & Send/i }).click();
+  await expect(walletPage.getByText(/Pass Submitted!/i)).toBeVisible();
 }
 
 test.describe("TapTrust End-to-End Flows (PART K)", () => {
@@ -49,7 +71,7 @@ test.describe("TapTrust End-to-End Flows (PART K)", () => {
       // Pair Hostel Gate A simulated reader
       await readerPage.goto("/sim/reader/dev_hostel_gate");
       const pairBtn = readerPage.getByRole("button", { name: /Pair Reader/i });
-      if (await pairBtn.isVisible().catch(() => false)) {
+      if (await pairBtn.isVisible({ timeout: 2000 }).catch(() => false)) {
         await readerPage.locator("#pair-code").fill("GATEA001");
         await pairBtn.click();
       }
@@ -58,31 +80,25 @@ test.describe("TapTrust End-to-End Flows (PART K)", () => {
 
       // (1) Onboard Aarav Rao
       await onboardPersona(walletPage, "Aarav Rao");
-      await expect(walletPage.getByText(/SAMPLE DATA/i)).toBeVisible();
+      await expect(walletPage.getByText("SAMPLE DATA", { exact: true })).toBeVisible();
       await expect(walletPage.getByText(/XXXX-XXXX-0000/i)).toBeVisible();
 
       // (2) Accept hostel-a invite grant
       await walletPage.goto("/wallet/join?token=INV-HOSTEL-DEMO");
+      await unlockIfPrompted(walletPage);
       await walletPage.getByRole("button", { name: /Accept & Store Grant/i }).click();
       await expect(walletPage.getByText(/Grant Received!/i)).toBeVisible();
 
       // Present pass to reader -> GRANTED
       const code1 = (await readerPage.getByTestId("relay-code-display").innerText()).trim();
-      await walletPage.goto(`/wallet/present?code=${code1}`);
-      await walletPage.getByRole("button", { name: /Verify Reader & Review Request/i }).click();
-      await expect(walletPage.getByText(/This device WILL learn/i)).toBeVisible();
-      await expect(walletPage.getByText(/This device will NOT learn/i)).toBeVisible();
-      await walletPage.getByRole("button", { name: /Approve & Send/i }).click();
-      await expect(walletPage.getByText(/Pass Submitted!/i)).toBeVisible();
+      await presentCode(walletPage, code1);
       await expect(readerPage.getByTestId("reader-result")).toContainText("GRANTED");
       await expect(readerPage.getByTestId("reader-result")).toContainText("OK");
 
       // (3) Meera (17) -> DENIED ERR_CLAIM_FAIL
       await onboardPersona(walletPage, "Meera Nair");
       const code2 = (await readerPage.getByTestId("relay-code-display").innerText()).trim();
-      await walletPage.goto(`/wallet/present?code=${code2}`);
-      await walletPage.getByRole("button", { name: /Verify Reader & Review Request/i }).click();
-      await walletPage.getByRole("button", { name: /Approve & Send/i }).click();
+      await presentCode(walletPage, code2);
       await expect(readerPage.getByTestId("reader-result")).toContainText("DENIED");
       await expect(readerPage.getByTestId("reader-result")).toContainText("ERR_CLAIM_FAIL");
 
@@ -91,9 +107,7 @@ test.describe("TapTrust End-to-End Flows (PART K)", () => {
       const kabirPage = await freshKabirCtx.newPage();
       await onboardPersona(kabirPage, "Kabir Shah");
       const code3 = (await readerPage.getByTestId("relay-code-display").innerText()).trim();
-      await kabirPage.goto(`/wallet/present?code=${code3}`);
-      await kabirPage.getByRole("button", { name: /Verify Reader & Review Request/i }).click();
-      await kabirPage.getByRole("button", { name: /Approve & Send/i }).click();
+      await presentCode(kabirPage, code3);
       await expect(readerPage.getByTestId("reader-result")).toContainText("DENIED");
       await expect(readerPage.getByTestId("reader-result")).toContainText("ERR_GRANT_MISSING");
       await freshKabirCtx.close();
@@ -111,9 +125,7 @@ test.describe("TapTrust End-to-End Flows (PART K)", () => {
       await readerPage.getByRole("button", { name: /Refresh Policy/i }).click();
       await expect(readerPage.getByText(/Policy refreshed/i)).toBeVisible();
       const code4 = (await readerPage.getByTestId("relay-code-display").innerText()).trim();
-      await walletPage.goto(`/wallet/present?code=${code4}`);
-      await walletPage.getByRole("button", { name: /Verify Reader & Review Request/i }).click();
-      await walletPage.getByRole("button", { name: /Approve & Send/i }).click();
+      await presentCode(walletPage, code4);
       await expect(readerPage.getByTestId("reader-result")).toContainText("DENIED");
       await expect(readerPage.getByTestId("reader-result")).toContainText("ERR_REVOKED");
 
@@ -137,7 +149,7 @@ test.describe("TapTrust End-to-End Flows (PART K)", () => {
     try {
       await readerPage.goto("/sim/reader/dev_locker_07");
       const pairBtn = readerPage.getByRole("button", { name: /Pair Reader/i });
-      if (await pairBtn.isVisible().catch(() => false)) {
+      if (await pairBtn.isVisible({ timeout: 2000 }).catch(() => false)) {
         await readerPage.locator("#pair-code").fill("LOCKR007");
         await pairBtn.click();
       }
@@ -145,9 +157,7 @@ test.describe("TapTrust End-to-End Flows (PART K)", () => {
 
       await onboardPersona(walletPage, "Aarav Rao");
       const code = (await readerPage.getByTestId("relay-code-display").innerText()).trim();
-      await walletPage.goto(`/wallet/present?code=${code}`);
-      await walletPage.getByRole("button", { name: /Verify Reader & Review Request/i }).click();
-      await walletPage.getByRole("button", { name: /Approve & Send/i }).click();
+      await presentCode(walletPage, code);
 
       await expect(readerPage.getByTestId("reader-result")).toContainText("GRANTED");
       await readerPage.getByRole("button", { name: /End Session & Bill/i }).click();
