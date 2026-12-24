@@ -15,6 +15,11 @@ declare global {
 }
 
 function resolvePgliteDir(): string {
+  if (process.env.VERCEL) {
+    const dir = "/tmp/taptrust-pglite";
+    fs.mkdirSync(dir, { recursive: true });
+    return dir;
+  }
   // Walk up to monorepo root if running inside apps/web
   const cwd = process.cwd();
   const rootCandidate = fs.existsSync(path.join(cwd, "pnpm-workspace.yaml"))
