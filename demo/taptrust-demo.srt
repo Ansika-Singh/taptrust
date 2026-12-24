@@ -1,59 +1,123 @@
 1
-00:00:00,927 --> 00:00:06,456
-Gates ask for ID photocopies. TapTrust proves a claim, never your identity.
+00:00:01,585 --> 00:00:07,822
+Welcome to TapTrust — consent-first identity for smart physical access.
 
 2
-00:00:06,456 --> 00:00:12,930
-Owner dashboard: Hostel Gate A requires age 18+ and group hostel-a.
+00:00:07,822 --> 00:00:13,582
+The problem vs TapTrust: prove a claim without photocopying your ID.
 
 3
-00:00:12,930 --> 00:00:18,324
-Simulated reader paired using one-time code GATEA001.
+00:00:13,582 --> 00:00:19,343
+Three simple steps: verify once, consent before tapping, verify offline.
 
 4
-00:00:18,324 --> 00:00:25,249
-Wallet imports sample e-KYC for Aarav — XMLDSig verified, Aadhaar number never stored.
+00:00:19,343 --> 00:00:25,514
+Four seeded live scenarios: Hostel Gate, Smart Locker, EV Charger, Lab Kit.
 
 5
-00:00:25,249 --> 00:00:29,454
-Aarav accepts hostel-a invite and stores a signed access grant.
+00:00:25,514 --> 00:00:29,130
+Security architecture, honest prototype disclosures, and required disclaimer.
 
 6
-00:00:29,454 --> 00:00:36,066
-Consent screen: shows exactly what will and will NOT be disclosed.
+00:00:29,130 --> 00:00:32,210
+Owner Console: passcode login with HMAC-signed HttpOnly session cookie.
 
 7
-00:00:36,066 --> 00:00:43,069
-GRANTED — Door unlocks offline with zero personal identity revealed!
+00:00:32,210 --> 00:00:35,985
+Owner Devices: live stats, policy versions, and pairing codes for all 4 readers.
 
 8
-00:00:43,069 --> 00:00:47,690
-Meera (17) -> DENIED (ERR_CLAIM_FAIL): age requirement not met.
+00:00:35,985 --> 00:00:39,804
+Policy editor for Hostel Gate A: 18+ AND hostel-a grant, plus remote commands.
 
 9
-00:00:47,690 --> 00:00:51,827
-Offline mode: reader verifies from cached signed policy while network is down.
+00:00:39,804 --> 00:00:44,702
+Simulated Edge Readers: browser simulator running the same core verifyPass() as ESP32.
 
 10
-00:00:51,827 --> 00:00:59,411
-Network restored: queued hash-chained events sync automatically.
+00:00:44,702 --> 00:00:47,917
+Hostel Gate A paired! Live relay code and QR challenge generated.
 
 11
-00:00:59,411 --> 00:01:03,141
-Smart Locker 07: metered session started at ₹2/min.
+00:00:47,917 --> 00:00:52,640
+Wallet PWA: set PIN, encrypt Ed25519 keypair in IndexedDB, import Aarav's e-KYC.
 
 12
-00:01:03,141 --> 00:01:10,107
-Mock UPI payment (no money moves) -> server-signed ttr1 receipt issued.
+00:00:52,640 --> 00:00:57,300
+XMLDSig verified! Only derived claims stored — Aadhaar number never kept.
 
 13
-00:01:10,107 --> 00:01:15,135
-Audit log: client-side Merkle inclusion proof VERIFIED ✔.
+00:00:57,300 --> 00:01:03,550
+Owner invite accepted — Aarav receives a signed hostel-a access grant.
 
 14
-00:01:15,135 --> 00:01:19,857
-Simulate tampering -> verification instantly catches TAMPER DETECTED ✘!
+00:01:03,550 --> 00:01:09,284
+Consent screen: clearly shows what the door WILL learn and will NOT learn.
 
 15
-00:01:19,857 --> 00:01:24,381
-TapTrust by Team Dreamers (Ansika Singh, Bishnu Kumar Sardar) · CIT Bengaluru.
+00:01:09,284 --> 00:01:19,150
+GRANTED (OK) — door unlocks offline with zero personal identity revealed!
+
+16
+00:01:19,150 --> 00:01:28,921
+Meera (17) -> DENIED (ERR_CLAIM_FAIL): ageOver18 requirement not met.
+
+17
+00:01:28,921 --> 00:01:39,493
+Kabir (24, no grant) -> DENIED (ERR_GRANT_MISSING): missing hostel-a grant.
+
+18
+00:01:39,493 --> 00:01:43,605
+Owner revoked Aarav's grant -> reader refreshes -> DENIED (ERR_REVOKED)!
+
+19
+00:01:43,605 --> 00:01:47,120
+Offline mode: reader verifies from cached policy while network is disconnected.
+
+20
+00:01:47,120 --> 00:01:50,481
+Network restored: queued hash-chained events sync automatically.
+
+21
+00:01:50,481 --> 00:01:58,175
+Wallet History: holder sees local receipts of every claim shared vs withheld.
+
+22
+00:01:58,175 --> 00:02:01,761
+Smart Locker 07: metered session starts automatically at ₹2/min (min ₹5).
+
+23
+00:02:01,761 --> 00:02:05,485
+Mock UPI payment (no real money moves) with QR code for taptrust@mock.
+
+24
+00:02:05,485 --> 00:02:09,184
+Payment confirmed -> server-signed ttr1 receipt issued and hash logged!
+
+25
+00:02:09,184 --> 00:02:14,170
+Owner Revenue: integer-paise totals, closed sessions, and payment references.
+
+26
+00:02:14,170 --> 00:02:18,202
+Audit & Proofs: batch anchored to Merkle root — inclusion proof VERIFIED ✔.
+
+27
+00:02:18,202 --> 00:02:23,884
+Simulate tampering -> verification instantly catches TAMPER DETECTED ✘!
+
+28
+00:02:23,884 --> 00:02:27,283
+Every log row stores only an unlinkable per-device pseudonym — zero PII.
+
+29
+00:02:27,283 --> 00:02:32,834
+Public Verifier: anyone can verify Merkle inclusion proofs 100% client-side.
+
+30
+00:02:32,834 --> 00:02:36,548
+Full documentation, API reference, threat model, and ESP32 firmware included.
+
+31
+00:02:36,548 --> 00:02:40,754
+TapTrust · Team Dreamers (Ansika Singh, Bishnu Kumar Sardar) · CIT Bengaluru.
