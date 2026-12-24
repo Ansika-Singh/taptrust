@@ -108,6 +108,9 @@ inline VerifyReason evaluate_pass(
   // 1. Pass signature
   if (!pass.pass_sig_ok) return VerifyReason::ERR_SIG_PASS;
 
+  // Unknown clock fails closed with ERR_STALE_POLICY (per PART H2)
+  if (now_sec <= 0) return VerifyReason::ERR_STALE_POLICY;
+
   // 2. Audience, nonce, replay, expiration
   if (pass.aud != policy.device_id) return VerifyReason::ERR_AUD;
   if (pass.nonce != expected_nonce) return VerifyReason::ERR_NONCE;
@@ -116,9 +119,8 @@ inline VerifyReason evaluate_pass(
     return VerifyReason::ERR_EXPIRED;
   }
 
-  // 3. Policy & revocation freshness (unknown time also fails closed)
-  if (now_sec <= 0 ||
-      now_sec - policy.issued_at > policy.offline_max_age_sec ||
+  // 3. Policy & revocation freshness
+  if (now_sec - policy.issued_at > policy.offline_max_age_sec ||
       now_sec - policy.revocation_issued_at > policy.offline_max_age_sec) {
     return VerifyReason::ERR_STALE_POLICY;
   }
