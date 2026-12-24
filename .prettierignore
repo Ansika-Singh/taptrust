@@ -1,0 +1,11 @@
+node_modules
+.next
+dist
+coverage
+artifacts
+cache
+typechain-types
+demo/*.mp4
+demo/*.webm
+pnpm-lock.yaml
+docs/*.pdf

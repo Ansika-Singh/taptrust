@@ -1,0 +1,12 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "module": "CommonJS",
+    "moduleResolution": "node",
+    "outDir": "./dist",
+    "noEmit": true,
+    "noUncheckedIndexedAccess": false
+  },
+  "include": ["./scripts/**/*.ts", "./test/**/*.ts", "./hardhat.config.ts"],
+  "exclude": ["typechain-types", "artifacts", "cache"]
+}

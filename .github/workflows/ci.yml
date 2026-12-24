@@ -1,0 +1,72 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: "pnpm"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Unit tests (core + web)
+        run: pnpm test
+
+      - name: Contract tests
+        run: pnpm contracts:test
+
+      - name: Build
+        run: pnpm build
+        env:
+          CHAIN_MODE: simulated
+          PAYMENT_PROVIDER: mock
+
+      - name: Install Playwright Chromium
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: E2E tests
+        run: pnpm e2e
+        env:
+          CHAIN_MODE: simulated
+          PAYMENT_PROVIDER: mock
+          OWNER_PASSCODE: demo1234
+
+  firmware:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install PlatformIO
+        run: pip install platformio
+      - name: Native vector tests
+        working-directory: firmware/taptrust-reader
+        run: pio test -e native
+      - name: Compile ESP32 firmware
+        working-directory: firmware/taptrust-reader
+        run: pio run

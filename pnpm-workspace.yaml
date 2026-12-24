@@ -1,0 +1,9 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+  - "contracts"
+onlyBuiltDependencies:
+  - esbuild
+  - ffmpeg-static
+  - keccak
+  - secp256k1

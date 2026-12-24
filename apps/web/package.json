@@ -1,0 +1,50 @@
+{
+  "name": "@taptrust/web",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev --port 3000",
+    "build": "next build",
+    "start": "next start --port 3000",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "db:migrate": "tsx src/db/migrate.ts"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "^0.3.14",
+    "@neondatabase/serverless": "^1.0.2",
+    "@noble/ed25519": "^3.0.0",
+    "@noble/hashes": "^2.0.0",
+    "@taptrust/core": "workspace:*",
+    "@xmldom/xmldom": "^0.9.8",
+    "@zip.js/zip.js": "^2.7.60",
+    "canonicalize": "^5.0.0",
+    "drizzle-orm": "^0.45.4",
+    "fast-xml-parser": "^5.2.5",
+    "framer-motion": "^12.23.0",
+    "idb": "^8.0.3",
+    "jsqr": "^1.4.0",
+    "lucide-react": "^0.544.0",
+    "next": "^16.0.0",
+    "qrcode": "^1.5.4",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "swr": "^2.3.6",
+    "viem": "^2.38.0",
+    "xml-crypto": "^6.1.2",
+    "zod": "^4.1.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.1.14",
+    "@types/node": "^22.19.0",
+    "@types/qrcode": "^1.5.5",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "drizzle-kit": "^0.31.5",
+    "postcss": "^8.5.6",
+    "tailwindcss": "^4.1.14",
+    "tsx": "^4.21.0",
+    "typescript": "~5.9.3",
+    "vitest": "^3.2.4"
+  }
+}

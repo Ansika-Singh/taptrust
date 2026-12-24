@@ -1,0 +1,1031 @@
+{
+  "meta": {
+    "version": 1,
+    "description": "Shared TapTrust verification test vectors (PART D7)",
+    "deviceId": "dev_hostel_gate",
+    "devicePub": "qObxnozjE3s1Cwzv1S8zjSU7fgksWNJYuYL7kCzyfmk",
+    "issuerKid": "ae38003e8dca1ac6",
+    "issuerPub": "9aNqXNEkUC8sXEMbnHbrzzemhiDXdn28rG_Ad9sA1GY",
+    "ownerIssuerKid": "365e2368792b1f9e",
+    "ownerIssuerPub": "fAZaL_QGedi2qp3EOOejisYzAHIqRolL36FohTY4TaY",
+    "holderPub": "Dy9t-qebNYM-1EimODdBEDWos7slaGXz_KLjyAeo-to",
+    "nowSec": 1781505000,
+    "sampleChallenge": "ttch1.eyJkZXZpY2VJZCI6ImRldl9ob3N0ZWxfZ2F0ZSIsImV4cCI6MTc4MTUwNTA1MCwiaWF0IjoxNzgxNTA0OTkwLCJuZWVkR3JhbnQiOnsiZ3JvdXAiOiJob3N0ZWwtYSJ9LCJub25jZSI6ImRHVnpkQzF1YjI1alpTMHhNak0wTlEiLCJwb2xpY3lWZXJzaW9uIjo3LCJyZXF1aXJlZCI6W3siY2xhaW0iOiJhZ2VPdmVyMTgiLCJlcSI6dHJ1ZX1dLCJ0YXJpZmYiOm51bGwsInYiOjF9.oMQe38AtOlskHNaG-gobAhnuLYE1TEji_544xPBm_Mb1Shxxyw8GCBRuhRHpOQ1domBGwuz50jEv7N0Gkq9PDg",
+    "samplePassHashHex": "ffe53e4bf2b1983f09719fed960bfee871c64238a83a46210855333e4b455fc8"
+  },
+  "cases": [
+    {
+      "name": "valid_pass_granted",
+      "passEnvelope": "ttp1.eyJhdWQiOiJkZXZfaG9zdGVsX2dhdGUiLCJjcmVkcyI6WyJ0dGMxLmV5SmhjM04xY21GdVkyVWlPaUp6WVcxd2JHVWlMQ0psZUhBaU9qRTNPRFF3T1Rjd01EQXNJbWxoZENJNk1UYzRNVFV3TVRRd01Dd2lhV1FpT2lKamNtVmtMV2xrTFdGaGNtRjJMVEF3TVNJc0ltbHpjeUk2SW1GbE16Z3dNRE5sT0dSallURmhZellpTENKelpDSTZXeUl4UW1SRGRVWjZYMVIxZFhObGN6RnhWbm8yYlU5UlFsTnRkbXAzTWtGc1NWTnFURkJUTm1ObFFVZzBJaXdpUW05RmJWRjNSMnBYWkhkRlJsZE5aR00yTlcxSFgxcHpPSEIxTjJ0UFlXOW9NbGxmVGt4MmNXeDVTU0lzSWtsQlN6aFNRbEpRT1U5dFZGQlpVMmhyZWxSSFRuVkpkVlpNZFdWSVlsSkhiVlJZVjJ0MGVYbEZkalFpTENKU1pYbEVWMnRwWXpSWGEwRTFWMUZ1YlRkSFdtSXdSbVV0Vm5nNFRqTnRkRXhNYjBsUFQxUnZNRGRKSWl3aWFUWTFiRjl4Umxka1lrazFSRkJXVEVGNk9YWlhZbTk1YkRKTVdHMUdkM2Q0TmpOWFpYaGpUbTF5VFNJc0lteHplV3QxUVhORmJEWklUR0pFUWpadFRXcG1jVkpNZVhadVlXOVRhVWhHZGtWSVNrSkZWemx5TFVraVhTd2ljMlJmWVd4bklqb2ljMmhoTWpVMklpd2ljM1ZpSWpvaVJIazVkQzF4WldKT1dVMHRNVVZwYlU5RVpFSkZSRmR2Y3pkemJHRkhXSHBmUzB4cWVVRmxieTEwYnlJc0luUjVjQ0k2SW5SaGNIUnlkWE4wTG1sa1pXNTBhWFI1SWl3aWRpSTZNWDAuNi1rM3FmTVg0ZE4xY1B6a3REaXVhNE43X3ZfUnBBYWRnTEJZSE9UVTVKUzFidWh1Zzg3YWhDRjJzdEZYb0RLQ0Fyc045REYzQ3B1dGZxZTJINHNFQ3ciLCJ0dGMxLmV5SmtaWFpwWTJWSlpITWlPbHNpWkdWMlgyaHZjM1JsYkY5bllYUmxJbDBzSW1WNGNDSTZNVGM0TVRVNU1UUXdNQ3dpWjNKdmRYQWlPaUpvYjNOMFpXd3RZU0lzSW1sa0lqb2lZM0psWkMxbmNtRnVkQzFvYjNOMFpXd3RNREF4SWl3aWFYTnpJam9pTXpZMVpUSXpOamczT1RKaU1XWTVaU0lzSW01aVppSTZNVGM0TVRVd01UUXdNQ3dpYzNWaUlqb2lSSGs1ZEMxeFpXSk9XVTB0TVVWcGJVOUVaRUpGUkZkdmN6ZHpiR0ZIV0hwZlMweHFlVUZsYnkxMGJ5SXNJblI1Y0NJNkluUmhjSFJ5ZFhOMExtZHlZVzUwSWl3aWRpSTZNWDAuNUNoTTUwRHNzTDJCb3R1RURJa1U4RzltaXZTVElXcUVHT3VpakZCYkNMWHQzcDdzZmZQX0ViUHJObVAzZHBGZ3NjM3NpRWxhdVIwbFlEY3NJOU1iQ0EiXSwiZGlzY2xvc3VyZXMiOlsiV3lKak1rWnpaRU14YUZveVZYaFBRekIzVFVSQmQwMVJJaXdpWVdkbFQzWmxjakU0SWl4MGNuVmxYUSJdLCJleHAiOjE3ODE1MDUwMjUsImhvbGRlciI6IkR5OXQtcWViTllNLTFFaW1PRGRCRURXb3M3c2xhR1h6X0tManlBZW8tdG8iLCJpYXQiOjE3ODE1MDQ5OTUsIm5vbmNlIjoiZEdWemRDMXViMjVqWlMweE1qTTBOUSIsInYiOjF9.z0TivouPtY2TyW34aDJikLo2XClEC4-i8wwoUWi6SX5_rGCoTTsXbQ2KBGjDX7rFD-2t0aMycaB2C7W9IkmaBg",
+      "challengeState": {
+        "nonce": "dGVzdC1ub25jZS0xMjM0NQ",
+        "deviceId": "dev_hostel_gate",
+        "used": false
+      },
+      "policyBundle": {
+        "v": 1,
+        "deviceId": "dev_hostel_gate",
+        "version": 7,
+        "issuedAt": 1781504940,
+        "offlineMaxAgeSec": 86400,
+        "trustedIssuers": [
+          {
+            "kid": "ae38003e8dca1ac6",
+            "pub": "9aNqXNEkUC8sXEMbnHbrzzemhiDXdn28rG_Ad9sA1GY",
+            "role": "identity"
+          },
+          {
+            "kid": "365e2368792b1f9e",
+            "pub": "fAZaL_QGedi2qp3EOOejisYzAHIqRolL36FohTY4TaY",
+            "role": "grant"
+          }
+        ],
+        "rules": {
+          "required": [
+            {
+              "claim": "ageOver18",
+              "eq": true
+            }
+          ],
+          "needGrant": {
+            "group": "hostel-a"
+          },
+          "timeWindow": {
+            "from": "06:00",
+            "to": "23:30",
+            "tz": "Asia/Kolkata"
+          },
+          "requireLiveCheck": false,
+          "relayPulseMs": 3000
+        },
+        "tariff": null,
+        "revocation": {
+          "version": 1,
+          "issuedAt": 1781504940,
+          "revokedIds": [],
+          "root": "0000000000000000000000000000000000000000000000000000000000000000"
+        }
+      },
+      "nowSec": 1781505000,
+      "expectedOk": true,
+      "expectedReason": "OK",
+      "expectedDisclosed": {
+        "ageOver18": true
+      }
+    },
+    {
+      "name": "err_sig_pass_tampered",
+      "passEnvelope": "ttp1.eyJhdWQiOiJkZXZfaG9zdGVsX2dhdGUiLCJjcmVkcyI6WyJ0dGMxLmV5SmhjM04xY21GdVkyVWlPaUp6WVcxd2JHVWlMQ0psZUhBaU9qRTNPRFF3T1Rjd01EQXNJbWxoZENJNk1UYzRNVFV3TVRRd01Dd2lhV1FpT2lKamNtVmtMV2xrTFdGaGNtRjJMVEF3TVNJc0ltbHpjeUk2SW1GbE16Z3dNRE5sT0dSallURmhZellpTENKelpDSTZXeUl4UW1SRGRVWjZYMVIxZFhObGN6RnhWbm8yYlU5UlFsTnRkbXAzTWtGc1NWTnFURkJUTm1ObFFVZzBJaXdpUW05RmJWRjNSMnBYWkhkRlJsZE5aR00yTlcxSFgxcHpPSEIxTjJ0UFlXOW9NbGxmVGt4MmNXeDVTU0lzSWtsQlN6aFNRbEpRT1U5dFZGQlpVMmhyZWxSSFRuVkpkVlpNZFdWSVlsSkhiVlJZVjJ0MGVYbEZkalFpTENKU1pYbEVWMnRwWXpSWGEwRTFWMUZ1YlRkSFdtSXdSbVV0Vm5nNFRqTnRkRXhNYjBsUFQxUnZNRGRKSWl3aWFUWTFiRjl4Umxka1lrazFSRkJXVEVGNk9YWlhZbTk1YkRKTVdHMUdkM2Q0TmpOWFpYaGpUbTF5VFNJc0lteHplV3QxUVhORmJEWklUR0pFUWpadFRXcG1jVkpNZVhadVlXOVRhVWhHZGtWSVNrSkZWemx5TFVraVhTd2ljMlJmWVd4bklqb2ljMmhoTWpVMklpd2ljM1ZpSWpvaVJIazVkQzF4WldKT1dVMHRNVVZwYlU5RVpFSkZSRmR2Y3pkemJHRkhXSHBmUzB4cWVVRmxieTEwYnlJc0luUjVjQ0k2SW5SaGNIUnlkWE4wTG1sa1pXNTBhWFI1SWl3aWRpSTZNWDAuNi1rM3FmTVg0ZE4xY1B6a3REaXVhNE43X3ZfUnBBYWRnTEJZSE9UVTVKUzFidWh1Zzg3YWhDRjJzdEZYb0RLQ0Fyc045REYzQ3B1dGZxZTJINHNFQ3ciLCJ0dGMxLmV5SmtaWFpwWTJWSlpITWlPbHNpWkdWMlgyaHZjM1JsYkY5bllYUmxJbDBzSW1WNGNDSTZNVGM0TVRVNU1UUXdNQ3dpWjNKdmRYQWlPaUpvYjNOMFpXd3RZU0lzSW1sa0lqb2lZM0psWkMxbmNtRnVkQzFvYjNOMFpXd3RNREF4SWl3aWFYTnpJam9pTXpZMVpUSXpOamczT1RKaU1XWTVaU0lzSW01aVppSTZNVGM0TVRVd01UUXdNQ3dpYzNWaUlqb2lSSGs1ZEMxeFpXSk9XVTB0TVVWcGJVOUVaRUpGUkZkdmN6ZHpiR0ZIV0hwZlMweHFlVUZsYnkxMGJ5SXNJblI1Y0NJNkluUmhjSFJ5ZFhOMExtZHlZVzUwSWl3aWRpSTZNWDAuNUNoTTUwRHNzTDJCb3R1RURJa1U4RzltaXZTVElXcUVHT3VpakZCYkNMWHQzcDdzZmZQX0ViUHJObVAzZHBGZ3NjM3NpRWxhdVIwbFlEY3NJOU1iQ0EiXSwiZGlzY2xvc3VyZXMiOlsiV3lKak1rWnpaRU14YUZveVZYaFBRekIzVFVSQmQwMVJJaXdpWVdkbFQzWmxjakU0SWl4MGNuVmxYUSJdLCJleHAiOjE3ODE1MDUwMjUsImhvbGRlciI6IkR5OXQtcWViTllNLTFFaW1PRGRCRURXb3M3c2xhR1h6X0tManlBZW8tdG8iLCJpYXQiOjE3ODE1MDQ5OTUsIm5vbmNlIjoiZEdWemRDMXViMjVqWlMweE1qTTBOUSIsInYiOjF9.z0TivouPtY2TyW34aDJikLo2XClEC4-i8wwoUWi6SX5_rGCoTTsXbQ2KBGjDX7rFD-2t0aMycaB2C7W9IkmaBA",
+      "challengeState": {
+        "nonce": "dGVzdC1ub25jZS0xMjM0NQ",
+        "deviceId": "dev_hostel_gate",
+        "used": false
+      },
+      "policyBundle": {
+        "v": 1,
+        "deviceId": "dev_hostel_gate",
+        "version": 7,
+        "issuedAt": 1781504940,
+        "offlineMaxAgeSec": 86400,
+        "trustedIssuers": [
+          {
+            "kid": "ae38003e8dca1ac6",
+            "pub": "9aNqXNEkUC8sXEMbnHbrzzemhiDXdn28rG_Ad9sA1GY",
+            "role": "identity"
+          },
+          {
+            "kid": "365e2368792b1f9e",
+            "pub": "fAZaL_QGedi2qp3EOOejisYzAHIqRolL36FohTY4TaY",
+            "role": "grant"
+          }
+        ],
+        "rules": {
+          "required": [
+            {
+              "claim": "ageOver18",
+              "eq": true
+            }
+          ],
+          "needGrant": {
+            "group": "hostel-a"
+          },
+          "timeWindow": {
+            "from": "06:00",
+            "to": "23:30",
+            "tz": "Asia/Kolkata"
+          },
+          "requireLiveCheck": false,
+          "relayPulseMs": 3000
+        },
+        "tariff": null,
+        "revocation": {
+          "version": 1,
+          "issuedAt": 1781504940,
+          "revokedIds": [],
+          "root": "0000000000000000000000000000000000000000000000000000000000000000"
+        }
+      },
+      "nowSec": 1781505000,
+      "expectedOk": false,
+      "expectedReason": "ERR_SIG_PASS"
+    },
+    {
+      "name": "err_aud_mismatch",
+      "passEnvelope": "ttp1.eyJhdWQiOiJkZXZfd3JvbmciLCJjcmVkcyI6WyJ0dGMxLmV5SmhjM04xY21GdVkyVWlPaUp6WVcxd2JHVWlMQ0psZUhBaU9qRTNPRFF3T1Rjd01EQXNJbWxoZENJNk1UYzRNVFV3TVRRd01Dd2lhV1FpT2lKamNtVmtMV2xrTFdGaGNtRjJMVEF3TVNJc0ltbHpjeUk2SW1GbE16Z3dNRE5sT0dSallURmhZellpTENKelpDSTZXeUl4UW1SRGRVWjZYMVIxZFhObGN6RnhWbm8yYlU5UlFsTnRkbXAzTWtGc1NWTnFURkJUTm1ObFFVZzBJaXdpUW05RmJWRjNSMnBYWkhkRlJsZE5aR00yTlcxSFgxcHpPSEIxTjJ0UFlXOW9NbGxmVGt4MmNXeDVTU0lzSWtsQlN6aFNRbEpRT1U5dFZGQlpVMmhyZWxSSFRuVkpkVlpNZFdWSVlsSkhiVlJZVjJ0MGVYbEZkalFpTENKU1pYbEVWMnRwWXpSWGEwRTFWMUZ1YlRkSFdtSXdSbVV0Vm5nNFRqTnRkRXhNYjBsUFQxUnZNRGRKSWl3aWFUWTFiRjl4Umxka1lrazFSRkJXVEVGNk9YWlhZbTk1YkRKTVdHMUdkM2Q0TmpOWFpYaGpUbTF5VFNJc0lteHplV3QxUVhORmJEWklUR0pFUWpadFRXcG1jVkpNZVhadVlXOVRhVWhHZGtWSVNrSkZWemx5TFVraVhTd2ljMlJmWVd4bklqb2ljMmhoTWpVMklpd2ljM1ZpSWpvaVJIazVkQzF4WldKT1dVMHRNVVZwYlU5RVpFSkZSRmR2Y3pkemJHRkhXSHBmUzB4cWVVRmxieTEwYnlJc0luUjVjQ0k2SW5SaGNIUnlkWE4wTG1sa1pXNTBhWFI1SWl3aWRpSTZNWDAuNi1rM3FmTVg0ZE4xY1B6a3REaXVhNE43X3ZfUnBBYWRnTEJZSE9UVTVKUzFidWh1Zzg3YWhDRjJzdEZYb0RLQ0Fyc045REYzQ3B1dGZxZTJINHNFQ3ciLCJ0dGMxLmV5SmtaWFpwWTJWSlpITWlPbHNpWkdWMlgyaHZjM1JsYkY5bllYUmxJbDBzSW1WNGNDSTZNVGM0TVRVNU1UUXdNQ3dpWjNKdmRYQWlPaUpvYjNOMFpXd3RZU0lzSW1sa0lqb2lZM0psWkMxbmNtRnVkQzFvYjNOMFpXd3RNREF4SWl3aWFYTnpJam9pTXpZMVpUSXpOamczT1RKaU1XWTVaU0lzSW01aVppSTZNVGM0TVRVd01UUXdNQ3dpYzNWaUlqb2lSSGs1ZEMxeFpXSk9XVTB0TVVWcGJVOUVaRUpGUkZkdmN6ZHpiR0ZIV0hwZlMweHFlVUZsYnkxMGJ5SXNJblI1Y0NJNkluUmhjSFJ5ZFhOMExtZHlZVzUwSWl3aWRpSTZNWDAuNUNoTTUwRHNzTDJCb3R1RURJa1U4RzltaXZTVElXcUVHT3VpakZCYkNMWHQzcDdzZmZQX0ViUHJObVAzZHBGZ3NjM3NpRWxhdVIwbFlEY3NJOU1iQ0EiXSwiZGlzY2xvc3VyZXMiOlsiV3lKak1rWnpaRU14YUZveVZYaFBRekIzVFVSQmQwMVJJaXdpWVdkbFQzWmxjakU0SWl4MGNuVmxYUSJdLCJleHAiOjE3ODE1MDUwMjUsImhvbGRlciI6IkR5OXQtcWViTllNLTFFaW1PRGRCRURXb3M3c2xhR1h6X0tManlBZW8tdG8iLCJpYXQiOjE3ODE1MDQ5OTUsIm5vbmNlIjoiZEdWemRDMXViMjVqWlMweE1qTTBOUSIsInYiOjF9.eYMFLcEIJp_ZQmgQ8DR4SYjK60Xlylod5BayH-mgpQv8Hj30b8jXCPxhP3JwnhmjsFhEpTVEDY8LjZKNOllHCQ",
+      "challengeState": {
+        "nonce": "dGVzdC1ub25jZS0xMjM0NQ",
+        "deviceId": "dev_hostel_gate",
+        "used": false
+      },
+      "policyBundle": {
+        "v": 1,
+        "deviceId": "dev_hostel_gate",
+        "version": 7,
+        "issuedAt": 1781504940,
+        "offlineMaxAgeSec": 86400,
+        "trustedIssuers": [
+          {
+            "kid": "ae38003e8dca1ac6",
+            "pub": "9aNqXNEkUC8sXEMbnHbrzzemhiDXdn28rG_Ad9sA1GY",
+            "role": "identity"
+          },
+          {
+            "kid": "365e2368792b1f9e",
+            "pub": "fAZaL_QGedi2qp3EOOejisYzAHIqRolL36FohTY4TaY",
+            "role": "grant"
+          }
+        ],
+        "rules": {
+          "required": [
+            {
+              "claim": "ageOver18",
+              "eq": true
+            }
+          ],
+          "needGrant": {
+            "group": "hostel-a"
+          },
+          "timeWindow": {
+            "from": "06:00",
+            "to": "23:30",
+            "tz": "Asia/Kolkata"
+          },
+          "requireLiveCheck": false,
+          "relayPulseMs": 3000
+        },
+        "tariff": null,
+        "revocation": {
+          "version": 1,
+          "issuedAt": 1781504940,
+          "revokedIds": [],
+          "root": "0000000000000000000000000000000000000000000000000000000000000000"
+        }
+      },
+      "nowSec": 1781505000,
+      "expectedOk": false,
+      "expectedReason": "ERR_AUD"
+    },
+    {
+      "name": "err_nonce_mismatch",
+      "passEnvelope": "ttp1.eyJhdWQiOiJkZXZfaG9zdGVsX2dhdGUiLCJjcmVkcyI6WyJ0dGMxLmV5SmhjM04xY21GdVkyVWlPaUp6WVcxd2JHVWlMQ0psZUhBaU9qRTNPRFF3T1Rjd01EQXNJbWxoZENJNk1UYzRNVFV3TVRRd01Dd2lhV1FpT2lKamNtVmtMV2xrTFdGaGNtRjJMVEF3TVNJc0ltbHpjeUk2SW1GbE16Z3dNRE5sT0dSallURmhZellpTENKelpDSTZXeUl4UW1SRGRVWjZYMVIxZFhObGN6RnhWbm8yYlU5UlFsTnRkbXAzTWtGc1NWTnFURkJUTm1ObFFVZzBJaXdpUW05RmJWRjNSMnBYWkhkRlJsZE5aR00yTlcxSFgxcHpPSEIxTjJ0UFlXOW9NbGxmVGt4MmNXeDVTU0lzSWtsQlN6aFNRbEpRT1U5dFZGQlpVMmhyZWxSSFRuVkpkVlpNZFdWSVlsSkhiVlJZVjJ0MGVYbEZkalFpTENKU1pYbEVWMnRwWXpSWGEwRTFWMUZ1YlRkSFdtSXdSbVV0Vm5nNFRqTnRkRXhNYjBsUFQxUnZNRGRKSWl3aWFUWTFiRjl4Umxka1lrazFSRkJXVEVGNk9YWlhZbTk1YkRKTVdHMUdkM2Q0TmpOWFpYaGpUbTF5VFNJc0lteHplV3QxUVhORmJEWklUR0pFUWpadFRXcG1jVkpNZVhadVlXOVRhVWhHZGtWSVNrSkZWemx5TFVraVhTd2ljMlJmWVd4bklqb2ljMmhoTWpVMklpd2ljM1ZpSWpvaVJIazVkQzF4WldKT1dVMHRNVVZwYlU5RVpFSkZSRmR2Y3pkemJHRkhXSHBmUzB4cWVVRmxieTEwYnlJc0luUjVjQ0k2SW5SaGNIUnlkWE4wTG1sa1pXNTBhWFI1SWl3aWRpSTZNWDAuNi1rM3FmTVg0ZE4xY1B6a3REaXVhNE43X3ZfUnBBYWRnTEJZSE9UVTVKUzFidWh1Zzg3YWhDRjJzdEZYb0RLQ0Fyc045REYzQ3B1dGZxZTJINHNFQ3ciLCJ0dGMxLmV5SmtaWFpwWTJWSlpITWlPbHNpWkdWMlgyaHZjM1JsYkY5bllYUmxJbDBzSW1WNGNDSTZNVGM0TVRVNU1UUXdNQ3dpWjNKdmRYQWlPaUpvYjNOMFpXd3RZU0lzSW1sa0lqb2lZM0psWkMxbmNtRnVkQzFvYjNOMFpXd3RNREF4SWl3aWFYTnpJam9pTXpZMVpUSXpOamczT1RKaU1XWTVaU0lzSW01aVppSTZNVGM0TVRVd01UUXdNQ3dpYzNWaUlqb2lSSGs1ZEMxeFpXSk9XVTB0TVVWcGJVOUVaRUpGUkZkdmN6ZHpiR0ZIV0hwZlMweHFlVUZsYnkxMGJ5SXNJblI1Y0NJNkluUmhjSFJ5ZFhOMExtZHlZVzUwSWl3aWRpSTZNWDAuNUNoTTUwRHNzTDJCb3R1RURJa1U4RzltaXZTVElXcUVHT3VpakZCYkNMWHQzcDdzZmZQX0ViUHJObVAzZHBGZ3NjM3NpRWxhdVIwbFlEY3NJOU1iQ0EiXSwiZGlzY2xvc3VyZXMiOlsiV3lKak1rWnpaRU14YUZveVZYaFBRekIzVFVSQmQwMVJJaXdpWVdkbFQzWmxjakU0SWl4MGNuVmxYUSJdLCJleHAiOjE3ODE1MDUwMjUsImhvbGRlciI6IkR5OXQtcWViTllNLTFFaW1PRGRCRURXb3M3c2xhR1h6X0tManlBZW8tdG8iLCJpYXQiOjE3ODE1MDQ5OTUsIm5vbmNlIjoiZDNKdmJtY3RibTl1WTJVdE1EQXdNREUiLCJ2IjoxfQ.pZa5cjJKT6h7jHBbA28klCHy8W-for6qILneffBKTjdvURtv3rBU58FyAWtKMncMDfCJg47EZqzRSjH-KK1qDw",
+      "challengeState": {
+        "nonce": "dGVzdC1ub25jZS0xMjM0NQ",
+        "deviceId": "dev_hostel_gate",
+        "used": false
+      },
+      "policyBundle": {
+        "v": 1,
+        "deviceId": "dev_hostel_gate",
+        "version": 7,
+        "issuedAt": 1781504940,
+        "offlineMaxAgeSec": 86400,
+        "trustedIssuers": [
+          {
+            "kid": "ae38003e8dca1ac6",
+            "pub": "9aNqXNEkUC8sXEMbnHbrzzemhiDXdn28rG_Ad9sA1GY",
+            "role": "identity"
+          },
+          {
+            "kid": "365e2368792b1f9e",
+            "pub": "fAZaL_QGedi2qp3EOOejisYzAHIqRolL36FohTY4TaY",
+            "role": "grant"
+          }
+        ],
+        "rules": {
+          "required": [
+            {
+              "claim": "ageOver18",
+              "eq": true
+            }
+          ],
+          "needGrant": {
+            "group": "hostel-a"
+          },
+          "timeWindow": {
+            "from": "06:00",
+            "to": "23:30",
+            "tz": "Asia/Kolkata"
+          },
+          "requireLiveCheck": false,
+          "relayPulseMs": 3000
+        },
+        "tariff": null,
+        "revocation": {
+          "version": 1,
+          "issuedAt": 1781504940,
+          "revokedIds": [],
+          "root": "0000000000000000000000000000000000000000000000000000000000000000"
+        }
+      },
+      "nowSec": 1781505000,
+      "expectedOk": false,
+      "expectedReason": "ERR_NONCE"
+    },
+    {
+      "name": "err_replay_used_nonce",
+      "passEnvelope": "ttp1.eyJhdWQiOiJkZXZfaG9zdGVsX2dhdGUiLCJjcmVkcyI6WyJ0dGMxLmV5SmhjM04xY21GdVkyVWlPaUp6WVcxd2JHVWlMQ0psZUhBaU9qRTNPRFF3T1Rjd01EQXNJbWxoZENJNk1UYzRNVFV3TVRRd01Dd2lhV1FpT2lKamNtVmtMV2xrTFdGaGNtRjJMVEF3TVNJc0ltbHpjeUk2SW1GbE16Z3dNRE5sT0dSallURmhZellpTENKelpDSTZXeUl4UW1SRGRVWjZYMVIxZFhObGN6RnhWbm8yYlU5UlFsTnRkbXAzTWtGc1NWTnFURkJUTm1ObFFVZzBJaXdpUW05RmJWRjNSMnBYWkhkRlJsZE5aR00yTlcxSFgxcHpPSEIxTjJ0UFlXOW9NbGxmVGt4MmNXeDVTU0lzSWtsQlN6aFNRbEpRT1U5dFZGQlpVMmhyZWxSSFRuVkpkVlpNZFdWSVlsSkhiVlJZVjJ0MGVYbEZkalFpTENKU1pYbEVWMnRwWXpSWGEwRTFWMUZ1YlRkSFdtSXdSbVV0Vm5nNFRqTnRkRXhNYjBsUFQxUnZNRGRKSWl3aWFUWTFiRjl4Umxka1lrazFSRkJXVEVGNk9YWlhZbTk1YkRKTVdHMUdkM2Q0TmpOWFpYaGpUbTF5VFNJc0lteHplV3QxUVhORmJEWklUR0pFUWpadFRXcG1jVkpNZVhadVlXOVRhVWhHZGtWSVNrSkZWemx5TFVraVhTd2ljMlJmWVd4bklqb2ljMmhoTWpVMklpd2ljM1ZpSWpvaVJIazVkQzF4WldKT1dVMHRNVVZwYlU5RVpFSkZSRmR2Y3pkemJHRkhXSHBmUzB4cWVVRmxieTEwYnlJc0luUjVjQ0k2SW5SaGNIUnlkWE4wTG1sa1pXNTBhWFI1SWl3aWRpSTZNWDAuNi1rM3FmTVg0ZE4xY1B6a3REaXVhNE43X3ZfUnBBYWRnTEJZSE9UVTVKUzFidWh1Zzg3YWhDRjJzdEZYb0RLQ0Fyc045REYzQ3B1dGZxZTJINHNFQ3ciLCJ0dGMxLmV5SmtaWFpwWTJWSlpITWlPbHNpWkdWMlgyaHZjM1JsYkY5bllYUmxJbDBzSW1WNGNDSTZNVGM0TVRVNU1UUXdNQ3dpWjNKdmRYQWlPaUpvYjNOMFpXd3RZU0lzSW1sa0lqb2lZM0psWkMxbmNtRnVkQzFvYjNOMFpXd3RNREF4SWl3aWFYTnpJam9pTXpZMVpUSXpOamczT1RKaU1XWTVaU0lzSW01aVppSTZNVGM0TVRVd01UUXdNQ3dpYzNWaUlqb2lSSGs1ZEMxeFpXSk9XVTB0TVVWcGJVOUVaRUpGUkZkdmN6ZHpiR0ZIV0hwZlMweHFlVUZsYnkxMGJ5SXNJblI1Y0NJNkluUmhjSFJ5ZFhOMExtZHlZVzUwSWl3aWRpSTZNWDAuNUNoTTUwRHNzTDJCb3R1RURJa1U4RzltaXZTVElXcUVHT3VpakZCYkNMWHQzcDdzZmZQX0ViUHJObVAzZHBGZ3NjM3NpRWxhdVIwbFlEY3NJOU1iQ0EiXSwiZGlzY2xvc3VyZXMiOlsiV3lKak1rWnpaRU14YUZveVZYaFBRekIzVFVSQmQwMVJJaXdpWVdkbFQzWmxjakU0SWl4MGNuVmxYUSJdLCJleHAiOjE3ODE1MDUwMjUsImhvbGRlciI6IkR5OXQtcWViTllNLTFFaW1PRGRCRURXb3M3c2xhR1h6X0tManlBZW8tdG8iLCJpYXQiOjE3ODE1MDQ5OTUsIm5vbmNlIjoiZEdWemRDMXViMjVqWlMweE1qTTBOUSIsInYiOjF9.z0TivouPtY2TyW34aDJikLo2XClEC4-i8wwoUWi6SX5_rGCoTTsXbQ2KBGjDX7rFD-2t0aMycaB2C7W9IkmaBg",
+      "challengeState": {
+        "nonce": "dGVzdC1ub25jZS0xMjM0NQ",
+        "deviceId": "dev_hostel_gate",
+        "used": true
+      },
+      "policyBundle": {
+        "v": 1,
+        "deviceId": "dev_hostel_gate",
+        "version": 7,
+        "issuedAt": 1781504940,
+        "offlineMaxAgeSec": 86400,
+        "trustedIssuers": [
+          {
+            "kid": "ae38003e8dca1ac6",
+            "pub": "9aNqXNEkUC8sXEMbnHbrzzemhiDXdn28rG_Ad9sA1GY",
+            "role": "identity"
+          },
+          {
+            "kid": "365e2368792b1f9e",
+            "pub": "fAZaL_QGedi2qp3EOOejisYzAHIqRolL36FohTY4TaY",
+            "role": "grant"
+          }
+        ],
+        "rules": {
+          "required": [
+            {
+              "claim": "ageOver18",
+              "eq": true
+            }
+          ],
+          "needGrant": {
+            "group": "hostel-a"
+          },
+          "timeWindow": {
+            "from": "06:00",
+            "to": "23:30",
+            "tz": "Asia/Kolkata"
+          },
+          "requireLiveCheck": false,
+          "relayPulseMs": 3000
+        },
+        "tariff": null,
+        "revocation": {
+          "version": 1,
+          "issuedAt": 1781504940,
+          "revokedIds": [],
+          "root": "0000000000000000000000000000000000000000000000000000000000000000"
+        }
+      },
+      "nowSec": 1781505000,
+      "expectedOk": false,
+      "expectedReason": "ERR_REPLAY"
+    },
+    {
+      "name": "err_expired_pass",
+      "passEnvelope": "ttp1.eyJhdWQiOiJkZXZfaG9zdGVsX2dhdGUiLCJjcmVkcyI6WyJ0dGMxLmV5SmhjM04xY21GdVkyVWlPaUp6WVcxd2JHVWlMQ0psZUhBaU9qRTNPRFF3T1Rjd01EQXNJbWxoZENJNk1UYzRNVFV3TVRRd01Dd2lhV1FpT2lKamNtVmtMV2xrTFdGaGNtRjJMVEF3TVNJc0ltbHpjeUk2SW1GbE16Z3dNRE5sT0dSallURmhZellpTENKelpDSTZXeUl4UW1SRGRVWjZYMVIxZFhObGN6RnhWbm8yYlU5UlFsTnRkbXAzTWtGc1NWTnFURkJUTm1ObFFVZzBJaXdpUW05RmJWRjNSMnBYWkhkRlJsZE5aR00yTlcxSFgxcHpPSEIxTjJ0UFlXOW9NbGxmVGt4MmNXeDVTU0lzSWtsQlN6aFNRbEpRT1U5dFZGQlpVMmhyZWxSSFRuVkpkVlpNZFdWSVlsSkhiVlJZVjJ0MGVYbEZkalFpTENKU1pYbEVWMnRwWXpSWGEwRTFWMUZ1YlRkSFdtSXdSbVV0Vm5nNFRqTnRkRXhNYjBsUFQxUnZNRGRKSWl3aWFUWTFiRjl4Umxka1lrazFSRkJXVEVGNk9YWlhZbTk1YkRKTVdHMUdkM2Q0TmpOWFpYaGpUbTF5VFNJc0lteHplV3QxUVhORmJEWklUR0pFUWpadFRXcG1jVkpNZVhadVlXOVRhVWhHZGtWSVNrSkZWemx5TFVraVhTd2ljMlJmWVd4bklqb2ljMmhoTWpVMklpd2ljM1ZpSWpvaVJIazVkQzF4WldKT1dVMHRNVVZwYlU5RVpFSkZSRmR2Y3pkemJHRkhXSHBmUzB4cWVVRmxieTEwYnlJc0luUjVjQ0k2SW5SaGNIUnlkWE4wTG1sa1pXNTBhWFI1SWl3aWRpSTZNWDAuNi1rM3FmTVg0ZE4xY1B6a3REaXVhNE43X3ZfUnBBYWRnTEJZSE9UVTVKUzFidWh1Zzg3YWhDRjJzdEZYb0RLQ0Fyc045REYzQ3B1dGZxZTJINHNFQ3ciLCJ0dGMxLmV5SmtaWFpwWTJWSlpITWlPbHNpWkdWMlgyaHZjM1JsYkY5bllYUmxJbDBzSW1WNGNDSTZNVGM0TVRVNU1UUXdNQ3dpWjNKdmRYQWlPaUpvYjNOMFpXd3RZU0lzSW1sa0lqb2lZM0psWkMxbmNtRnVkQzFvYjNOMFpXd3RNREF4SWl3aWFYTnpJam9pTXpZMVpUSXpOamczT1RKaU1XWTVaU0lzSW01aVppSTZNVGM0TVRVd01UUXdNQ3dpYzNWaUlqb2lSSGs1ZEMxeFpXSk9XVTB0TVVWcGJVOUVaRUpGUkZkdmN6ZHpiR0ZIV0hwZlMweHFlVUZsYnkxMGJ5SXNJblI1Y0NJNkluUmhjSFJ5ZFhOMExtZHlZVzUwSWl3aWRpSTZNWDAuNUNoTTUwRHNzTDJCb3R1RURJa1U4RzltaXZTVElXcUVHT3VpakZCYkNMWHQzcDdzZmZQX0ViUHJObVAzZHBGZ3NjM3NpRWxhdVIwbFlEY3NJOU1iQ0EiXSwiZGlzY2xvc3VyZXMiOlsiV3lKak1rWnpaRU14YUZveVZYaFBRekIzVFVSQmQwMVJJaXdpWVdkbFQzWmxjakU0SWl4MGNuVmxYUSJdLCJleHAiOjE3ODE1MDQ5MzAsImhvbGRlciI6IkR5OXQtcWViTllNLTFFaW1PRGRCRURXb3M3c2xhR1h6X0tManlBZW8tdG8iLCJpYXQiOjE3ODE1MDQ5MDAsIm5vbmNlIjoiZEdWemRDMXViMjVqWlMweE1qTTBOUSIsInYiOjF9.J7IvVdF09xsBqGg8Q_-xYDb7IDgXo4f1eKvzerpVL1DbpJ24Gf16AX03fViWqHXFi0uRLX-PyiasG07wUpHQAg",
+      "challengeState": {
+        "nonce": "dGVzdC1ub25jZS0xMjM0NQ",
+        "deviceId": "dev_hostel_gate",
+        "used": false
+      },
+      "policyBundle": {
+        "v": 1,
+        "deviceId": "dev_hostel_gate",
+        "version": 7,
+        "issuedAt": 1781504940,
+        "offlineMaxAgeSec": 86400,
+        "trustedIssuers": [
+          {
+            "kid": "ae38003e8dca1ac6",
+            "pub": "9aNqXNEkUC8sXEMbnHbrzzemhiDXdn28rG_Ad9sA1GY",
+            "role": "identity"
+          },
+          {
+            "kid": "365e2368792b1f9e",
+            "pub": "fAZaL_QGedi2qp3EOOejisYzAHIqRolL36FohTY4TaY",
+            "role": "grant"
+          }
+        ],
+        "rules": {
+          "required": [
+            {
+              "claim": "ageOver18",
+              "eq": true
+            }
+          ],
+          "needGrant": {
+            "group": "hostel-a"
+          },
+          "timeWindow": {
+            "from": "06:00",
+            "to": "23:30",
+            "tz": "Asia/Kolkata"
+          },
+          "requireLiveCheck": false,
+          "relayPulseMs": 3000
+        },
+        "tariff": null,
+        "revocation": {
+          "version": 1,
+          "issuedAt": 1781504940,
+          "revokedIds": [],
+          "root": "0000000000000000000000000000000000000000000000000000000000000000"
+        }
+      },
+      "nowSec": 1781505000,
+      "expectedOk": false,
+      "expectedReason": "ERR_EXPIRED"
+    },
+    {
+      "name": "err_stale_policy",
+      "passEnvelope": "ttp1.eyJhdWQiOiJkZXZfaG9zdGVsX2dhdGUiLCJjcmVkcyI6WyJ0dGMxLmV5SmhjM04xY21GdVkyVWlPaUp6WVcxd2JHVWlMQ0psZUhBaU9qRTNPRFF3T1Rjd01EQXNJbWxoZENJNk1UYzRNVFV3TVRRd01Dd2lhV1FpT2lKamNtVmtMV2xrTFdGaGNtRjJMVEF3TVNJc0ltbHpjeUk2SW1GbE16Z3dNRE5sT0dSallURmhZellpTENKelpDSTZXeUl4UW1SRGRVWjZYMVIxZFhObGN6RnhWbm8yYlU5UlFsTnRkbXAzTWtGc1NWTnFURkJUTm1ObFFVZzBJaXdpUW05RmJWRjNSMnBYWkhkRlJsZE5aR00yTlcxSFgxcHpPSEIxTjJ0UFlXOW9NbGxmVGt4MmNXeDVTU0lzSWtsQlN6aFNRbEpRT1U5dFZGQlpVMmhyZWxSSFRuVkpkVlpNZFdWSVlsSkhiVlJZVjJ0MGVYbEZkalFpTENKU1pYbEVWMnRwWXpSWGEwRTFWMUZ1YlRkSFdtSXdSbVV0Vm5nNFRqTnRkRXhNYjBsUFQxUnZNRGRKSWl3aWFUWTFiRjl4Umxka1lrazFSRkJXVEVGNk9YWlhZbTk1YkRKTVdHMUdkM2Q0TmpOWFpYaGpUbTF5VFNJc0lteHplV3QxUVhORmJEWklUR0pFUWpadFRXcG1jVkpNZVhadVlXOVRhVWhHZGtWSVNrSkZWemx5TFVraVhTd2ljMlJmWVd4bklqb2ljMmhoTWpVMklpd2ljM1ZpSWpvaVJIazVkQzF4WldKT1dVMHRNVVZwYlU5RVpFSkZSRmR2Y3pkemJHRkhXSHBmUzB4cWVVRmxieTEwYnlJc0luUjVjQ0k2SW5SaGNIUnlkWE4wTG1sa1pXNTBhWFI1SWl3aWRpSTZNWDAuNi1rM3FmTVg0ZE4xY1B6a3REaXVhNE43X3ZfUnBBYWRnTEJZSE9UVTVKUzFidWh1Zzg3YWhDRjJzdEZYb0RLQ0Fyc045REYzQ3B1dGZxZTJINHNFQ3ciLCJ0dGMxLmV5SmtaWFpwWTJWSlpITWlPbHNpWkdWMlgyaHZjM1JsYkY5bllYUmxJbDBzSW1WNGNDSTZNVGM0TVRVNU1UUXdNQ3dpWjNKdmRYQWlPaUpvYjNOMFpXd3RZU0lzSW1sa0lqb2lZM0psWkMxbmNtRnVkQzFvYjNOMFpXd3RNREF4SWl3aWFYTnpJam9pTXpZMVpUSXpOamczT1RKaU1XWTVaU0lzSW01aVppSTZNVGM0TVRVd01UUXdNQ3dpYzNWaUlqb2lSSGs1ZEMxeFpXSk9XVTB0TVVWcGJVOUVaRUpGUkZkdmN6ZHpiR0ZIV0hwZlMweHFlVUZsYnkxMGJ5SXNJblI1Y0NJNkluUmhjSFJ5ZFhOMExtZHlZVzUwSWl3aWRpSTZNWDAuNUNoTTUwRHNzTDJCb3R1RURJa1U4RzltaXZTVElXcUVHT3VpakZCYkNMWHQzcDdzZmZQX0ViUHJObVAzZHBGZ3NjM3NpRWxhdVIwbFlEY3NJOU1iQ0EiXSwiZGlzY2xvc3VyZXMiOlsiV3lKak1rWnpaRU14YUZveVZYaFBRekIzVFVSQmQwMVJJaXdpWVdkbFQzWmxjakU0SWl4MGNuVmxYUSJdLCJleHAiOjE3ODE1MDUwMjUsImhvbGRlciI6IkR5OXQtcWViTllNLTFFaW1PRGRCRURXb3M3c2xhR1h6X0tManlBZW8tdG8iLCJpYXQiOjE3ODE1MDQ5OTUsIm5vbmNlIjoiZEdWemRDMXViMjVqWlMweE1qTTBOUSIsInYiOjF9.z0TivouPtY2TyW34aDJikLo2XClEC4-i8wwoUWi6SX5_rGCoTTsXbQ2KBGjDX7rFD-2t0aMycaB2C7W9IkmaBg",
+      "challengeState": {
+        "nonce": "dGVzdC1ub25jZS0xMjM0NQ",
+        "deviceId": "dev_hostel_gate",
+        "used": false
+      },
+      "policyBundle": {
+        "v": 1,
+        "deviceId": "dev_hostel_gate",
+        "version": 7,
+        "issuedAt": 1781415000,
+        "offlineMaxAgeSec": 86400,
+        "trustedIssuers": [
+          {
+            "kid": "ae38003e8dca1ac6",
+            "pub": "9aNqXNEkUC8sXEMbnHbrzzemhiDXdn28rG_Ad9sA1GY",
+            "role": "identity"
+          },
+          {
+            "kid": "365e2368792b1f9e",
+            "pub": "fAZaL_QGedi2qp3EOOejisYzAHIqRolL36FohTY4TaY",
+            "role": "grant"
+          }
+        ],
+        "rules": {
+          "required": [
+            {
+              "claim": "ageOver18",
+              "eq": true
+            }
+          ],
+          "needGrant": {
+            "group": "hostel-a"
+          },
+          "timeWindow": {
+            "from": "06:00",
+            "to": "23:30",
+            "tz": "Asia/Kolkata"
+          },
+          "requireLiveCheck": false,
+          "relayPulseMs": 3000
+        },
+        "tariff": null,
+        "revocation": {
+          "version": 1,
+          "issuedAt": 1781504940,
+          "revokedIds": [],
+          "root": "0000000000000000000000000000000000000000000000000000000000000000"
+        }
+      },
+      "nowSec": 1781505000,
+      "expectedOk": false,
+      "expectedReason": "ERR_STALE_POLICY"
+    },
+    {
+      "name": "err_issuer_untrusted",
+      "passEnvelope": "ttp1.eyJhdWQiOiJkZXZfaG9zdGVsX2dhdGUiLCJjcmVkcyI6WyJ0dGMxLmV5SmhjM04xY21GdVkyVWlPaUp6WVcxd2JHVWlMQ0psZUhBaU9qRTNPREUxT1RFME1EQXNJbWxoZENJNk1UYzRNVFV3TVRRd01Dd2lhV1FpT2lKamNtVmtMV2xrTFhKdlozVmxMVEF3TVNJc0ltbHpjeUk2SWpjMU5XRm1OamMyWlRJd1lXVTROemNpTENKelpDSTZXeUpXYWsxS2RtZG5RVnB6UldWa1dtOVVRMmRsT1ZJMVdrWm9kRWxsYzBSMFRVcHJSRGxRYUd4eGJHUm5JbDBzSW5Oa1gyRnNaeUk2SW5Ob1lUSTFOaUlzSW5OMVlpSTZJa1I1T1hRdGNXVmlUbGxOTFRGRmFXMVBSR1JDUlVSWGIzTTNjMnhoUjFoNlgwdE1hbmxCWlc4dGRHOGlMQ0owZVhBaU9pSjBZWEIwY25WemRDNXBaR1Z1ZEdsMGVTSXNJbllpT2pGOS56RzNiYXR6bGhiM3hHVXRCYkpjalB4VExIR2VDeE9Rb0UxY2hTRXFzaVVLTUVSLVNVZ2xxMGxmSG1uaHlFX0xJeElpQThiVUlzZmh3ZlZsUDRrNndDUSIsInR0YzEuZXlKa1pYWnBZMlZKWkhNaU9sc2laR1YyWDJodmMzUmxiRjluWVhSbElsMHNJbVY0Y0NJNk1UYzRNVFU1TVRRd01Dd2laM0p2ZFhBaU9pSm9iM04wWld3dFlTSXNJbWxrSWpvaVkzSmxaQzFuY21GdWRDMW9iM04wWld3dE1EQXhJaXdpYVhOeklqb2lNelkxWlRJek5qZzNPVEppTVdZNVpTSXNJbTVpWmlJNk1UYzRNVFV3TVRRd01Dd2ljM1ZpSWpvaVJIazVkQzF4WldKT1dVMHRNVVZwYlU5RVpFSkZSRmR2Y3pkemJHRkhXSHBmUzB4cWVVRmxieTEwYnlJc0luUjVjQ0k2SW5SaGNIUnlkWE4wTG1keVlXNTBJaXdpZGlJNk1YMC41Q2hNNTBEc3NMMkJvdHVFRElrVThHOW1pdlNUSVdxRUdPdWlqRkJiQ0xYdDNwN3NmZlBfRWJQck5tUDNkcEZnc2Mzc2lFbGF1UjBsWURjc0k5TWJDQSJdLCJkaXNjbG9zdXJlcyI6WyJXeUpqTWtaelpFTXhhRm95VlhoUFF6QjNUVVJCZDAxUklpd2lZV2RsVDNabGNqRTRJaXgwY25WbFhRIl0sImV4cCI6MTc4MTUwNTAyNSwiaG9sZGVyIjoiRHk5dC1xZWJOWU0tMUVpbU9EZEJFRFdvczdzbGFHWHpfS0xqeUFlby10byIsImlhdCI6MTc4MTUwNDk5NSwibm9uY2UiOiJkR1Z6ZEMxdWIyNWpaUzB4TWpNME5RIiwidiI6MX0.T4wdT9Tm-m1ScjutAJvML1jcbDRLPCDfIR47R1ApSiqtY05Su4Zl5scnUzt4Rrya1Kc30gDRUbplYfNzTJ28Ag",
+      "challengeState": {
+        "nonce": "dGVzdC1ub25jZS0xMjM0NQ",
+        "deviceId": "dev_hostel_gate",
+        "used": false
+      },
+      "policyBundle": {
+        "v": 1,
+        "deviceId": "dev_hostel_gate",
+        "version": 7,
+        "issuedAt": 1781504940,
+        "offlineMaxAgeSec": 86400,
+        "trustedIssuers": [
+          {
+            "kid": "ae38003e8dca1ac6",
+            "pub": "9aNqXNEkUC8sXEMbnHbrzzemhiDXdn28rG_Ad9sA1GY",
+            "role": "identity"
+          },
+          {
+            "kid": "365e2368792b1f9e",
+            "pub": "fAZaL_QGedi2qp3EOOejisYzAHIqRolL36FohTY4TaY",
+            "role": "grant"
+          }
+        ],
+        "rules": {
+          "required": [
+            {
+              "claim": "ageOver18",
+              "eq": true
+            }
+          ],
+          "needGrant": {
+            "group": "hostel-a"
+          },
+          "timeWindow": {
+            "from": "06:00",
+            "to": "23:30",
+            "tz": "Asia/Kolkata"
+          },
+          "requireLiveCheck": false,
+          "relayPulseMs": 3000
+        },
+        "tariff": null,
+        "revocation": {
+          "version": 1,
+          "issuedAt": 1781504940,
+          "revokedIds": [],
+          "root": "0000000000000000000000000000000000000000000000000000000000000000"
+        }
+      },
+      "nowSec": 1781505000,
+      "expectedOk": false,
+      "expectedReason": "ERR_ISSUER_UNTRUSTED"
+    },
+    {
+      "name": "err_cred_sig_tampered",
+      "passEnvelope": "ttp1.eyJhdWQiOiJkZXZfaG9zdGVsX2dhdGUiLCJjcmVkcyI6WyJ0dGMxLmV5SmhjM04xY21GdVkyVWlPaUp6WVcxd2JHVWlMQ0psZUhBaU9qRTNPRFF3T1Rjd01EQXNJbWxoZENJNk1UYzRNVFV3TVRRd01Dd2lhV1FpT2lKamNtVmtMV2xrTFdGaGNtRjJMVEF3TVNJc0ltbHpjeUk2SW1GbE16Z3dNRE5sT0dSallURmhZellpTENKelpDSTZXeUl4UW1SRGRVWjZYMVIxZFhObGN6RnhWbm8yYlU5UlFsTnRkbXAzTWtGc1NWTnFURkJUTm1ObFFVZzBJaXdpUW05RmJWRjNSMnBYWkhkRlJsZE5aR00yTlcxSFgxcHpPSEIxTjJ0UFlXOW9NbGxmVGt4MmNXeDVTU0lzSWtsQlN6aFNRbEpRT1U5dFZGQlpVMmhyZWxSSFRuVkpkVlpNZFdWSVlsSkhiVlJZVjJ0MGVYbEZkalFpTENKU1pYbEVWMnRwWXpSWGEwRTFWMUZ1YlRkSFdtSXdSbVV0Vm5nNFRqTnRkRXhNYjBsUFQxUnZNRGRKSWl3aWFUWTFiRjl4Umxka1lrazFSRkJXVEVGNk9YWlhZbTk1YkRKTVdHMUdkM2Q0TmpOWFpYaGpUbTF5VFNJc0lteHplV3QxUVhORmJEWklUR0pFUWpadFRXcG1jVkpNZVhadVlXOVRhVWhHZGtWSVNrSkZWemx5TFVraVhTd2ljMlJmWVd4bklqb2ljMmhoTWpVMklpd2ljM1ZpSWpvaVJIazVkQzF4WldKT1dVMHRNVVZwYlU5RVpFSkZSRmR2Y3pkemJHRkhXSHBmUzB4cWVVRmxieTEwYnlJc0luUjVjQ0k2SW5SaGNIUnlkWE4wTG1sa1pXNTBhWFI1SWl3aWRpSTZNWDAuNi1rM3FmTVg0ZE4xY1B6a3REaXVhNE43X3ZfUnBBYWRnTEJZSE9UVTVKUzFidWh1Zzg3YWhDRjJzdEZYb0RLQ0Fyc045REYzQ3B1dGZxZTJINHNFQ0EiLCJ0dGMxLmV5SmtaWFpwWTJWSlpITWlPbHNpWkdWMlgyaHZjM1JsYkY5bllYUmxJbDBzSW1WNGNDSTZNVGM0TVRVNU1UUXdNQ3dpWjNKdmRYQWlPaUpvYjNOMFpXd3RZU0lzSW1sa0lqb2lZM0psWkMxbmNtRnVkQzFvYjNOMFpXd3RNREF4SWl3aWFYTnpJam9pTXpZMVpUSXpOamczT1RKaU1XWTVaU0lzSW01aVppSTZNVGM0TVRVd01UUXdNQ3dpYzNWaUlqb2lSSGs1ZEMxeFpXSk9XVTB0TVVWcGJVOUVaRUpGUkZkdmN6ZHpiR0ZIV0hwZlMweHFlVUZsYnkxMGJ5SXNJblI1Y0NJNkluUmhjSFJ5ZFhOMExtZHlZVzUwSWl3aWRpSTZNWDAuNUNoTTUwRHNzTDJCb3R1RURJa1U4RzltaXZTVElXcUVHT3VpakZCYkNMWHQzcDdzZmZQX0ViUHJObVAzZHBGZ3NjM3NpRWxhdVIwbFlEY3NJOU1iQ0EiXSwiZGlzY2xvc3VyZXMiOlsiV3lKak1rWnpaRU14YUZveVZYaFBRekIzVFVSQmQwMVJJaXdpWVdkbFQzWmxjakU0SWl4MGNuVmxYUSJdLCJleHAiOjE3ODE1MDUwMjUsImhvbGRlciI6IkR5OXQtcWViTllNLTFFaW1PRGRCRURXb3M3c2xhR1h6X0tManlBZW8tdG8iLCJpYXQiOjE3ODE1MDQ5OTUsIm5vbmNlIjoiZEdWemRDMXViMjVqWlMweE1qTTBOUSIsInYiOjF9.feVkU0OvoUseWncG3-bFz0zkQV2cP6zjYKRZPEski7P7ZgH8ikno1tbjHdxK-h4qEdrK1gU96LT_Kvleplo-DQ",
+      "challengeState": {
+        "nonce": "dGVzdC1ub25jZS0xMjM0NQ",
+        "deviceId": "dev_hostel_gate",
+        "used": false
+      },
+      "policyBundle": {
+        "v": 1,
+        "deviceId": "dev_hostel_gate",
+        "version": 7,
+        "issuedAt": 1781504940,
+        "offlineMaxAgeSec": 86400,
+        "trustedIssuers": [
+          {
+            "kid": "ae38003e8dca1ac6",
+            "pub": "9aNqXNEkUC8sXEMbnHbrzzemhiDXdn28rG_Ad9sA1GY",
+            "role": "identity"
+          },
+          {
+            "kid": "365e2368792b1f9e",
+            "pub": "fAZaL_QGedi2qp3EOOejisYzAHIqRolL36FohTY4TaY",
+            "role": "grant"
+          }
+        ],
+        "rules": {
+          "required": [
+            {
+              "claim": "ageOver18",
+              "eq": true
+            }
+          ],
+          "needGrant": {
+            "group": "hostel-a"
+          },
+          "timeWindow": {
+            "from": "06:00",
+            "to": "23:30",
+            "tz": "Asia/Kolkata"
+          },
+          "requireLiveCheck": false,
+          "relayPulseMs": 3000
+        },
+        "tariff": null,
+        "revocation": {
+          "version": 1,
+          "issuedAt": 1781504940,
+          "revokedIds": [],
+          "root": "0000000000000000000000000000000000000000000000000000000000000000"
+        }
+      },
+      "nowSec": 1781505000,
+      "expectedOk": false,
+      "expectedReason": "ERR_CRED_SIG"
+    },
+    {
+      "name": "err_holder_mismatch",
+      "passEnvelope": "ttp1.eyJhdWQiOiJkZXZfaG9zdGVsX2dhdGUiLCJjcmVkcyI6WyJ0dGMxLmV5SmhjM04xY21GdVkyVWlPaUp6WVcxd2JHVWlMQ0psZUhBaU9qRTNPREUxT1RFME1EQXNJbWxoZENJNk1UYzRNVFV3TVRRd01Dd2lhV1FpT2lKamNtVmtMV2xrTFc5MGFHVnlMV2h2YkdSbGNpSXNJbWx6Y3lJNkltRmxNemd3TURObE9HUmpZVEZoWXpZaUxDSnpaQ0k2V3lKV1QyTjVWMjVFU2tNM1VscHVNSE56U0dKa2FYTkpia3huT0RWU2VsSTVhMlJQV210amIxWk1WRzh3SWwwc0luTmtYMkZzWnlJNkluTm9ZVEkxTmlJc0luTjFZaUk2SWt3eGNqUnlPVFJ2TkhWU1dHdGZSRzFzTmtOMVNIa3lkRnBuUVVWTldYWlZjV2RTVVRaeWRsSmZaRmtpTENKMGVYQWlPaUowWVhCMGNuVnpkQzVwWkdWdWRHbDBlU0lzSW5ZaU9qRjkuZllMdDRkQXlzeU15aXNfMW5HUG5wdU80Zk9lS0dyRnlKc2lVWDRmeU1sMUNUQThzZm90cE83dGZJbXlBU1ZmSmZsX3I1Tld1RzZNc25ZV2pQWEE4QlEiLCJ0dGMxLmV5SmtaWFpwWTJWSlpITWlPbHNpWkdWMlgyaHZjM1JsYkY5bllYUmxJbDBzSW1WNGNDSTZNVGM0TVRVNU1UUXdNQ3dpWjNKdmRYQWlPaUpvYjNOMFpXd3RZU0lzSW1sa0lqb2lZM0psWkMxbmNtRnVkQzFvYjNOMFpXd3RNREF4SWl3aWFYTnpJam9pTXpZMVpUSXpOamczT1RKaU1XWTVaU0lzSW01aVppSTZNVGM0TVRVd01UUXdNQ3dpYzNWaUlqb2lSSGs1ZEMxeFpXSk9XVTB0TVVWcGJVOUVaRUpGUkZkdmN6ZHpiR0ZIV0hwZlMweHFlVUZsYnkxMGJ5SXNJblI1Y0NJNkluUmhjSFJ5ZFhOMExtZHlZVzUwSWl3aWRpSTZNWDAuNUNoTTUwRHNzTDJCb3R1RURJa1U4RzltaXZTVElXcUVHT3VpakZCYkNMWHQzcDdzZmZQX0ViUHJObVAzZHBGZ3NjM3NpRWxhdVIwbFlEY3NJOU1iQ0EiXSwiZGlzY2xvc3VyZXMiOlsiV3lKak1rWnpaRU14YUZveVZYaFBRekIzVFVSQmQwMVJJaXdpWVdkbFQzWmxjakU0SWl4MGNuVmxYUSJdLCJleHAiOjE3ODE1MDUwMjUsImhvbGRlciI6IkR5OXQtcWViTllNLTFFaW1PRGRCRURXb3M3c2xhR1h6X0tManlBZW8tdG8iLCJpYXQiOjE3ODE1MDQ5OTUsIm5vbmNlIjoiZEdWemRDMXViMjVqWlMweE1qTTBOUSIsInYiOjF9.BqMN26xN3oydKD4_OMQwFdL29rOEZmOf0xsPRygVjHL8D7JcL1NBj2O2EuQwuAcvoouCAdDiii1v_I4aILU8Cw",
+      "challengeState": {
+        "nonce": "dGVzdC1ub25jZS0xMjM0NQ",
+        "deviceId": "dev_hostel_gate",
+        "used": false
+      },
+      "policyBundle": {
+        "v": 1,
+        "deviceId": "dev_hostel_gate",
+        "version": 7,
+        "issuedAt": 1781504940,
+        "offlineMaxAgeSec": 86400,
+        "trustedIssuers": [
+          {
+            "kid": "ae38003e8dca1ac6",
+            "pub": "9aNqXNEkUC8sXEMbnHbrzzemhiDXdn28rG_Ad9sA1GY",
+            "role": "identity"
+          },
+          {
+            "kid": "365e2368792b1f9e",
+            "pub": "fAZaL_QGedi2qp3EOOejisYzAHIqRolL36FohTY4TaY",
+            "role": "grant"
+          }
+        ],
+        "rules": {
+          "required": [
+            {
+              "claim": "ageOver18",
+              "eq": true
+            }
+          ],
+          "needGrant": {
+            "group": "hostel-a"
+          },
+          "timeWindow": {
+            "from": "06:00",
+            "to": "23:30",
+            "tz": "Asia/Kolkata"
+          },
+          "requireLiveCheck": false,
+          "relayPulseMs": 3000
+        },
+        "tariff": null,
+        "revocation": {
+          "version": 1,
+          "issuedAt": 1781504940,
+          "revokedIds": [],
+          "root": "0000000000000000000000000000000000000000000000000000000000000000"
+        }
+      },
+      "nowSec": 1781505000,
+      "expectedOk": false,
+      "expectedReason": "ERR_HOLDER_MISMATCH"
+    },
+    {
+      "name": "err_cred_expired",
+      "passEnvelope": "ttp1.eyJhdWQiOiJkZXZfaG9zdGVsX2dhdGUiLCJjcmVkcyI6WyJ0dGMxLmV5SmhjM04xY21GdVkyVWlPaUp6WVcxd2JHVWlMQ0psZUhBaU9qRTNPREUxTURRNU1EQXNJbWxoZENJNk1UYzRNVFE1TlRBd01Dd2lhV1FpT2lKamNtVmtMV2xrTFdWNGNHbHlaV1F0TURBeElpd2lhWE56SWpvaVlXVXpPREF3TTJVNFpHTmhNV0ZqTmlJc0luTmtJanBiSWt4NE5EbHlXbFZoVTI4M01tNUlRV2hZY0hCeFZrcGhhaTAyY0U1S1NXSnBlVWhXZFdKQ1dFcFNjV3NpWFN3aWMyUmZZV3huSWpvaWMyaGhNalUySWl3aWMzVmlJam9pUkhrNWRDMXhaV0pPV1UwdE1VVnBiVTlFWkVKRlJGZHZjemR6YkdGSFdIcGZTMHhxZVVGbGJ5MTBieUlzSW5SNWNDSTZJblJoY0hSeWRYTjBMbWxrWlc1MGFYUjVJaXdpZGlJNk1YMC54bU1fb0FDa2d5MVNWQ1ZMYk5pS3ZfaU43WE1aN1VVS05rZmZNWHpSTlFwZ1hFWUVCeTVhekt2MHppek8tb3E5TXc5SFdLUTdXV0NBYnFEbkNQZWxDQSIsInR0YzEuZXlKa1pYWnBZMlZKWkhNaU9sc2laR1YyWDJodmMzUmxiRjluWVhSbElsMHNJbVY0Y0NJNk1UYzRNVFU1TVRRd01Dd2laM0p2ZFhBaU9pSm9iM04wWld3dFlTSXNJbWxrSWpvaVkzSmxaQzFuY21GdWRDMW9iM04wWld3dE1EQXhJaXdpYVhOeklqb2lNelkxWlRJek5qZzNPVEppTVdZNVpTSXNJbTVpWmlJNk1UYzRNVFV3TVRRd01Dd2ljM1ZpSWpvaVJIazVkQzF4WldKT1dVMHRNVVZwYlU5RVpFSkZSRmR2Y3pkemJHRkhXSHBmUzB4cWVVRmxieTEwYnlJc0luUjVjQ0k2SW5SaGNIUnlkWE4wTG1keVlXNTBJaXdpZGlJNk1YMC41Q2hNNTBEc3NMMkJvdHVFRElrVThHOW1pdlNUSVdxRUdPdWlqRkJiQ0xYdDNwN3NmZlBfRWJQck5tUDNkcEZnc2Mzc2lFbGF1UjBsWURjc0k5TWJDQSJdLCJkaXNjbG9zdXJlcyI6WyJXeUpqTWtaelpFTXhhRm95VlhoUFF6QjNUVVJCZDAxUklpd2lZV2RsVDNabGNqRTRJaXgwY25WbFhRIl0sImV4cCI6MTc4MTUwNTAyNSwiaG9sZGVyIjoiRHk5dC1xZWJOWU0tMUVpbU9EZEJFRFdvczdzbGFHWHpfS0xqeUFlby10byIsImlhdCI6MTc4MTUwNDk5NSwibm9uY2UiOiJkR1Z6ZEMxdWIyNWpaUzB4TWpNME5RIiwidiI6MX0.Lgq1Iffmmq8ied21st-Va5OnKYNN_LV5h0uVLhaTENKwl7saL9h0QoXCKcWvv8IRdAHiggkJmF_hfBEbhDPhCg",
+      "challengeState": {
+        "nonce": "dGVzdC1ub25jZS0xMjM0NQ",
+        "deviceId": "dev_hostel_gate",
+        "used": false
+      },
+      "policyBundle": {
+        "v": 1,
+        "deviceId": "dev_hostel_gate",
+        "version": 7,
+        "issuedAt": 1781504940,
+        "offlineMaxAgeSec": 86400,
+        "trustedIssuers": [
+          {
+            "kid": "ae38003e8dca1ac6",
+            "pub": "9aNqXNEkUC8sXEMbnHbrzzemhiDXdn28rG_Ad9sA1GY",
+            "role": "identity"
+          },
+          {
+            "kid": "365e2368792b1f9e",
+            "pub": "fAZaL_QGedi2qp3EOOejisYzAHIqRolL36FohTY4TaY",
+            "role": "grant"
+          }
+        ],
+        "rules": {
+          "required": [
+            {
+              "claim": "ageOver18",
+              "eq": true
+            }
+          ],
+          "needGrant": {
+            "group": "hostel-a"
+          },
+          "timeWindow": {
+            "from": "06:00",
+            "to": "23:30",
+            "tz": "Asia/Kolkata"
+          },
+          "requireLiveCheck": false,
+          "relayPulseMs": 3000
+        },
+        "tariff": null,
+        "revocation": {
+          "version": 1,
+          "issuedAt": 1781504940,
+          "revokedIds": [],
+          "root": "0000000000000000000000000000000000000000000000000000000000000000"
+        }
+      },
+      "nowSec": 1781505000,
+      "expectedOk": false,
+      "expectedReason": "ERR_CRED_EXPIRED"
+    },
+    {
+      "name": "err_revoked_grant",
+      "passEnvelope": "ttp1.eyJhdWQiOiJkZXZfaG9zdGVsX2dhdGUiLCJjcmVkcyI6WyJ0dGMxLmV5SmhjM04xY21GdVkyVWlPaUp6WVcxd2JHVWlMQ0psZUhBaU9qRTNPRFF3T1Rjd01EQXNJbWxoZENJNk1UYzRNVFV3TVRRd01Dd2lhV1FpT2lKamNtVmtMV2xrTFdGaGNtRjJMVEF3TVNJc0ltbHpjeUk2SW1GbE16Z3dNRE5sT0dSallURmhZellpTENKelpDSTZXeUl4UW1SRGRVWjZYMVIxZFhObGN6RnhWbm8yYlU5UlFsTnRkbXAzTWtGc1NWTnFURkJUTm1ObFFVZzBJaXdpUW05RmJWRjNSMnBYWkhkRlJsZE5aR00yTlcxSFgxcHpPSEIxTjJ0UFlXOW9NbGxmVGt4MmNXeDVTU0lzSWtsQlN6aFNRbEpRT1U5dFZGQlpVMmhyZWxSSFRuVkpkVlpNZFdWSVlsSkhiVlJZVjJ0MGVYbEZkalFpTENKU1pYbEVWMnRwWXpSWGEwRTFWMUZ1YlRkSFdtSXdSbVV0Vm5nNFRqTnRkRXhNYjBsUFQxUnZNRGRKSWl3aWFUWTFiRjl4Umxka1lrazFSRkJXVEVGNk9YWlhZbTk1YkRKTVdHMUdkM2Q0TmpOWFpYaGpUbTF5VFNJc0lteHplV3QxUVhORmJEWklUR0pFUWpadFRXcG1jVkpNZVhadVlXOVRhVWhHZGtWSVNrSkZWemx5TFVraVhTd2ljMlJmWVd4bklqb2ljMmhoTWpVMklpd2ljM1ZpSWpvaVJIazVkQzF4WldKT1dVMHRNVVZwYlU5RVpFSkZSRmR2Y3pkemJHRkhXSHBmUzB4cWVVRmxieTEwYnlJc0luUjVjQ0k2SW5SaGNIUnlkWE4wTG1sa1pXNTBhWFI1SWl3aWRpSTZNWDAuNi1rM3FmTVg0ZE4xY1B6a3REaXVhNE43X3ZfUnBBYWRnTEJZSE9UVTVKUzFidWh1Zzg3YWhDRjJzdEZYb0RLQ0Fyc045REYzQ3B1dGZxZTJINHNFQ3ciLCJ0dGMxLmV5SmtaWFpwWTJWSlpITWlPbHNpWkdWMlgyaHZjM1JsYkY5bllYUmxJbDBzSW1WNGNDSTZNVGM0TVRVNU1UUXdNQ3dpWjNKdmRYQWlPaUpvYjNOMFpXd3RZU0lzSW1sa0lqb2lZM0psWkMxbmNtRnVkQzFvYjNOMFpXd3RNREF4SWl3aWFYTnpJam9pTXpZMVpUSXpOamczT1RKaU1XWTVaU0lzSW01aVppSTZNVGM0TVRVd01UUXdNQ3dpYzNWaUlqb2lSSGs1ZEMxeFpXSk9XVTB0TVVWcGJVOUVaRUpGUkZkdmN6ZHpiR0ZIV0hwZlMweHFlVUZsYnkxMGJ5SXNJblI1Y0NJNkluUmhjSFJ5ZFhOMExtZHlZVzUwSWl3aWRpSTZNWDAuNUNoTTUwRHNzTDJCb3R1RURJa1U4RzltaXZTVElXcUVHT3VpakZCYkNMWHQzcDdzZmZQX0ViUHJObVAzZHBGZ3NjM3NpRWxhdVIwbFlEY3NJOU1iQ0EiXSwiZGlzY2xvc3VyZXMiOlsiV3lKak1rWnpaRU14YUZveVZYaFBRekIzVFVSQmQwMVJJaXdpWVdkbFQzWmxjakU0SWl4MGNuVmxYUSJdLCJleHAiOjE3ODE1MDUwMjUsImhvbGRlciI6IkR5OXQtcWViTllNLTFFaW1PRGRCRURXb3M3c2xhR1h6X0tManlBZW8tdG8iLCJpYXQiOjE3ODE1MDQ5OTUsIm5vbmNlIjoiZEdWemRDMXViMjVqWlMweE1qTTBOUSIsInYiOjF9.z0TivouPtY2TyW34aDJikLo2XClEC4-i8wwoUWi6SX5_rGCoTTsXbQ2KBGjDX7rFD-2t0aMycaB2C7W9IkmaBg",
+      "challengeState": {
+        "nonce": "dGVzdC1ub25jZS0xMjM0NQ",
+        "deviceId": "dev_hostel_gate",
+        "used": false
+      },
+      "policyBundle": {
+        "v": 1,
+        "deviceId": "dev_hostel_gate",
+        "version": 7,
+        "issuedAt": 1781504940,
+        "offlineMaxAgeSec": 86400,
+        "trustedIssuers": [
+          {
+            "kid": "ae38003e8dca1ac6",
+            "pub": "9aNqXNEkUC8sXEMbnHbrzzemhiDXdn28rG_Ad9sA1GY",
+            "role": "identity"
+          },
+          {
+            "kid": "365e2368792b1f9e",
+            "pub": "fAZaL_QGedi2qp3EOOejisYzAHIqRolL36FohTY4TaY",
+            "role": "grant"
+          }
+        ],
+        "rules": {
+          "required": [
+            {
+              "claim": "ageOver18",
+              "eq": true
+            }
+          ],
+          "needGrant": {
+            "group": "hostel-a"
+          },
+          "timeWindow": {
+            "from": "06:00",
+            "to": "23:30",
+            "tz": "Asia/Kolkata"
+          },
+          "requireLiveCheck": false,
+          "relayPulseMs": 3000
+        },
+        "tariff": null,
+        "revocation": {
+          "version": 2,
+          "issuedAt": 1781504970,
+          "revokedIds": [
+            "cred-grant-hostel-001"
+          ],
+          "root": "3494d211b169feea101ffc0c15abee777830f5247b217f634e90a04e9ac5bbb2"
+        }
+      },
+      "nowSec": 1781505000,
+      "expectedOk": false,
+      "expectedReason": "ERR_REVOKED"
+    },
+    {
+      "name": "err_claim_invalid_forged_disclosure",
+      "passEnvelope": "ttp1.eyJhdWQiOiJkZXZfaG9zdGVsX2dhdGUiLCJjcmVkcyI6WyJ0dGMxLmV5SmhjM04xY21GdVkyVWlPaUp6WVcxd2JHVWlMQ0psZUhBaU9qRTNPRFF3T1Rjd01EQXNJbWxoZENJNk1UYzRNVFV3TVRRd01Dd2lhV1FpT2lKamNtVmtMV2xrTFdGaGNtRjJMVEF3TVNJc0ltbHpjeUk2SW1GbE16Z3dNRE5sT0dSallURmhZellpTENKelpDSTZXeUl4UW1SRGRVWjZYMVIxZFhObGN6RnhWbm8yYlU5UlFsTnRkbXAzTWtGc1NWTnFURkJUTm1ObFFVZzBJaXdpUW05RmJWRjNSMnBYWkhkRlJsZE5aR00yTlcxSFgxcHpPSEIxTjJ0UFlXOW9NbGxmVGt4MmNXeDVTU0lzSWtsQlN6aFNRbEpRT1U5dFZGQlpVMmhyZWxSSFRuVkpkVlpNZFdWSVlsSkhiVlJZVjJ0MGVYbEZkalFpTENKU1pYbEVWMnRwWXpSWGEwRTFWMUZ1YlRkSFdtSXdSbVV0Vm5nNFRqTnRkRXhNYjBsUFQxUnZNRGRKSWl3aWFUWTFiRjl4Umxka1lrazFSRkJXVEVGNk9YWlhZbTk1YkRKTVdHMUdkM2Q0TmpOWFpYaGpUbTF5VFNJc0lteHplV3QxUVhORmJEWklUR0pFUWpadFRXcG1jVkpNZVhadVlXOVRhVWhHZGtWSVNrSkZWemx5TFVraVhTd2ljMlJmWVd4bklqb2ljMmhoTWpVMklpd2ljM1ZpSWpvaVJIazVkQzF4WldKT1dVMHRNVVZwYlU5RVpFSkZSRmR2Y3pkemJHRkhXSHBmUzB4cWVVRmxieTEwYnlJc0luUjVjQ0k2SW5SaGNIUnlkWE4wTG1sa1pXNTBhWFI1SWl3aWRpSTZNWDAuNi1rM3FmTVg0ZE4xY1B6a3REaXVhNE43X3ZfUnBBYWRnTEJZSE9UVTVKUzFidWh1Zzg3YWhDRjJzdEZYb0RLQ0Fyc045REYzQ3B1dGZxZTJINHNFQ3ciLCJ0dGMxLmV5SmtaWFpwWTJWSlpITWlPbHNpWkdWMlgyaHZjM1JsYkY5bllYUmxJbDBzSW1WNGNDSTZNVGM0TVRVNU1UUXdNQ3dpWjNKdmRYQWlPaUpvYjNOMFpXd3RZU0lzSW1sa0lqb2lZM0psWkMxbmNtRnVkQzFvYjNOMFpXd3RNREF4SWl3aWFYTnpJam9pTXpZMVpUSXpOamczT1RKaU1XWTVaU0lzSW01aVppSTZNVGM0TVRVd01UUXdNQ3dpYzNWaUlqb2lSSGs1ZEMxeFpXSk9XVTB0TVVWcGJVOUVaRUpGUkZkdmN6ZHpiR0ZIV0hwZlMweHFlVUZsYnkxMGJ5SXNJblI1Y0NJNkluUmhjSFJ5ZFhOMExtZHlZVzUwSWl3aWRpSTZNWDAuNUNoTTUwRHNzTDJCb3R1RURJa1U4RzltaXZTVElXcUVHT3VpakZCYkNMWHQzcDdzZmZQX0ViUHJObVAzZHBGZ3NjM3NpRWxhdVIwbFlEY3NJOU1iQ0EiXSwiZGlzY2xvc3VyZXMiOlsiV3lKYWJUbDVXakpXYTB4WVRtaGlTRkYwVFVSQmQwMUVSU0lzSW1GblpVOTJaWEl4T0NJc2RISjFaVjAiXSwiZXhwIjoxNzgxNTA1MDI1LCJob2xkZXIiOiJEeTl0LXFlYk5ZTS0xRWltT0RkQkVEV29zN3NsYUdYel9LTGp5QWVvLXRvIiwiaWF0IjoxNzgxNTA0OTk1LCJub25jZSI6ImRHVnpkQzF1YjI1alpTMHhNak0wTlEiLCJ2IjoxfQ.vjZibDMRSZ1KgdAd9IRA77-0NpoiBhfPe-yqPQgoBz0VJWC805ZM5Xw1-bQpYJpO-hbnTYxRKJ8VAFIxdQRJAw",
+      "challengeState": {
+        "nonce": "dGVzdC1ub25jZS0xMjM0NQ",
+        "deviceId": "dev_hostel_gate",
+        "used": false
+      },
+      "policyBundle": {
+        "v": 1,
+        "deviceId": "dev_hostel_gate",
+        "version": 7,
+        "issuedAt": 1781504940,
+        "offlineMaxAgeSec": 86400,
+        "trustedIssuers": [
+          {
+            "kid": "ae38003e8dca1ac6",
+            "pub": "9aNqXNEkUC8sXEMbnHbrzzemhiDXdn28rG_Ad9sA1GY",
+            "role": "identity"
+          },
+          {
+            "kid": "365e2368792b1f9e",
+            "pub": "fAZaL_QGedi2qp3EOOejisYzAHIqRolL36FohTY4TaY",
+            "role": "grant"
+          }
+        ],
+        "rules": {
+          "required": [
+            {
+              "claim": "ageOver18",
+              "eq": true
+            }
+          ],
+          "needGrant": {
+            "group": "hostel-a"
+          },
+          "timeWindow": {
+            "from": "06:00",
+            "to": "23:30",
+            "tz": "Asia/Kolkata"
+          },
+          "requireLiveCheck": false,
+          "relayPulseMs": 3000
+        },
+        "tariff": null,
+        "revocation": {
+          "version": 1,
+          "issuedAt": 1781504940,
+          "revokedIds": [],
+          "root": "0000000000000000000000000000000000000000000000000000000000000000"
+        }
+      },
+      "nowSec": 1781505000,
+      "expectedOk": false,
+      "expectedReason": "ERR_CLAIM_INVALID"
+    },
+    {
+      "name": "err_claim_missing",
+      "passEnvelope": "ttp1.eyJhdWQiOiJkZXZfaG9zdGVsX2dhdGUiLCJjcmVkcyI6WyJ0dGMxLmV5SmhjM04xY21GdVkyVWlPaUp6WVcxd2JHVWlMQ0psZUhBaU9qRTNPRFF3T1Rjd01EQXNJbWxoZENJNk1UYzRNVFV3TVRRd01Dd2lhV1FpT2lKamNtVmtMV2xrTFdGaGNtRjJMVEF3TVNJc0ltbHpjeUk2SW1GbE16Z3dNRE5sT0dSallURmhZellpTENKelpDSTZXeUl4UW1SRGRVWjZYMVIxZFhObGN6RnhWbm8yYlU5UlFsTnRkbXAzTWtGc1NWTnFURkJUTm1ObFFVZzBJaXdpUW05RmJWRjNSMnBYWkhkRlJsZE5aR00yTlcxSFgxcHpPSEIxTjJ0UFlXOW9NbGxmVGt4MmNXeDVTU0lzSWtsQlN6aFNRbEpRT1U5dFZGQlpVMmhyZWxSSFRuVkpkVlpNZFdWSVlsSkhiVlJZVjJ0MGVYbEZkalFpTENKU1pYbEVWMnRwWXpSWGEwRTFWMUZ1YlRkSFdtSXdSbVV0Vm5nNFRqTnRkRXhNYjBsUFQxUnZNRGRKSWl3aWFUWTFiRjl4Umxka1lrazFSRkJXVEVGNk9YWlhZbTk1YkRKTVdHMUdkM2Q0TmpOWFpYaGpUbTF5VFNJc0lteHplV3QxUVhORmJEWklUR0pFUWpadFRXcG1jVkpNZVhadVlXOVRhVWhHZGtWSVNrSkZWemx5TFVraVhTd2ljMlJmWVd4bklqb2ljMmhoTWpVMklpd2ljM1ZpSWpvaVJIazVkQzF4WldKT1dVMHRNVVZwYlU5RVpFSkZSRmR2Y3pkemJHRkhXSHBmUzB4cWVVRmxieTEwYnlJc0luUjVjQ0k2SW5SaGNIUnlkWE4wTG1sa1pXNTBhWFI1SWl3aWRpSTZNWDAuNi1rM3FmTVg0ZE4xY1B6a3REaXVhNE43X3ZfUnBBYWRnTEJZSE9UVTVKUzFidWh1Zzg3YWhDRjJzdEZYb0RLQ0Fyc045REYzQ3B1dGZxZTJINHNFQ3ciLCJ0dGMxLmV5SmtaWFpwWTJWSlpITWlPbHNpWkdWMlgyaHZjM1JsYkY5bllYUmxJbDBzSW1WNGNDSTZNVGM0TVRVNU1UUXdNQ3dpWjNKdmRYQWlPaUpvYjNOMFpXd3RZU0lzSW1sa0lqb2lZM0psWkMxbmNtRnVkQzFvYjNOMFpXd3RNREF4SWl3aWFYTnpJam9pTXpZMVpUSXpOamczT1RKaU1XWTVaU0lzSW01aVppSTZNVGM0TVRVd01UUXdNQ3dpYzNWaUlqb2lSSGs1ZEMxeFpXSk9XVTB0TVVWcGJVOUVaRUpGUkZkdmN6ZHpiR0ZIV0hwZlMweHFlVUZsYnkxMGJ5SXNJblI1Y0NJNkluUmhjSFJ5ZFhOMExtZHlZVzUwSWl3aWRpSTZNWDAuNUNoTTUwRHNzTDJCb3R1RURJa1U4RzltaXZTVElXcUVHT3VpakZCYkNMWHQzcDdzZmZQX0ViUHJObVAzZHBGZ3NjM3NpRWxhdVIwbFlEY3NJOU1iQ0EiXSwiZGlzY2xvc3VyZXMiOltdLCJleHAiOjE3ODE1MDUwMjUsImhvbGRlciI6IkR5OXQtcWViTllNLTFFaW1PRGRCRURXb3M3c2xhR1h6X0tManlBZW8tdG8iLCJpYXQiOjE3ODE1MDQ5OTUsIm5vbmNlIjoiZEdWemRDMXViMjVqWlMweE1qTTBOUSIsInYiOjF9.A8E2IuciSWJLTPwCLMECEy4DSQ8F2jWaveA6KQ6SQKMJwXhL9hpCj46kZtdFjRx8S1sDoRvXN-QbLCtn_okqBw",
+      "challengeState": {
+        "nonce": "dGVzdC1ub25jZS0xMjM0NQ",
+        "deviceId": "dev_hostel_gate",
+        "used": false
+      },
+      "policyBundle": {
+        "v": 1,
+        "deviceId": "dev_hostel_gate",
+        "version": 7,
+        "issuedAt": 1781504940,
+        "offlineMaxAgeSec": 86400,
+        "trustedIssuers": [
+          {
+            "kid": "ae38003e8dca1ac6",
+            "pub": "9aNqXNEkUC8sXEMbnHbrzzemhiDXdn28rG_Ad9sA1GY",
+            "role": "identity"
+          },
+          {
+            "kid": "365e2368792b1f9e",
+            "pub": "fAZaL_QGedi2qp3EOOejisYzAHIqRolL36FohTY4TaY",
+            "role": "grant"
+          }
+        ],
+        "rules": {
+          "required": [
+            {
+              "claim": "ageOver18",
+              "eq": true
+            }
+          ],
+          "needGrant": {
+            "group": "hostel-a"
+          },
+          "timeWindow": {
+            "from": "06:00",
+            "to": "23:30",
+            "tz": "Asia/Kolkata"
+          },
+          "requireLiveCheck": false,
+          "relayPulseMs": 3000
+        },
+        "tariff": null,
+        "revocation": {
+          "version": 1,
+          "issuedAt": 1781504940,
+          "revokedIds": [],
+          "root": "0000000000000000000000000000000000000000000000000000000000000000"
+        }
+      },
+      "nowSec": 1781505000,
+      "expectedOk": false,
+      "expectedReason": "ERR_CLAIM_MISSING"
+    },
+    {
+      "name": "err_claim_fail_minor",
+      "passEnvelope": "ttp1.eyJhdWQiOiJkZXZfaG9zdGVsX2dhdGUiLCJjcmVkcyI6WyJ0dGMxLmV5SmhjM04xY21GdVkyVWlPaUp6WVcxd2JHVWlMQ0psZUhBaU9qRTNPRFF3T1Rjd01EQXNJbWxoZENJNk1UYzRNVFV3TVRRd01Dd2lhV1FpT2lKamNtVmtMV2xrTFcxbFpYSmhMVEF3TVNJc0ltbHpjeUk2SW1GbE16Z3dNRE5sT0dSallURmhZellpTENKelpDSTZXeUpIZUcwNVNrczNRVGR0UWxZeGJWVk1ZVEZqUmxoQ1gxSlVRV0pGTjNCUVgxVlpZbkJhVVRaZlNrVnZJaXdpVjAxWlJHdFBNM051WkRaNVNVOHplamx0VDJONlJWaGFNVjluVDJabk55MHdRMlp4VGxGSlkwVktkeUlzSW5CemJHNVdTM2RJUWtVMFFXazNhVzh4VEhSeGVVNXZiRlJXUkRsc2FDMXFSbVJhVDI5TlJFcEthVTBpTENKNVdEbFhWMjAyUVhwdlVIbFRWRUYwVVRGblRFSjBVM2xVUVhWZmEwWmhaWEYxTW1oRmNISmZjSEJKSWwwc0luTmtYMkZzWnlJNkluTm9ZVEkxTmlJc0luTjFZaUk2SWtSNU9YUXRjV1ZpVGxsTkxURkZhVzFQUkdSQ1JVUlhiM00zYzJ4aFIxaDZYMHRNYW5sQlpXOHRkRzhpTENKMGVYQWlPaUowWVhCMGNuVnpkQzVwWkdWdWRHbDBlU0lzSW5ZaU9qRjkubU9IZFNsUnFGTHMtU3QzQm11TV9fbkc1Qjg2VjRBeVlsT0FKRVNBZng2emtuOEJNUjZ0Mk1PUUUxS0R4cXU2QTVhUlBpMUY4bDE2MWoxb1RDMXhpQlEiLCJ0dGMxLmV5SmtaWFpwWTJWSlpITWlPbHNpWkdWMlgyaHZjM1JsYkY5bllYUmxJbDBzSW1WNGNDSTZNVGM0TVRVNU1UUXdNQ3dpWjNKdmRYQWlPaUpvYjNOMFpXd3RZU0lzSW1sa0lqb2lZM0psWkMxbmNtRnVkQzFvYjNOMFpXd3RNREF4SWl3aWFYTnpJam9pTXpZMVpUSXpOamczT1RKaU1XWTVaU0lzSW01aVppSTZNVGM0TVRVd01UUXdNQ3dpYzNWaUlqb2lSSGs1ZEMxeFpXSk9XVTB0TVVWcGJVOUVaRUpGUkZkdmN6ZHpiR0ZIV0hwZlMweHFlVUZsYnkxMGJ5SXNJblI1Y0NJNkluUmhjSFJ5ZFhOMExtZHlZVzUwSWl3aWRpSTZNWDAuNUNoTTUwRHNzTDJCb3R1RURJa1U4RzltaXZTVElXcUVHT3VpakZCYkNMWHQzcDdzZmZQX0ViUHJObVAzZHBGZ3NjM3NpRWxhdVIwbFlEY3NJOU1iQ0EiXSwiZGlzY2xvc3VyZXMiOlsiV3lKak1rWnpaRU14ZEZwWFZubFpVekI0VDBSQmQwMVJJaXdpWVdkbFQzWmxjakU0SWl4bVlXeHpaVjAiXSwiZXhwIjoxNzgxNTA1MDI1LCJob2xkZXIiOiJEeTl0LXFlYk5ZTS0xRWltT0RkQkVEV29zN3NsYUdYel9LTGp5QWVvLXRvIiwiaWF0IjoxNzgxNTA0OTk1LCJub25jZSI6ImRHVnpkQzF1YjI1alpTMHhNak0wTlEiLCJ2IjoxfQ.FYhXpni_yLIFc6bRfRwDUdn_Jw2CiPfcwSJuiEvKI4Ber8U5D0roopeKdkyDXibKcVBYw5fMi2aBjONE_UNSBA",
+      "challengeState": {
+        "nonce": "dGVzdC1ub25jZS0xMjM0NQ",
+        "deviceId": "dev_hostel_gate",
+        "used": false
+      },
+      "policyBundle": {
+        "v": 1,
+        "deviceId": "dev_hostel_gate",
+        "version": 7,
+        "issuedAt": 1781504940,
+        "offlineMaxAgeSec": 86400,
+        "trustedIssuers": [
+          {
+            "kid": "ae38003e8dca1ac6",
+            "pub": "9aNqXNEkUC8sXEMbnHbrzzemhiDXdn28rG_Ad9sA1GY",
+            "role": "identity"
+          },
+          {
+            "kid": "365e2368792b1f9e",
+            "pub": "fAZaL_QGedi2qp3EOOejisYzAHIqRolL36FohTY4TaY",
+            "role": "grant"
+          }
+        ],
+        "rules": {
+          "required": [
+            {
+              "claim": "ageOver18",
+              "eq": true
+            }
+          ],
+          "needGrant": {
+            "group": "hostel-a"
+          },
+          "timeWindow": {
+            "from": "06:00",
+            "to": "23:30",
+            "tz": "Asia/Kolkata"
+          },
+          "requireLiveCheck": false,
+          "relayPulseMs": 3000
+        },
+        "tariff": null,
+        "revocation": {
+          "version": 1,
+          "issuedAt": 1781504940,
+          "revokedIds": [],
+          "root": "0000000000000000000000000000000000000000000000000000000000000000"
+        }
+      },
+      "nowSec": 1781505000,
+      "expectedOk": false,
+      "expectedReason": "ERR_CLAIM_FAIL"
+    },
+    {
+      "name": "err_grant_missing",
+      "passEnvelope": "ttp1.eyJhdWQiOiJkZXZfaG9zdGVsX2dhdGUiLCJjcmVkcyI6WyJ0dGMxLmV5SmhjM04xY21GdVkyVWlPaUp6WVcxd2JHVWlMQ0psZUhBaU9qRTNPRFF3T1Rjd01EQXNJbWxoZENJNk1UYzRNVFV3TVRRd01Dd2lhV1FpT2lKamNtVmtMV2xrTFdGaGNtRjJMVEF3TVNJc0ltbHpjeUk2SW1GbE16Z3dNRE5sT0dSallURmhZellpTENKelpDSTZXeUl4UW1SRGRVWjZYMVIxZFhObGN6RnhWbm8yYlU5UlFsTnRkbXAzTWtGc1NWTnFURkJUTm1ObFFVZzBJaXdpUW05RmJWRjNSMnBYWkhkRlJsZE5aR00yTlcxSFgxcHpPSEIxTjJ0UFlXOW9NbGxmVGt4MmNXeDVTU0lzSWtsQlN6aFNRbEpRT1U5dFZGQlpVMmhyZWxSSFRuVkpkVlpNZFdWSVlsSkhiVlJZVjJ0MGVYbEZkalFpTENKU1pYbEVWMnRwWXpSWGEwRTFWMUZ1YlRkSFdtSXdSbVV0Vm5nNFRqTnRkRXhNYjBsUFQxUnZNRGRKSWl3aWFUWTFiRjl4Umxka1lrazFSRkJXVEVGNk9YWlhZbTk1YkRKTVdHMUdkM2Q0TmpOWFpYaGpUbTF5VFNJc0lteHplV3QxUVhORmJEWklUR0pFUWpadFRXcG1jVkpNZVhadVlXOVRhVWhHZGtWSVNrSkZWemx5TFVraVhTd2ljMlJmWVd4bklqb2ljMmhoTWpVMklpd2ljM1ZpSWpvaVJIazVkQzF4WldKT1dVMHRNVVZwYlU5RVpFSkZSRmR2Y3pkemJHRkhXSHBmUzB4cWVVRmxieTEwYnlJc0luUjVjQ0k2SW5SaGNIUnlkWE4wTG1sa1pXNTBhWFI1SWl3aWRpSTZNWDAuNi1rM3FmTVg0ZE4xY1B6a3REaXVhNE43X3ZfUnBBYWRnTEJZSE9UVTVKUzFidWh1Zzg3YWhDRjJzdEZYb0RLQ0Fyc045REYzQ3B1dGZxZTJINHNFQ3ciXSwiZGlzY2xvc3VyZXMiOlsiV3lKak1rWnpaRU14YUZveVZYaFBRekIzVFVSQmQwMVJJaXdpWVdkbFQzWmxjakU0SWl4MGNuVmxYUSJdLCJleHAiOjE3ODE1MDUwMjUsImhvbGRlciI6IkR5OXQtcWViTllNLTFFaW1PRGRCRURXb3M3c2xhR1h6X0tManlBZW8tdG8iLCJpYXQiOjE3ODE1MDQ5OTUsIm5vbmNlIjoiZEdWemRDMXViMjVqWlMweE1qTTBOUSIsInYiOjF9.HMpBXFbfgdIBcKK8eiPrCm_jzCkmyYNVtys6Y6M0iOZjiRfJbNAeBvXd4PgRnWNYYpCQxwA3szXRIJGNe_YRBA",
+      "challengeState": {
+        "nonce": "dGVzdC1ub25jZS0xMjM0NQ",
+        "deviceId": "dev_hostel_gate",
+        "used": false
+      },
+      "policyBundle": {
+        "v": 1,
+        "deviceId": "dev_hostel_gate",
+        "version": 7,
+        "issuedAt": 1781504940,
+        "offlineMaxAgeSec": 86400,
+        "trustedIssuers": [
+          {
+            "kid": "ae38003e8dca1ac6",
+            "pub": "9aNqXNEkUC8sXEMbnHbrzzemhiDXdn28rG_Ad9sA1GY",
+            "role": "identity"
+          },
+          {
+            "kid": "365e2368792b1f9e",
+            "pub": "fAZaL_QGedi2qp3EOOejisYzAHIqRolL36FohTY4TaY",
+            "role": "grant"
+          }
+        ],
+        "rules": {
+          "required": [
+            {
+              "claim": "ageOver18",
+              "eq": true
+            }
+          ],
+          "needGrant": {
+            "group": "hostel-a"
+          },
+          "timeWindow": {
+            "from": "06:00",
+            "to": "23:30",
+            "tz": "Asia/Kolkata"
+          },
+          "requireLiveCheck": false,
+          "relayPulseMs": 3000
+        },
+        "tariff": null,
+        "revocation": {
+          "version": 1,
+          "issuedAt": 1781504940,
+          "revokedIds": [],
+          "root": "0000000000000000000000000000000000000000000000000000000000000000"
+        }
+      },
+      "nowSec": 1781505000,
+      "expectedOk": false,
+      "expectedReason": "ERR_GRANT_MISSING"
+    },
+    {
+      "name": "err_grant_scope",
+      "passEnvelope": "ttp1.eyJhdWQiOiJkZXZfaG9zdGVsX2dhdGUiLCJjcmVkcyI6WyJ0dGMxLmV5SmhjM04xY21GdVkyVWlPaUp6WVcxd2JHVWlMQ0psZUhBaU9qRTNPRFF3T1Rjd01EQXNJbWxoZENJNk1UYzRNVFV3TVRRd01Dd2lhV1FpT2lKamNtVmtMV2xrTFdGaGNtRjJMVEF3TVNJc0ltbHpjeUk2SW1GbE16Z3dNRE5sT0dSallURmhZellpTENKelpDSTZXeUl4UW1SRGRVWjZYMVIxZFhObGN6RnhWbm8yYlU5UlFsTnRkbXAzTWtGc1NWTnFURkJUTm1ObFFVZzBJaXdpUW05RmJWRjNSMnBYWkhkRlJsZE5aR00yTlcxSFgxcHpPSEIxTjJ0UFlXOW9NbGxmVGt4MmNXeDVTU0lzSWtsQlN6aFNRbEpRT1U5dFZGQlpVMmhyZWxSSFRuVkpkVlpNZFdWSVlsSkhiVlJZVjJ0MGVYbEZkalFpTENKU1pYbEVWMnRwWXpSWGEwRTFWMUZ1YlRkSFdtSXdSbVV0Vm5nNFRqTnRkRXhNYjBsUFQxUnZNRGRKSWl3aWFUWTFiRjl4Umxka1lrazFSRkJXVEVGNk9YWlhZbTk1YkRKTVdHMUdkM2Q0TmpOWFpYaGpUbTF5VFNJc0lteHplV3QxUVhORmJEWklUR0pFUWpadFRXcG1jVkpNZVhadVlXOVRhVWhHZGtWSVNrSkZWemx5TFVraVhTd2ljMlJmWVd4bklqb2ljMmhoTWpVMklpd2ljM1ZpSWpvaVJIazVkQzF4WldKT1dVMHRNVVZwYlU5RVpFSkZSRmR2Y3pkemJHRkhXSHBmUzB4cWVVRmxieTEwYnlJc0luUjVjQ0k2SW5SaGNIUnlkWE4wTG1sa1pXNTBhWFI1SWl3aWRpSTZNWDAuNi1rM3FmTVg0ZE4xY1B6a3REaXVhNE43X3ZfUnBBYWRnTEJZSE9UVTVKUzFidWh1Zzg3YWhDRjJzdEZYb0RLQ0Fyc045REYzQ3B1dGZxZTJINHNFQ3ciLCJ0dGMxLmV5SmtaWFpwWTJWSlpITWlPbHNpWkdWMlgyOTBhR1Z5WDJkaGRHVWlYU3dpWlhod0lqb3hOemd4TlRreE5EQXdMQ0puY205MWNDSTZJbWh2YzNSbGJDMWhJaXdpYVdRaU9pSmpjbVZrTFdkeVlXNTBMVzkwYUdWeUxXUmxkaUlzSW1semN5STZJak0yTldVeU16WTROemt5WWpGbU9XVWlMQ0p1WW1ZaU9qRTNPREUxTURFME1EQXNJbk4xWWlJNklrUjVPWFF0Y1dWaVRsbE5MVEZGYVcxUFJHUkNSVVJYYjNNM2MyeGhSMWg2WDB0TWFubEJaVzh0ZEc4aUxDSjBlWEFpT2lKMFlYQjBjblZ6ZEM1bmNtRnVkQ0lzSW5ZaU9qRjkuUThIZnNXbVRXZUVFbUR1dW0xRHFXMzRNRWR6X1lmeVAtMWJIZEp4Ui12QXZuNk9XUUFRMHNpWFdyME5TeVB0R3VGODhfQnNsemVNbHlieHJROTg4REEiXSwiZGlzY2xvc3VyZXMiOlsiV3lKak1rWnpaRU14YUZveVZYaFBRekIzVFVSQmQwMVJJaXdpWVdkbFQzWmxjakU0SWl4MGNuVmxYUSJdLCJleHAiOjE3ODE1MDUwMjUsImhvbGRlciI6IkR5OXQtcWViTllNLTFFaW1PRGRCRURXb3M3c2xhR1h6X0tManlBZW8tdG8iLCJpYXQiOjE3ODE1MDQ5OTUsIm5vbmNlIjoiZEdWemRDMXViMjVqWlMweE1qTTBOUSIsInYiOjF9.Vai5h3iQe4Zkv9QJ6tqv7brFb37eAfTjBjF-iyemaEitJL09vidwx5qjWI9wNSlBugYObgWmvEo8MDctFaoHDw",
+      "challengeState": {
+        "nonce": "dGVzdC1ub25jZS0xMjM0NQ",
+        "deviceId": "dev_hostel_gate",
+        "used": false
+      },
+      "policyBundle": {
+        "v": 1,
+        "deviceId": "dev_hostel_gate",
+        "version": 7,
+        "issuedAt": 1781504940,
+        "offlineMaxAgeSec": 86400,
+        "trustedIssuers": [
+          {
+            "kid": "ae38003e8dca1ac6",
+            "pub": "9aNqXNEkUC8sXEMbnHbrzzemhiDXdn28rG_Ad9sA1GY",
+            "role": "identity"
+          },
+          {
+            "kid": "365e2368792b1f9e",
+            "pub": "fAZaL_QGedi2qp3EOOejisYzAHIqRolL36FohTY4TaY",
+            "role": "grant"
+          }
+        ],
+        "rules": {
+          "required": [
+            {
+              "claim": "ageOver18",
+              "eq": true
+            }
+          ],
+          "needGrant": {
+            "group": "hostel-a"
+          },
+          "timeWindow": {
+            "from": "06:00",
+            "to": "23:30",
+            "tz": "Asia/Kolkata"
+          },
+          "requireLiveCheck": false,
+          "relayPulseMs": 3000
+        },
+        "tariff": null,
+        "revocation": {
+          "version": 1,
+          "issuedAt": 1781504940,
+          "revokedIds": [],
+          "root": "0000000000000000000000000000000000000000000000000000000000000000"
+        }
+      },
+      "nowSec": 1781505000,
+      "expectedOk": false,
+      "expectedReason": "ERR_GRANT_SCOPE"
+    },
+    {
+      "name": "err_time_window_outside",
+      "passEnvelope": "ttp1.eyJhdWQiOiJkZXZfaG9zdGVsX2dhdGUiLCJjcmVkcyI6WyJ0dGMxLmV5SmhjM04xY21GdVkyVWlPaUp6WVcxd2JHVWlMQ0psZUhBaU9qRTNPRFF3T1Rjd01EQXNJbWxoZENJNk1UYzRNVFV3TVRRd01Dd2lhV1FpT2lKamNtVmtMV2xrTFdGaGNtRjJMVEF3TVNJc0ltbHpjeUk2SW1GbE16Z3dNRE5sT0dSallURmhZellpTENKelpDSTZXeUl4UW1SRGRVWjZYMVIxZFhObGN6RnhWbm8yYlU5UlFsTnRkbXAzTWtGc1NWTnFURkJUTm1ObFFVZzBJaXdpUW05RmJWRjNSMnBYWkhkRlJsZE5aR00yTlcxSFgxcHpPSEIxTjJ0UFlXOW9NbGxmVGt4MmNXeDVTU0lzSWtsQlN6aFNRbEpRT1U5dFZGQlpVMmhyZWxSSFRuVkpkVlpNZFdWSVlsSkhiVlJZVjJ0MGVYbEZkalFpTENKU1pYbEVWMnRwWXpSWGEwRTFWMUZ1YlRkSFdtSXdSbVV0Vm5nNFRqTnRkRXhNYjBsUFQxUnZNRGRKSWl3aWFUWTFiRjl4Umxka1lrazFSRkJXVEVGNk9YWlhZbTk1YkRKTVdHMUdkM2Q0TmpOWFpYaGpUbTF5VFNJc0lteHplV3QxUVhORmJEWklUR0pFUWpadFRXcG1jVkpNZVhadVlXOVRhVWhHZGtWSVNrSkZWemx5TFVraVhTd2ljMlJmWVd4bklqb2ljMmhoTWpVMklpd2ljM1ZpSWpvaVJIazVkQzF4WldKT1dVMHRNVVZwYlU5RVpFSkZSRmR2Y3pkemJHRkhXSHBmUzB4cWVVRmxieTEwYnlJc0luUjVjQ0k2SW5SaGNIUnlkWE4wTG1sa1pXNTBhWFI1SWl3aWRpSTZNWDAuNi1rM3FmTVg0ZE4xY1B6a3REaXVhNE43X3ZfUnBBYWRnTEJZSE9UVTVKUzFidWh1Zzg3YWhDRjJzdEZYb0RLQ0Fyc045REYzQ3B1dGZxZTJINHNFQ3ciLCJ0dGMxLmV5SmtaWFpwWTJWSlpITWlPbHNpWkdWMlgyaHZjM1JsYkY5bllYUmxJbDBzSW1WNGNDSTZNVGM0TVRVNU1UUXdNQ3dpWjNKdmRYQWlPaUpvYjNOMFpXd3RZU0lzSW1sa0lqb2lZM0psWkMxbmNtRnVkQzFvYjNOMFpXd3RNREF4SWl3aWFYTnpJam9pTXpZMVpUSXpOamczT1RKaU1XWTVaU0lzSW01aVppSTZNVGM0TVRVd01UUXdNQ3dpYzNWaUlqb2lSSGs1ZEMxeFpXSk9XVTB0TVVWcGJVOUVaRUpGUkZkdmN6ZHpiR0ZIV0hwZlMweHFlVUZsYnkxMGJ5SXNJblI1Y0NJNkluUmhjSFJ5ZFhOMExtZHlZVzUwSWl3aWRpSTZNWDAuNUNoTTUwRHNzTDJCb3R1RURJa1U4RzltaXZTVElXcUVHT3VpakZCYkNMWHQzcDdzZmZQX0ViUHJObVAzZHBGZ3NjM3NpRWxhdVIwbFlEY3NJOU1iQ0EiXSwiZGlzY2xvc3VyZXMiOlsiV3lKak1rWnpaRU14YUZveVZYaFBRekIzVFVSQmQwMVJJaXdpWVdkbFQzWmxjakU0SWl4MGNuVmxYUSJdLCJleHAiOjE3ODE1MDUwMjUsImhvbGRlciI6IkR5OXQtcWViTllNLTFFaW1PRGRCRURXb3M3c2xhR1h6X0tManlBZW8tdG8iLCJpYXQiOjE3ODE1MDQ5OTUsIm5vbmNlIjoiZEdWemRDMXViMjVqWlMweE1qTTBOUSIsInYiOjF9.z0TivouPtY2TyW34aDJikLo2XClEC4-i8wwoUWi6SX5_rGCoTTsXbQ2KBGjDX7rFD-2t0aMycaB2C7W9IkmaBg",
+      "challengeState": {
+        "nonce": "dGVzdC1ub25jZS0xMjM0NQ",
+        "deviceId": "dev_hostel_gate",
+        "used": false
+      },
+      "policyBundle": {
+        "v": 1,
+        "deviceId": "dev_hostel_gate",
+        "version": 7,
+        "issuedAt": 1781504940,
+        "offlineMaxAgeSec": 86400,
+        "trustedIssuers": [
+          {
+            "kid": "ae38003e8dca1ac6",
+            "pub": "9aNqXNEkUC8sXEMbnHbrzzemhiDXdn28rG_Ad9sA1GY",
+            "role": "identity"
+          },
+          {
+            "kid": "365e2368792b1f9e",
+            "pub": "fAZaL_QGedi2qp3EOOejisYzAHIqRolL36FohTY4TaY",
+            "role": "grant"
+          }
+        ],
+        "rules": {
+          "required": [
+            {
+              "claim": "ageOver18",
+              "eq": true
+            }
+          ],
+          "needGrant": {
+            "group": "hostel-a"
+          },
+          "timeWindow": {
+            "from": "00:00",
+            "to": "05:00",
+            "tz": "Asia/Kolkata"
+          },
+          "requireLiveCheck": false,
+          "relayPulseMs": 3000
+        },
+        "tariff": null,
+        "revocation": {
+          "version": 1,
+          "issuedAt": 1781504940,
+          "revokedIds": [],
+          "root": "0000000000000000000000000000000000000000000000000000000000000000"
+        }
+      },
+      "nowSec": 1781505000,
+      "expectedOk": false,
+      "expectedReason": "ERR_TIME_WINDOW"
+    }
+  ]
+}

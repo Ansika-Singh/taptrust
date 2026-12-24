@@ -1,0 +1,38 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build outputs
+.next/
+dist/
+out/
+coverage/
+artifacts/
+cache/
+typechain-types/
+
+# Environment files (keep .env.example)
+.env
+.env.*
+!.env.example
+
+# Local DB
+.data/
+*.pglite/
+pglite-data/
+
+# Testing & Playwright
+playwright-report/
+test-results/
+blob-report/
+
+# Demo temporary files
+demo/*.tmp.*
+demo/raw-*
+
+# Logs & OS
+*.log
+.DS_Store
+Thumbs.db
+.vercel/
+.pio/
