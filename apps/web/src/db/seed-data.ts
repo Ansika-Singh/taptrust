@@ -32,7 +32,7 @@ export const SEED_DEVICES: SeedDeviceDef[] = [
     policy: {
       required: [{ claim: "ageOver18", eq: true }],
       needGrant: { group: "hostel-a" },
-      timeWindow: { from: "05:00", to: "23:59", tz: "Asia/Kolkata" },
+      timeWindow: { from: "00:00", to: "23:59", tz: "Asia/Kolkata" },
       requireLiveCheck: false,
       relayPulseMs: 3000,
     },
