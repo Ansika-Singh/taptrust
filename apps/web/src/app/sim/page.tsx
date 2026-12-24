@@ -25,11 +25,16 @@ export default async function SimReadersPage() {
   return (
     <div className="flex min-h-screen flex-col">
       <TopNav chainMode={cfg.chainMode} />
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8">
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+      <main className="tt-container flex-1 py-8 lg:py-12">
+        <div className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-[#DFDDD4] pb-5">
           <div>
-            <h1 className="text-2xl font-bold text-[#E8EEF9]">Simulated Edge Readers</h1>
-            <p className="mt-1 text-sm text-[#93A3BF]">
+            <div className="text-xs font-semibold uppercase tracking-wider text-[#0F5132]">
+              Edge Hardware Simulator
+            </div>
+            <h1 className="mt-1 text-3xl font-bold tracking-tight text-[#141619]">
+              Simulated Edge Readers
+            </h1>
+            <p className="mt-1 text-sm text-[#525866]">
               Simulated reader (browser). Same verification code as the ESP32 firmware.
             </p>
           </div>
@@ -38,21 +43,21 @@ export default async function SimReadersPage() {
           </Badge>
         </div>
 
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid gap-5 md:grid-cols-2">
           {devices.map((d) => {
             const Icon = TYPE_ICON[d.type] ?? Radio;
             const pair = pairings.find((p) => p.deviceId === d.id);
             return (
-              <div key={d.id} className="tt-card flex flex-col justify-between p-5">
+              <div key={d.id} className="tt-card flex flex-col justify-between p-6">
                 <div>
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="flex items-center gap-3">
-                      <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#25345A] bg-[#16223B] text-[#2DD4BF]">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex items-center gap-3.5">
+                      <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#F4F3EF] text-[#141619]">
                         <Icon className="h-5 w-5" />
                       </span>
                       <div>
-                        <h2 className="font-semibold text-[#E8EEF9]">{d.name}</h2>
-                        <div className="font-mono text-xs text-[#6E80A3]">{d.id}</div>
+                        <h2 className="text-lg font-bold text-[#141619]">{d.name}</h2>
+                        <div className="font-mono text-xs text-[#6C7382]">{d.id}</div>
                       </div>
                     </div>
                     <Badge tone={d.status === "online" ? "teal" : "muted"}>{d.status}</Badge>
@@ -75,15 +80,15 @@ export default async function SimReadersPage() {
                   </div>
                 </div>
 
-                <div className="mt-5 flex items-center justify-between border-t border-[#25345A] pt-4">
-                  <div className="text-xs text-[#93A3BF]">
+                <div className="mt-6 flex items-center justify-between border-t border-[#ECEAE3] pt-4">
+                  <div className="text-sm text-[#525866]">
                     Pairing code:{" "}
-                    <code className="rounded bg-[#0D1527] px-1.5 py-0.5 text-[#E8EEF9]">
+                    <code className="rounded bg-[#F4F3EF] border border-[#DFDDD4] px-2 py-0.5 font-semibold text-[#141619]">
                       {pair?.code ?? "—"}
                     </code>
                   </div>
-                  <Link href={`/sim/reader/${d.id}`} className="tt-btn-primary py-2 text-xs">
-                    Launch Reader <ArrowRight className="h-3.5 w-3.5" />
+                  <Link href={`/sim/reader/${d.id}`} className="tt-btn-primary py-2 text-sm">
+                    Launch Reader <ArrowRight className="h-4 w-4" />
                   </Link>
                 </div>
               </div>

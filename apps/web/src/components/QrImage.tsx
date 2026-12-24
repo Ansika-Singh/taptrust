@@ -5,7 +5,7 @@ import QRCode from "qrcode";
 
 export function QrImage({
   value,
-  size = 180,
+  size = 192,
   label,
 }: {
   value: string;
@@ -20,7 +20,7 @@ export function QrImage({
       width: size,
       margin: 2,
       color: {
-        dark: "#0A1020",
+        dark: "#141619",
         light: "#FFFFFF",
       },
     })
@@ -36,7 +36,7 @@ export function QrImage({
   if (!dataUrl) {
     return (
       <div
-        className="flex items-center justify-center rounded-xl border border-[#25345A] bg-[#111A2E] text-xs text-[#93A3BF]"
+        className="flex items-center justify-center rounded-xl border border-[#DFDDD4] bg-[#F4F3EF] text-xs text-[#6C7382]"
         style={{ width: size, height: size }}
       >
         Generating QR…
@@ -50,7 +50,7 @@ export function QrImage({
       width={size}
       height={size}
       alt={label || "QR code"}
-      className="rounded-xl bg-white p-1.5 shadow-lg"
+      className="rounded-xl border border-[#DFDDD4] bg-white p-2 shadow-xs"
     />
   );
 }

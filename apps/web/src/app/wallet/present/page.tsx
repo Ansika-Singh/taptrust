@@ -74,7 +74,6 @@ export default function WalletPresentPage() {
       setCreds(c);
       setGrants(g);
     })();
-    // Check query param ?code=
     const params = new URLSearchParams(window.location.search);
     const qCode = params.get("code");
     if (qCode) {
@@ -293,216 +292,246 @@ export default function WalletPresentPage() {
   return (
     <div className="flex min-h-screen flex-col">
       <TopNav />
-      <main className="mx-auto w-full max-w-md flex-1 px-4 py-6">
-        <Link href="/wallet" className="mb-4 inline-flex items-center gap-1.5 text-xs text-[#93A3BF] hover:text-[#E8EEF9]">
-          <ArrowLeft className="h-3.5 w-3.5" /> Back to Wallet
+      <main className="tt-container flex-1 py-8 lg:py-12">
+        <Link href="/wallet" className="mb-5 inline-flex items-center gap-1.5 text-sm font-medium text-[#525866] hover:text-[#141619]">
+          <ArrowLeft className="h-4 w-4" /> Back to Wallet
         </Link>
 
-        <h1 className="text-xl font-bold text-[#E8EEF9]">Tap to Present</h1>
-        <p className="mt-1 text-xs text-[#93A3BF]">
-          Verify the reader&apos;s signature and review exactly what will be disclosed.
-        </p>
-
-        {needsUnlock ? (
-          <form onSubmit={handleUnlock} className="mt-5 tt-card p-5">
-            <div className="flex items-center gap-2 text-[#FBBF24]">
-              <Lock className="h-4 w-4" />
-              <h2 className="text-sm font-semibold text-[#E8EEF9]">Unlock Wallet</h2>
-            </div>
-            <input
-              type="password"
-              inputMode="numeric"
-              className="tt-input mt-3"
-              placeholder="PIN (demo: 1234)"
-              value={pin}
-              onChange={(e) => setPin(e.target.value)}
-            />
-            <button type="submit" className="tt-btn-primary mt-3 w-full">
-              <KeyRound className="h-4 w-4" /> Unlock
-            </button>
-          </form>
-        ) : null}
+        <div className="max-w-2xl">
+          <h1 className="text-3xl font-bold tracking-tight text-[#141619]">Tap to Present</h1>
+          <p className="mt-1.5 text-base text-[#4A5160]">
+            Verify the reader&apos;s signature first and approve only the exact claims required.
+          </p>
+        </div>
 
         {error ? (
-          <div className="mt-4 flex items-start gap-2 rounded-xl border border-red-400/40 bg-red-500/10 p-3 text-xs text-red-200">
+          <div className="mt-5 flex max-w-2xl items-start gap-2.5 rounded-xl border border-[#F3C4C4] bg-[#FEF2F2] p-4 text-sm text-[#991B1B]">
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
             <span>{error}</span>
           </div>
         ) : null}
 
         {statusMsg && !challengeData ? (
-          <div className="mt-4 rounded-xl border border-[#2DD4BF]/40 bg-[#2DD4BF]/10 p-3 text-xs text-[#2DD4BF]">
+          <div className="mt-5 max-w-2xl rounded-xl border border-[#B8D9C8] bg-[#E8F3EE] p-4 text-sm font-medium text-[#0F5132]">
             {statusMsg}
           </div>
         ) : null}
 
+        {needsUnlock ? (
+          <form onSubmit={handleUnlock} className="mt-8 max-w-md tt-card-elevated p-7">
+            <div className="flex items-center gap-2 text-[#8A4B08]">
+              <Lock className="h-5 w-5" />
+              <h2 className="text-lg font-bold text-[#141619]">Unlock Wallet</h2>
+            </div>
+            <input
+              type="password"
+              inputMode="numeric"
+              className="tt-input mt-4"
+              placeholder="PIN (demo: 1234)"
+              value={pin}
+              onChange={(e) => setPin(e.target.value)}
+            />
+            <button type="submit" className="tt-btn-primary mt-4 w-full py-3">
+              <KeyRound className="h-4 w-4" /> Unlock
+            </button>
+          </form>
+        ) : null}
+
         {!needsUnlock && !challengeData ? (
-          <div className="mt-5 space-y-4">
-            {/* Transport Selector */}
-            <div className="grid grid-cols-3 gap-2">
-              {[
-                { id: "relay", label: "Relay Code", icon: Radio },
-                { id: "scan", label: "Scan QR", icon: Camera },
-                { id: "ble", label: "Bluetooth", icon: Bluetooth },
-              ].map((t) => {
-                const Icon = t.icon;
-                const active = transport === t.id;
-                return (
+          <div className="mt-8 grid gap-6 lg:grid-cols-12">
+            <div className="space-y-5 lg:col-span-7">
+              <div className="grid grid-cols-3 gap-3">
+                {[
+                  { id: "relay", label: "Relay Code", icon: Radio },
+                  { id: "scan", label: "Scan QR", icon: Camera },
+                  { id: "ble", label: "Bluetooth", icon: Bluetooth },
+                ].map((t) => {
+                  const Icon = t.icon;
+                  const active = transport === t.id;
+                  return (
+                    <button
+                      key={t.id}
+                      type="button"
+                      onClick={() => {
+                        setTransport(t.id as "relay" | "scan" | "ble");
+                        setScanning(t.id === "scan");
+                        setError("");
+                      }}
+                      className={`flex flex-col items-center gap-1.5 rounded-xl border p-4 text-sm font-medium cursor-pointer transition ${
+                        active
+                          ? "border-[#0F5132] bg-[#E8F3EE] text-[#0F5132]"
+                          : "border-[#DFDDD4] bg-white text-[#4A5160] hover:border-[#A9A69A]"
+                      }`}
+                    >
+                      <Icon className="h-5 w-5" />
+                      {t.label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {transport === "relay" ? (
+                <div className="tt-card p-6 sm:p-7">
+                  <div className="mb-2 flex items-center justify-between">
+                    <label htmlFor="relay-code" className="text-sm font-semibold text-[#141619]">
+                      Enter Reader Relay Code
+                    </label>
+                    <Badge tone="amber">BLE stand-in</Badge>
+                  </div>
+                  <input
+                    id="relay-code"
+                    type="text"
+                    maxLength={10}
+                    className="tt-input mt-1 text-center font-mono text-2xl font-bold uppercase tracking-[0.28em]"
+                    placeholder="A7K3P9"
+                    value={codeInput}
+                    onChange={(e) => setCodeInput(e.target.value.toUpperCase())}
+                  />
                   <button
-                    key={t.id}
                     type="button"
-                    onClick={() => {
-                      setTransport(t.id as "relay" | "scan" | "ble");
-                      setScanning(t.id === "scan");
-                      setError("");
-                    }}
-                    className={`flex flex-col items-center gap-1 rounded-xl border p-2.5 text-xs font-medium cursor-pointer transition ${
-                      active
-                        ? "border-[#2DD4BF] bg-[#2DD4BF]/10 text-[#2DD4BF]"
-                        : "border-[#25345A] bg-[#111A2E] text-[#93A3BF]"
-                    }`}
+                    disabled={busy || !codeInput.trim()}
+                    onClick={() => fetchChallenge()}
+                    className="tt-btn-primary mt-5 w-full py-3 text-base"
                   >
-                    <Icon className="h-4 w-4" />
-                    {t.label}
+                    {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShieldCheck className="h-4 w-4" />}
+                    Verify Reader &amp; Review Request
                   </button>
-                );
-              })}
+                </div>
+              ) : null}
+
+              {transport === "scan" ? (
+                <div className="tt-card p-5 text-center">
+                  <video ref={videoRef} className="mx-auto w-full max-w-md rounded-xl bg-[#141619]" playsInline muted />
+                  <canvas ref={canvasRef} className="hidden" />
+                  <p className="mt-3 text-sm text-[#525866]">
+                    Point your camera at the QR code on the Simulated Reader screen.
+                  </p>
+                </div>
+              ) : null}
+
+              {transport === "ble" ? (
+                <div className="tt-card p-6 text-sm text-[#4A5160]">
+                  <div className="text-base font-bold text-[#141619]">ESP32 Bluetooth LE Transport</div>
+                  <p className="mt-2">
+                    {hasBle
+                      ? "Web Bluetooth is available in this browser. Connect to an ESP32 reader advertising service UUID 7a1c0001-5b7e-4d2a-9c1e-0a7a57c0de01."
+                      : "Web Bluetooth is not supported in this browser. Use Relay Code or Scan QR with the Simulated Reader."}
+                  </p>
+                  <div className="mt-4 rounded-xl border border-[#EBD194] bg-[#FFF8E6] p-3.5 text-xs text-[#8A4B08]">
+                    For browser-to-browser demos without physical ESP32 hardware, switch to Relay Code.
+                  </div>
+                </div>
+              ) : null}
             </div>
 
-            {transport === "relay" ? (
-              <div className="tt-card p-5">
-                <div className="mb-2 flex items-center justify-between">
-                  <label htmlFor="relay-code" className="text-xs font-semibold text-[#E8EEF9]">
-                    Enter Reader Relay Code
-                  </label>
-                  <Badge tone="amber">BLE stand-in</Badge>
+            <div className="tt-card-muted p-6 lg:col-span-5">
+              <h2 className="text-xs font-semibold uppercase tracking-wider text-[#525866]">
+                Active Credential Ready
+              </h2>
+              {creds[0] ? (
+                <div className="mt-3 rounded-xl bg-white p-4 border border-[#DFDDD4]">
+                  <div className="font-bold text-[#141619]">{String(creds[0].claims.displayName)}</div>
+                  <div className="mt-1 text-xs text-[#525866]">
+                    18+: {String(creds[0].claims.ageOver18)} · 21+: {String(creds[0].claims.ageOver21)}
+                  </div>
                 </div>
-                <input
-                  id="relay-code"
-                  type="text"
-                  maxLength={10}
-                  className="tt-input text-center font-mono text-xl uppercase tracking-[0.25em]"
-                  placeholder="A7K3P9"
-                  value={codeInput}
-                  onChange={(e) => setCodeInput(e.target.value.toUpperCase())}
-                />
-                <button
-                  type="button"
-                  disabled={busy || !codeInput.trim()}
-                  onClick={() => fetchChallenge()}
-                  className="tt-btn-primary mt-4 w-full"
-                >
-                  {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShieldCheck className="h-4 w-4" />}
-                  Verify Reader &amp; Review Request
-                </button>
-              </div>
-            ) : null}
-
-            {transport === "scan" ? (
-              <div className="tt-card p-4 text-center">
-                <video ref={videoRef} className="mx-auto w-full rounded-xl bg-black" playsInline muted />
-                <canvas ref={canvasRef} className="hidden" />
-                <p className="mt-2 text-xs text-[#93A3BF]">
-                  Point your camera at the QR code on the Simulated Reader screen.
+              ) : (
+                <p className="mt-2 text-sm text-[#525866]">
+                  No credential loaded yet.{" "}
+                  <Link href="/wallet/onboard" className="font-semibold text-[#0F5132] underline">
+                    Onboard first
+                  </Link>
+                  .
                 </p>
+              )}
+              <div className="mt-4 text-xs text-[#525866]">
+                Grants stored: <strong className="text-[#141619]">{grants.length}</strong>{" "}
+                {grants.length > 0 ? `(${grants.map((g) => g.payload.group).join(", ")})` : ""}
               </div>
-            ) : null}
-
-            {transport === "ble" ? (
-              <div className="tt-card p-5 text-xs text-[#93A3BF]">
-                <div className="font-semibold text-[#E8EEF9]">ESP32 Bluetooth LE Transport</div>
-                <p className="mt-1">
-                  {hasBle
-                    ? "Web Bluetooth is available in this browser. Connect to an ESP32 reader advertising service UUID 7a1c0001-5b7e-4d2a-9c1e-0a7a57c0de01."
-                    : "Web Bluetooth is not supported in this browser. Use Relay Code or Scan QR with the Simulated Reader."}
-                </p>
-                <div className="mt-3 rounded-lg border border-[#FBBF24]/40 bg-[#FBBF24]/10 p-2.5 text-[#FBBF24]">
-                  For browser-to-browser demos without physical ESP32 hardware, switch to Relay Code.
-                </div>
-              </div>
-            ) : null}
+            </div>
           </div>
         ) : null}
 
         {/* Consent Screen */}
         {challengeData && !submitted ? (
-          <div className="mt-5 tt-card p-5 tt-glow-teal">
-            <div className="flex items-center justify-between">
+          <div className="mt-8 mx-auto max-w-2xl tt-card-elevated p-7 sm:p-8">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <Badge tone="teal">
                 <ShieldCheck className="h-3.5 w-3.5" /> Reader signature verified
               </Badge>
-              <span className="font-mono text-xs text-[#93A3BF]">{challengeData.deviceId}</span>
+              <code className="text-xs text-[#6C7382]">{challengeData.deviceId}</code>
             </div>
 
-            <h2 className="mt-3 text-lg font-bold text-[#E8EEF9]">
+            <h2 className="mt-4 text-2xl font-bold text-[#141619]">
               {challengeData.deviceName} requests access check
             </h2>
-            <p className="mt-1 text-xs text-[#93A3BF]">
+            <p className="mt-1 text-sm text-[#4A5160]">
               Review carefully before approving. Your pass expires in 30 seconds and only works once.
             </p>
 
-            {/* Will Learn */}
-            <div className="mt-4 rounded-xl border border-[#2DD4BF]/35 bg-[#2DD4BF]/8 p-3.5">
-              <div className="text-xs font-semibold text-[#2DD4BF]">This device WILL learn:</div>
-              <ul className="mt-2 space-y-1.5 text-sm text-[#E8EEF9]">
-                {challengeData.challenge.required.map((req) => (
-                  <li key={req.claim} className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 shrink-0 text-[#2DD4BF]" />
-                    <span>
-                      {req.claim === "ageOver18"
-                        ? "Age 18+"
-                        : req.claim === "ageOver21"
-                          ? "Age 21+"
-                          : req.claim}{" "}
-                      (discloses minimal proof)
-                    </span>
-                  </li>
-                ))}
-                {challengeData.challenge.needGrant ? (
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 shrink-0 text-[#2DD4BF]" />
-                    <span>
-                      Group member: <code>{challengeData.challenge.needGrant.group}</code>
-                    </span>
-                  </li>
-                ) : null}
-              </ul>
-            </div>
-
-            {/* Will NOT Learn */}
-            <div className="mt-3 rounded-xl border border-[#25345A] bg-[#0D1527] p-3.5">
-              <div className="text-xs font-semibold text-[#93A3BF]">
-                This device will NOT learn:
-              </div>
-              <ul className="mt-2 space-y-1 text-xs text-[#93A3BF]">
-                {["Your full name", "Your Aadhaar number", "Date of birth", "Home address", "Photo"].map(
-                  (item) => (
-                    <li key={item} className="flex items-center gap-2">
-                      <XCircle className="h-3.5 w-3.5 text-red-400/80" />
-                      <span>{item}</span>
+            <div className="mt-6 grid gap-4 sm:grid-cols-2">
+              <div className="rounded-xl border border-[#B8D9C8] bg-[#E8F3EE] p-4">
+                <div className="text-xs font-semibold uppercase tracking-wider text-[#0F5132]">
+                  This device WILL learn:
+                </div>
+                <ul className="mt-3 space-y-2 text-sm font-medium text-[#141619]">
+                  {challengeData.challenge.required.map((req) => (
+                    <li key={req.claim} className="flex items-center gap-2">
+                      <CheckCircle2 className="h-4 w-4 shrink-0 text-[#0F5132]" />
+                      <span>
+                        {req.claim === "ageOver18"
+                          ? "Age 18+"
+                          : req.claim === "ageOver21"
+                            ? "Age 21+"
+                            : req.claim}
+                      </span>
                     </li>
-                  ),
-                )}
-              </ul>
+                  ))}
+                  {challengeData.challenge.needGrant ? (
+                    <li className="flex items-center gap-2">
+                      <CheckCircle2 className="h-4 w-4 shrink-0 text-[#0F5132]" />
+                      <span>
+                        Group member: <code>{challengeData.challenge.needGrant.group}</code>
+                      </span>
+                    </li>
+                  ) : null}
+                </ul>
+              </div>
+
+              <div className="rounded-xl border border-[#DFDDD4] bg-[#F4F3EF] p-4">
+                <div className="text-xs font-semibold uppercase tracking-wider text-[#525866]">
+                  This device will NOT learn:
+                </div>
+                <ul className="mt-3 space-y-1.5 text-sm text-[#525866]">
+                  {["Your full name", "Your Aadhaar number", "Date of birth", "Home address", "Photo"].map(
+                    (item) => (
+                      <li key={item} className="flex items-center gap-2">
+                        <XCircle className="h-4 w-4 text-[#991B1B]" />
+                        <span>{item}</span>
+                      </li>
+                    ),
+                  )}
+                </ul>
+              </div>
             </div>
 
             {challengeData.challenge.tariff ? (
-              <div className="mt-3 rounded-xl border border-[#FBBF24]/35 bg-[#FBBF24]/10 p-3 text-xs text-[#FBBF24]">
+              <div className="mt-4 rounded-xl border border-[#EBD194] bg-[#FFF8E6] p-3.5 text-sm font-medium text-[#8A4B08]">
                 Metered device: {formatRupees(challengeData.challenge.tariff.ratePaise)}/
                 {challengeData.challenge.tariff.unit} (minimum{" "}
                 {formatRupees(challengeData.challenge.tariff.minChargePaise)})
               </div>
             ) : null}
 
-            <div className="mt-5 grid grid-cols-2 gap-3">
-              <button type="button" onClick={handleDeny} className="tt-btn-danger">
+            <div className="mt-6 grid grid-cols-2 gap-3">
+              <button type="button" onClick={handleDeny} className="tt-btn-danger py-3 text-base">
                 Deny
               </button>
               <button
                 type="button"
                 disabled={busy}
                 onClick={handleApprove}
-                className="tt-btn-primary"
+                className="tt-btn-primary py-3 text-base"
               >
                 {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
                 Approve &amp; Send
@@ -512,11 +541,11 @@ export default function WalletPresentPage() {
         ) : null}
 
         {submitted && challengeData ? (
-          <div className="mt-5 tt-card p-6 text-center tt-glow-teal">
-            <CheckCircle2 className="mx-auto h-12 w-12 text-[#2DD4BF]" />
-            <h2 className="mt-3 text-lg font-bold text-[#E8EEF9]">Pass Submitted!</h2>
-            <p className="mt-1 text-xs text-[#93A3BF]">{statusMsg}</p>
-            <div className="mt-5 flex flex-col gap-2">
+          <div className="mt-8 mx-auto max-w-lg tt-card-elevated p-8 text-center">
+            <CheckCircle2 className="mx-auto h-14 w-14 text-[#0F5132]" />
+            <h2 className="mt-3 text-2xl font-bold text-[#141619]">Pass Submitted!</h2>
+            <p className="mt-2 text-sm text-[#4A5160]">{statusMsg}</p>
+            <div className="mt-6 flex flex-col gap-2.5 sm:flex-row sm:justify-center">
               <button
                 type="button"
                 onClick={() => {

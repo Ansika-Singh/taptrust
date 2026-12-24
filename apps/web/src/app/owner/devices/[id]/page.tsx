@@ -101,128 +101,132 @@ export default function OwnerDeviceDetailPage() {
   if (!data) {
     return (
       <OwnerShell>
-        <div className="tt-card p-8 text-center text-sm text-[#93A3BF]">Loading device…</div>
+        <div className="tt-card p-10 text-center text-sm text-[#525866]">Loading device…</div>
       </OwnerShell>
     );
   }
 
   return (
     <OwnerShell>
-      <Link href="/owner/devices" className="mb-4 inline-flex items-center gap-1.5 text-xs text-[#93A3BF] hover:text-[#E8EEF9]">
-        <ArrowLeft className="h-3.5 w-3.5" /> Back to Devices
+      <Link href="/owner/devices" className="mb-5 inline-flex items-center gap-1.5 text-sm font-medium text-[#525866] hover:text-[#141619]">
+        <ArrowLeft className="h-4 w-4" /> Back to Devices
       </Link>
 
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-[#E8EEF9]">{data.device.name}</h1>
-          <div className="mt-1 flex items-center gap-2 text-xs text-[#93A3BF]">
-            <code>{data.device.id}</code>
+          <h1 className="text-3xl font-bold tracking-tight text-[#141619]">{data.device.name}</h1>
+          <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-[#525866]">
+            <code className="rounded bg-white border border-[#DFDDD4] px-2 py-0.5 text-[#141619]">
+              {data.device.id}
+            </code>
             <Badge tone="teal">Policy v{data.device.policyVersion}</Badge>
             <Badge tone="amber">Pairing: {data.activePairingCode ?? "None"}</Badge>
           </div>
         </div>
         <div className="flex flex-wrap gap-2">
-          <button onClick={rotatePairingCode} className="tt-btn-secondary py-2 text-xs">
+          <button onClick={rotatePairingCode} className="tt-btn-secondary py-2 text-sm">
             New Pairing Code
           </button>
-          <Link href={`/sim/reader/${data.device.id}`} className="tt-btn-primary py-2 text-xs">
-            <Radio className="h-3.5 w-3.5" /> Open Reader
+          <Link href={`/sim/reader/${data.device.id}`} className="tt-btn-primary py-2 text-sm">
+            <Radio className="h-4 w-4" /> Open Reader
           </Link>
         </div>
       </div>
 
       {msg ? (
-        <div className="mb-4 rounded-xl border border-[#2DD4BF]/40 bg-[#2DD4BF]/10 px-4 py-2.5 text-xs text-[#2DD4BF]">
+        <div className="mb-5 rounded-xl border border-[#B8D9C8] bg-[#E8F3EE] px-4 py-3 text-sm font-medium text-[#0F5132]">
           {msg}
         </div>
       ) : null}
 
-      <div className="grid gap-5 lg:grid-cols-2">
-        {/* Policy Editor */}
-        <div className="tt-card p-5">
-          <h2 className="flex items-center gap-2 text-base font-semibold text-[#E8EEF9]">
-            <ShieldCheck className="h-4 w-4 text-[#2DD4BF]" /> Access Policy
+      <div className="grid gap-6 lg:grid-cols-12">
+        <div className="tt-card p-6 lg:col-span-7">
+          <h2 className="flex items-center gap-2 text-lg font-bold text-[#141619]">
+            <ShieldCheck className="h-5 w-5 text-[#0F5132]" /> Access Policy
           </h2>
-          <div className="mt-4 space-y-3 text-sm">
-            <label className="flex items-center gap-2">
+          <div className="mt-4 space-y-4 text-sm">
+            <label className="flex items-center gap-2.5 font-medium text-[#141619]">
               <input
                 type="checkbox"
                 checked={claim18}
                 onChange={(e) => setClaim18(e.target.checked)}
-                className="accent-[#2DD4BF]"
+                className="h-4 w-4 accent-[#0F5132]"
               />
               Require <code>ageOver18 = true</code>
             </label>
-            <label className="flex items-center gap-2">
+            <label className="flex items-center gap-2.5 font-medium text-[#141619]">
               <input
                 type="checkbox"
                 checked={claim21}
                 onChange={(e) => setClaim21(e.target.checked)}
-                className="accent-[#2DD4BF]"
+                className="h-4 w-4 accent-[#0F5132]"
               />
               Require <code>ageOver21 = true</code>
             </label>
-            <div>
-              <label className="block text-xs text-[#93A3BF]">Required Grant Group (empty = open)</label>
-              <input
-                className="tt-input mt-1"
-                value={group}
-                onChange={(e) => setGroup(e.target.value)}
-                placeholder="hostel-a"
-              />
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label className="block text-xs font-medium text-[#525866]">
+                  Required Grant Group (empty = open)
+                </label>
+                <input
+                  className="tt-input mt-1.5"
+                  value={group}
+                  onChange={(e) => setGroup(e.target.value)}
+                  placeholder="hostel-a"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-[#525866]">Relay Pulse (ms)</label>
+                <input
+                  type="number"
+                  className="tt-input mt-1.5"
+                  value={relayPulseMs}
+                  onChange={(e) => setRelayPulseMs(Number(e.target.value))}
+                />
+              </div>
             </div>
-            <div>
-              <label className="block text-xs text-[#93A3BF]">Relay Pulse (ms)</label>
-              <input
-                type="number"
-                className="tt-input mt-1"
-                value={relayPulseMs}
-                onChange={(e) => setRelayPulseMs(Number(e.target.value))}
-              />
-            </div>
-            <button onClick={savePolicy} className="tt-btn-primary text-xs">
-              <Save className="h-3.5 w-3.5" /> Save &amp; Bump Policy Version
+            <button onClick={savePolicy} className="tt-btn-primary text-sm">
+              <Save className="h-4 w-4" /> Save &amp; Bump Policy Version
             </button>
           </div>
-          <pre className="mt-4 max-h-48 overflow-auto rounded-xl border border-[#25345A] bg-[#0D1527] p-3 text-[11px] text-[#93A3BF]">
+          <pre className="mt-5 max-h-52 overflow-auto rounded-xl bg-[#141619] p-4 text-xs text-[#E5E7EB]">
             {JSON.stringify(data.device.policyJson, null, 2)}
           </pre>
         </div>
 
-        {/* Remote Commands + Events */}
-        <div className="space-y-5">
-          <div className="tt-card p-5">
-            <h2 className="text-base font-semibold text-[#E8EEF9]">Remote Commands</h2>
-            <p className="mt-1 text-xs text-[#93A3BF]">
+        <div className="space-y-6 lg:col-span-5">
+          <div className="tt-card p-6">
+            <h2 className="text-lg font-bold text-[#141619]">Remote Commands</h2>
+            <p className="mt-1 text-sm text-[#525866]">
               Delivered to the reader on its next 3-second poll.
             </p>
-            <div className="mt-3 flex flex-wrap gap-2">
-              <button onClick={() => sendCommand("REFRESH_POLICY")} className="tt-btn-secondary py-2 text-xs">
-                <RefreshCw className="h-3.5 w-3.5 text-[#2DD4BF]" /> Refresh Policy
+            <div className="mt-4 flex flex-wrap gap-2">
+              <button onClick={() => sendCommand("REFRESH_POLICY")} className="tt-btn-secondary py-2 text-sm">
+                <RefreshCw className="h-4 w-4 text-[#0F5132]" /> Refresh Policy
               </button>
-              <button onClick={() => sendCommand("UNLOCK")} className="tt-btn-secondary py-2 text-xs">
-                <Unlock className="h-3.5 w-3.5 text-[#2DD4BF]" /> Unlock
+              <button onClick={() => sendCommand("UNLOCK")} className="tt-btn-secondary py-2 text-sm">
+                <Unlock className="h-4 w-4 text-[#0F5132]" /> Unlock
               </button>
-              <button onClick={() => sendCommand("LOCK")} className="tt-btn-secondary py-2 text-xs">
-                <Lock className="h-3.5 w-3.5 text-[#FBBF24]" /> Lock
+              <button onClick={() => sendCommand("LOCK")} className="tt-btn-secondary py-2 text-sm">
+                <Lock className="h-4 w-4 text-[#8A4B08]" /> Lock
               </button>
             </div>
           </div>
 
-          <div className="tt-card p-5">
-            <h2 className="text-base font-semibold text-[#E8EEF9]">Recent Events</h2>
-            <div className="mt-3 max-h-64 space-y-2 overflow-auto">
+          <div className="tt-card p-6">
+            <h2 className="text-lg font-bold text-[#141619]">Recent Events</h2>
+            <div className="mt-3 max-h-72 space-y-2 overflow-auto">
               {data.recentEvents.length === 0 ? (
-                <div className="text-xs text-[#93A3BF]">No events yet.</div>
+                <div className="text-sm text-[#525866]">No events yet.</div>
               ) : (
                 data.recentEvents.map((e) => (
                   <div
                     key={e.id}
-                    className="flex items-center justify-between rounded-lg border border-[#25345A] bg-[#0D1527] px-3 py-2 text-xs"
+                    className="flex items-center justify-between rounded-lg border border-[#ECEAE3] bg-[#F9F8F5] px-3.5 py-2.5 text-xs"
                   >
                     <div>
-                      <span className="font-mono text-[#E8EEF9]">{e.reason}</span>
-                      <div className="text-[11px] text-[#6E80A3]">
+                      <span className="font-mono font-semibold text-[#141619]">{e.reason}</span>
+                      <div className="text-[11px] text-[#6C7382]">
                         {formatTimestamp(e.ts)} · pseudo {e.pseudonym.slice(0, 8)}
                       </div>
                     </div>

@@ -24,42 +24,52 @@ function renderSimpleMarkdown(md: string) {
   return lines.map((line, i) => {
     if (line.startsWith("### ")) {
       return (
-        <h3 key={i} className="mt-6 text-lg font-semibold text-[#2DD4BF]">
+        <h3 key={i} className="mt-7 text-lg font-bold text-[#0F5132]">
           {line.slice(4)}
         </h3>
       );
     }
     if (line.startsWith("## ")) {
       return (
-        <h2 key={i} className="mt-8 border-b border-[#25345A] pb-2 text-xl font-bold text-[#E8EEF9]">
+        <h2 key={i} className="mt-10 border-b border-[#DFDDD4] pb-2 text-2xl font-bold text-[#141619]">
           {line.slice(3)}
         </h2>
       );
     }
     if (line.startsWith("# ")) {
       return (
-        <h1 key={i} className="mt-2 text-3xl font-bold text-[#E8EEF9]">
+        <h1 key={i} className="mt-1 text-3xl font-bold tracking-tight text-[#141619] sm:text-4xl">
           {line.slice(2)}
         </h1>
       );
     }
     if (line.startsWith("- ")) {
       return (
-        <li key={i} className="ml-5 list-disc text-sm text-[#93A3BF]">
+        <li key={i} className="ml-5 list-disc text-[15px] leading-relaxed text-[#4A5160]">
           {line.slice(2)}
         </li>
       );
     }
     if (line.startsWith("|")) {
       return (
-        <div key={i} className="font-mono text-xs text-[#93A3BF]">
+        <div key={i} className="overflow-x-auto font-mono text-xs text-[#4A5160]">
           {line}
         </div>
       );
     }
+    if (line.startsWith("> ")) {
+      return (
+        <blockquote
+          key={i}
+          className="my-3 border-l-4 border-[#0F5132] bg-[#E8F3EE] px-4 py-2.5 text-sm text-[#0F5132]"
+        >
+          {line.slice(2)}
+        </blockquote>
+      );
+    }
     if (!line.trim()) return <div key={i} className="h-2" />;
     return (
-      <p key={i} className="text-sm leading-relaxed text-[#CBD5E1]">
+      <p key={i} className="text-[15px] leading-relaxed text-[#374151]">
         {line}
       </p>
     );
@@ -73,8 +83,10 @@ export default function DocsPage() {
   return (
     <div className="flex min-h-screen flex-col">
       <TopNav chainMode={cfg.chainMode} />
-      <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-8">
-        <article className="tt-card p-6 sm:p-10">{renderSimpleMarkdown(md)}</article>
+      <main className="tt-container flex-1 py-8 lg:py-12">
+        <article className="mx-auto max-w-5xl tt-card p-6 sm:p-10 lg:p-12">
+          {renderSimpleMarkdown(md)}
+        </article>
       </main>
     </div>
   );

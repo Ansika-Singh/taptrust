@@ -25,9 +25,9 @@ import {
 } from "@/lib/wallet-db";
 
 const PERSONAS = [
-  { key: "aarav", name: "Aarav Rao", age: "22", note: "Adult · Bengaluru (gets hostel-a access)" },
-  { key: "meera", name: "Meera Nair", age: "17", note: "Minor · Mysuru (denied on 18+ check)" },
-  { key: "kabir", name: "Kabir Shah", age: "24", note: "Adult · Pune (no group grant)" },
+  { key: "aarav", name: "Aarav Rao", age: "22", note: "Adult · Bengaluru — passes 18+ and 21+ checks" },
+  { key: "meera", name: "Meera Nair", age: "17", note: "Minor · Mysuru — denied on 18+ check (ERR_CLAIM_FAIL)" },
+  { key: "kabir", name: "Kabir Shah", age: "24", note: "Adult · Pune — no group grant (ERR_GRANT_MISSING)" },
 ] as const;
 
 export default function WalletOnboardPage() {
@@ -135,7 +135,6 @@ export default function WalletOnboardPage() {
         return;
       }
       const payload = data.payload as IdentityCredentialPayload;
-      // Replace previous demo identity card so switching personas (Aarav/Meera/Kabir) is effortless
       await clearIdentityCredentials();
       await saveIdentityCredential({
         id: payload.id,
@@ -160,106 +159,127 @@ export default function WalletOnboardPage() {
   return (
     <div className="flex min-h-screen flex-col">
       <TopNav />
-      <main className="mx-auto w-full max-w-md flex-1 px-4 py-6">
-        <Link href="/wallet" className="mb-4 inline-flex items-center gap-1.5 text-xs text-[#93A3BF] hover:text-[#E8EEF9]">
-          <ArrowLeft className="h-3.5 w-3.5" /> Back to Wallet
+      <main className="tt-container flex-1 py-8 lg:py-12">
+        <Link href="/wallet" className="mb-5 inline-flex items-center gap-1.5 text-sm font-medium text-[#525866] hover:text-[#141619]">
+          <ArrowLeft className="h-4 w-4" /> Back to Wallet
         </Link>
 
-        <h1 className="text-xl font-bold text-[#E8EEF9]">Wallet Onboarding</h1>
-        <p className="mt-1 text-xs text-[#93A3BF]">
-          Create your keypair and verify a synthetic Offline e-KYC XML document.
-        </p>
+        <div className="max-w-2xl">
+          <h1 className="text-3xl font-bold tracking-tight text-[#141619]">Wallet Onboarding</h1>
+          <p className="mt-1.5 text-base text-[#4A5160]">
+            Create your encrypted keypair and verify a synthetic Offline e-KYC XML document.
+          </p>
+        </div>
 
         {error ? (
-          <div className="mt-4 flex items-start gap-2 rounded-xl border border-red-400/40 bg-red-500/10 p-3 text-xs text-red-200">
+          <div className="mt-5 flex max-w-3xl items-start gap-2.5 rounded-xl border border-[#F3C4C4] bg-[#FEF2F2] p-4 text-sm text-[#991B1B]">
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
             <span>{error}</span>
           </div>
         ) : null}
 
         {step === "setup" ? (
-          <form onSubmit={handleCreateOrUnlock} className="mt-5 tt-card p-5">
-            <h2 className="text-base font-semibold text-[#E8EEF9]">
-              {hasWallet ? "Unlock existing wallet" : "Step 1: Set a Wallet PIN"}
-            </h2>
-            <p className="mt-1 text-xs text-[#93A3BF]">
-              {hasWallet
-                ? "Enter your PIN to import or switch your identity credential."
-                : "Generates a new Ed25519 keypair in IndexedDB encrypted with AES-GCM-256 (PBKDF2 600,000 iterations)."}
-            </p>
-            <label htmlFor="onboard-pin" className="mt-4 block text-xs font-medium text-[#93A3BF]">
-              Wallet PIN (demo default: 1234)
-            </label>
-            <input
-              id="onboard-pin"
-              type="password"
-              inputMode="numeric"
-              className="tt-input mt-1.5"
-              value={pin}
-              onChange={(e) => setPin(e.target.value)}
-              required
-            />
-            <button type="submit" disabled={busy} className="tt-btn-primary mt-4 w-full">
-              {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShieldCheck className="h-4 w-4" />}
-              {hasWallet ? "Unlock & Continue" : "Create Encrypted Keypair"}
-            </button>
-          </form>
+          <div className="mt-8 grid gap-8 lg:grid-cols-12">
+            <form onSubmit={handleCreateOrUnlock} className="tt-card-elevated p-7 sm:p-8 lg:col-span-6">
+              <h2 className="text-xl font-bold text-[#141619]">
+                {hasWallet ? "Unlock existing wallet" : "Step 1: Set a Wallet PIN"}
+              </h2>
+              <p className="mt-1.5 text-sm text-[#4A5160]">
+                {hasWallet
+                  ? "Enter your PIN to import or switch your identity credential."
+                  : "Generates an Ed25519 keypair in IndexedDB encrypted with AES-GCM-256 (PBKDF2 600,000 iterations)."}
+              </p>
+              <label htmlFor="onboard-pin" className="mt-5 block text-sm font-medium text-[#374151]">
+                Wallet PIN (demo default: 1234)
+              </label>
+              <input
+                id="onboard-pin"
+                type="password"
+                inputMode="numeric"
+                className="tt-input mt-2"
+                value={pin}
+                onChange={(e) => setPin(e.target.value)}
+                required
+              />
+              <button type="submit" disabled={busy} className="tt-btn-primary mt-5 w-full py-3">
+                {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShieldCheck className="h-4 w-4" />}
+                {hasWallet ? "Unlock & Continue" : "Create Encrypted Keypair"}
+              </button>
+            </form>
+
+            <div className="tt-card-muted p-7 lg:col-span-6">
+              <h3 className="text-sm font-semibold uppercase tracking-wider text-[#525866]">
+                Why we ask for a PIN
+              </h3>
+              <p className="mt-3 text-sm leading-relaxed text-[#4A5160]">
+                Unlike cloud wallets, your private key never touches our server. Your PIN derives an
+                AES-GCM encryption key locally in WebCrypto so only you can sign access passes.
+              </p>
+            </div>
+          </div>
         ) : null}
 
         {step === "import" && isUnlocked ? (
-          <div className="mt-5 space-y-4">
-            <div className="tt-card p-5">
-              <div className="flex items-center justify-between">
-                <h2 className="text-base font-semibold text-[#E8EEF9]">
-                  Step 2: Import Sample e-KYC
-                </h2>
+          <div className="mt-8 grid gap-6 lg:grid-cols-12">
+            {/* Persona Picker */}
+            <div className="tt-card p-6 sm:p-7 lg:col-span-5">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="text-lg font-bold text-[#141619]">Select Sample Persona</h2>
                 <Badge tone="amber">SAMPLE DATA</Badge>
               </div>
-              <p className="mt-1 text-xs text-[#93A3BF]">
-                Choose a synthetic persona or upload/paste a signed Offline e-KYC XML file:
+              <p className="mt-1.5 text-sm text-[#4A5160]">
+                Pick a synthetic persona or upload your own signed Offline e-KYC XML file:
               </p>
 
-              <div className="mt-3 space-y-2">
+              <div className="mt-4 space-y-3">
                 {PERSONAS.map((p) => (
                   <button
                     key={p.key}
                     type="button"
                     disabled={busy}
                     onClick={() => loadSamplePersona(p.key)}
-                    className={`w-full rounded-xl border p-3 text-left transition cursor-pointer ${
+                    className={`w-full rounded-xl border p-4 text-left transition cursor-pointer ${
                       selectedPersona === p.key
-                        ? "border-[#2DD4BF] bg-[#2DD4BF]/10"
-                        : "border-[#25345A] bg-[#0D1527] hover:border-[#2DD4BF]/50"
+                        ? "border-[#0F5132] bg-[#E8F3EE]"
+                        : "border-[#DFDDD4] bg-[#F9F8F5] hover:border-[#A9A69A]"
                     }`}
                   >
                     <div className="flex items-center justify-between">
-                      <span className="font-semibold text-[#E8EEF9]">
-                        {p.name} <span className="text-xs font-normal text-[#93A3BF]">(Age {p.age})</span>
+                      <span className="text-base font-semibold text-[#141619]">
+                        {p.name}{" "}
+                        <span className="text-sm font-normal text-[#525866]">(Age {p.age})</span>
                       </span>
-                      <UserCheck className="h-4 w-4 text-[#2DD4BF]" />
+                      <UserCheck className="h-4.5 w-4.5 text-[#0F5132]" />
                     </div>
-                    <div className="mt-0.5 text-xs text-[#93A3BF]">{p.note}</div>
+                    <div className="mt-1 text-xs text-[#4A5160]">{p.note}</div>
                   </button>
                 ))}
               </div>
 
               <div className="mt-4">
-                <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-[#25345A] bg-[#0D1527] px-3 py-2.5 text-xs text-[#93A3BF] hover:border-[#2DD4BF]">
+                <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-[#C8C5B9] bg-[#F9F8F5] px-4 py-3 text-sm font-medium text-[#4A5160] hover:border-[#0F5132] hover:text-[#141619]">
                   <Upload className="h-4 w-4" />
                   <span>Upload XML file</span>
                   <input type="file" accept=".xml,text/xml" onChange={handleFileUpload} className="hidden" />
                 </label>
               </div>
+            </div>
 
-              <div className="mt-3">
-                <label htmlFor="ekyc-xml" className="block text-xs font-medium text-[#93A3BF]">
-                  Signed XML Preview
+            {/* XML Preview & Submit */}
+            <div className="tt-card flex flex-col justify-between p-6 sm:p-7 lg:col-span-7">
+              <div>
+                <label htmlFor="ekyc-xml" className="block text-sm font-semibold text-[#141619]">
+                  Signed XML Payload Preview
                 </label>
+                <p className="mt-1 text-xs text-[#6C7382]">
+                  The issuer verifies the RSA-SHA256 XMLDSig signature in memory and immediately
+                  discards this XML.
+                </p>
                 <textarea
                   id="ekyc-xml"
-                  rows={5}
-                  className="tt-input mt-1 font-mono text-[11px]"
-                  placeholder="Select a persona above or paste signed Offline e-KYC XML…"
+                  rows={10}
+                  className="tt-input mt-3 font-mono text-xs leading-relaxed"
+                  placeholder="Select a persona on the left or paste signed Offline e-KYC XML…"
                   value={xml}
                   onChange={(e) => setXml(e.target.value)}
                 />
@@ -269,7 +289,7 @@ export default function WalletOnboardPage() {
                 type="button"
                 disabled={busy || !xml.trim()}
                 onClick={handleVerifyAndIssue}
-                className="tt-btn-primary mt-4 w-full"
+                className="tt-btn-primary mt-5 w-full py-3 text-base"
               >
                 {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShieldCheck className="h-4 w-4" />}
                 Verify XMLDSig &amp; Issue Credential
@@ -279,27 +299,35 @@ export default function WalletOnboardPage() {
         ) : null}
 
         {step === "done" && issuedResult ? (
-          <div className="mt-5 tt-card p-6 text-center tt-glow-teal">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#2DD4BF]/15 text-[#2DD4BF]">
-              <CheckCircle2 className="h-8 w-8" />
-            </div>
-            <h2 className="mt-3 text-lg font-bold text-[#E8EEF9]">Signature Verified!</h2>
-            <p className="mt-1 text-xs text-[#93A3BF]">{issuedResult.notice}</p>
-
-            <div className="mt-4 rounded-xl border border-[#25345A] bg-[#0D1527] p-4 text-left">
-              <div className="mb-2 flex items-center justify-between">
-                <span className="text-xs font-semibold text-[#2DD4BF]">Derived Claims</span>
-                <Badge tone="amber">{issuedResult.assurance === "sample" ? "SAMPLE DATA" : "UIDAI"}</Badge>
+          <div className="mt-8 mx-auto max-w-2xl tt-card-elevated p-8">
+            <div className="flex items-center gap-3">
+              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#E8F3EE] text-[#0F5132]">
+                <CheckCircle2 className="h-7 w-7" />
               </div>
-              <dl className="space-y-1.5 text-xs">
+              <div>
+                <h2 className="text-2xl font-bold text-[#141619]">Signature Verified!</h2>
+                <p className="text-sm text-[#4A5160]">{issuedResult.notice}</p>
+              </div>
+            </div>
+
+            <div className="mt-6 rounded-xl border border-[#DFDDD4] bg-[#F9F8F5] p-5">
+              <div className="mb-3 flex items-center justify-between">
+                <span className="text-xs font-semibold uppercase tracking-wider text-[#0F5132]">
+                  Derived Claims Issued
+                </span>
+                <Badge tone="amber">
+                  {issuedResult.assurance === "sample" ? "SAMPLE DATA" : "UIDAI"}
+                </Badge>
+              </div>
+              <dl className="grid gap-2.5 sm:grid-cols-2 text-sm">
                 {Object.entries(issuedResult.claims).map(([k, v]) => (
-                  <div key={k} className="flex justify-between gap-2">
-                    <dt className="text-[#93A3BF]">{k}</dt>
-                    <dd className="font-semibold text-[#E8EEF9]">{String(v)}</dd>
+                  <div key={k} className="flex justify-between rounded-lg bg-white px-3 py-2 border border-[#ECEAE3]">
+                    <dt className="text-[#525866]">{k}</dt>
+                    <dd className="font-semibold text-[#141619]">{String(v)}</dd>
                   </div>
                 ))}
               </dl>
-              <div className="mt-3 border-t border-[#25345A] pt-2 text-[11px] text-[#2DD4BF]">
+              <div className="mt-4 text-xs font-medium text-[#0F5132]">
                 ✓ Aadhaar number never stored. Only masked last-4 (0000) lives in the wallet.
               </div>
             </div>
@@ -307,7 +335,7 @@ export default function WalletOnboardPage() {
             <button
               type="button"
               onClick={() => router.push("/wallet")}
-              className="tt-btn-primary mt-5 w-full"
+              className="tt-btn-primary mt-6 w-full py-3 text-base"
             >
               Go to Wallet
             </button>

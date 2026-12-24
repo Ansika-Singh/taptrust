@@ -47,10 +47,10 @@ async function setCaption(page: import("@playwright/test").Page, text: string) {
         maxWidth: "92%",
         padding: "10px 18px",
         borderRadius: "12px",
-        background: "rgba(10,16,32,0.92)",
-        border: "1px solid #2DD4BF",
-        color: "#E8EEF9",
-        fontFamily: "Poppins, Segoe UI, sans-serif",
+        background: "rgba(20,22,25,0.94)",
+        border: "1px solid #0F5132",
+        color: "#FFFFFF",
+        fontFamily: "Inter, Segoe UI, sans-serif",
         fontSize: "18px",
         fontWeight: "600",
         textAlign: "center",
@@ -125,8 +125,8 @@ async function main() {
   };
 
   const desktopCtx = await browser.newContext({
-    viewport: { width: 1280, height: 720 },
-    recordVideo: { dir: rawDir, size: { width: 1280, height: 720 } },
+    viewport: { width: 1536, height: 864 },
+    recordVideo: { dir: rawDir, size: { width: 1536, height: 864 } },
   });
   const mobileCtx = await browser.newContext({
     viewport: { width: 390, height: 844 },
@@ -306,7 +306,7 @@ async function main() {
     if (desktopVideo && mobileVideo) {
       try {
         execSync(
-          `ffmpeg -y -i "${desktopVideo}" -i "${mobileVideo}" -filter_complex "[0:v]scale=1280:720[l];[1:v]scale=390:720:force_original_aspect_ratio=decrease,pad=400:720:(ow-iw)/2:(oh-ih)/2:color=#0A1020[r];[l][r]hstack=inputs=2[v]" -map "[v]" -c:v libx264 -pix_fmt yuv420p -r 30 -movflags +faststart "${outMp4}"`,
+          `ffmpeg -y -i "${desktopVideo}" -i "${mobileVideo}" -filter_complex "[0:v]scale=1280:720[l];[1:v]scale=390:720:force_original_aspect_ratio=decrease,pad=400:720:(ow-iw)/2:(oh-ih)/2:color=#141619[r];[l][r]hstack=inputs=2[v]" -map "[v]" -c:v libx264 -pix_fmt yuv420p -r 30 -movflags +faststart "${outMp4}"`,
           { stdio: "inherit" },
         );
         console.log(`Composed video: ${outMp4} (${(fs.statSync(outMp4).size / 1024 / 1024).toFixed(2)} MB)`);

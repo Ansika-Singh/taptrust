@@ -12,15 +12,15 @@ export function Badge({
   className?: string;
 }) {
   const styles: Record<string, string> = {
-    teal: "border-[#2DD4BF]/40 bg-[#2DD4BF]/12 text-[#2DD4BF]",
-    amber: "border-[#FBBF24]/40 bg-[#FBBF24]/12 text-[#FBBF24]",
-    violet: "border-[#A78BFA]/40 bg-[#A78BFA]/12 text-[#A78BFA]",
-    red: "border-red-400/40 bg-red-500/12 text-red-300",
-    muted: "border-[#25345A] bg-[#16223B] text-[#93A3BF]",
+    teal: "border-[#B8D9C8] bg-[#E8F3EE] text-[#0F5132]",
+    amber: "border-[#EBD194] bg-[#FFF8E6] text-[#8A4B08]",
+    violet: "border-[#D6D3CB] bg-[#F1F0EC] text-[#2D323B]",
+    red: "border-[#F3C4C4] bg-[#FEF2F2] text-[#991B1B]",
+    muted: "border-[#DFDDD4] bg-[#F4F3EF] text-[#525866]",
   };
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium ${styles[tone]} ${className}`}
+      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ${styles[tone]} ${className}`}
     >
       {children}
     </span>

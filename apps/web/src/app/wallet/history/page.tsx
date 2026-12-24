@@ -17,42 +17,44 @@ export default function WalletHistoryPage() {
   return (
     <div className="flex min-h-screen flex-col">
       <TopNav />
-      <main className="mx-auto w-full max-w-md flex-1 px-4 py-6">
-        <Link href="/wallet" className="mb-4 inline-flex items-center gap-1.5 text-xs text-[#93A3BF] hover:text-[#E8EEF9]">
-          <ArrowLeft className="h-3.5 w-3.5" /> Back to Wallet
+      <main className="tt-container flex-1 py-8 lg:py-12">
+        <Link href="/wallet" className="mb-5 inline-flex items-center gap-1.5 text-sm font-medium text-[#525866] hover:text-[#141619]">
+          <ArrowLeft className="h-4 w-4" /> Back to Wallet
         </Link>
 
-        <h1 className="text-xl font-bold text-[#E8EEF9]">Consent &amp; Access History</h1>
-        <p className="mt-1 text-xs text-[#93A3BF]">
+        <h1 className="text-3xl font-bold tracking-tight text-[#141619]">
+          Consent &amp; Access History
+        </h1>
+        <p className="mt-1 text-base text-[#4A5160]">
           Stored locally in your wallet. Shows exactly what you approved sharing.
         </p>
 
-        <div className="mt-5 space-y-3">
+        <div className="mt-8 grid gap-4 md:grid-cols-2">
           {items.length === 0 ? (
-            <div className="tt-card p-6 text-center text-sm text-[#93A3BF]">
+            <div className="tt-card p-8 text-center text-sm text-[#525866] md:col-span-2">
               No presentations recorded yet. Tap a reader from{" "}
-              <Link href="/wallet/present" className="text-[#2DD4BF] underline">
+              <Link href="/wallet/present" className="font-semibold text-[#0F5132] underline">
                 Present Pass
               </Link>
               .
             </div>
           ) : (
             items.map((item) => (
-              <div key={item.id} className="tt-card p-4">
+              <div key={item.id} className="tt-card p-5">
                 <div className="flex items-center justify-between gap-2">
-                  <div className="font-semibold text-[#E8EEF9]">{item.deviceName}</div>
+                  <div className="text-base font-bold text-[#141619]">{item.deviceName}</div>
                   <Badge tone={item.status === "approved" ? "teal" : "red"}>
                     {item.status === "approved" ? (
-                      <CheckCircle2 className="h-3 w-3" />
+                      <CheckCircle2 className="h-3.5 w-3.5" />
                     ) : (
-                      <XCircle className="h-3 w-3" />
+                      <XCircle className="h-3.5 w-3.5" />
                     )}
                     {item.status}
                   </Badge>
                 </div>
-                <div className="mt-1 text-[11px] text-[#6E80A3]">{formatTimestamp(item.ts)}</div>
+                <div className="mt-1 text-xs text-[#6C7382]">{formatTimestamp(item.ts)}</div>
                 {item.sharedClaims.length > 0 || item.grantGroups.length > 0 ? (
-                  <div className="mt-2 flex flex-wrap gap-1">
+                  <div className="mt-3 flex flex-wrap gap-1.5">
                     {item.sharedClaims.map((c) => (
                       <Badge key={c} tone="teal">
                         Shared: {c}
@@ -65,8 +67,8 @@ export default function WalletHistoryPage() {
                     ))}
                   </div>
                 ) : null}
-                <div className="mt-2 flex items-center gap-1 text-[11px] text-[#93A3BF]">
-                  <ShieldCheck className="h-3.5 w-3.5 text-[#2DD4BF]" />
+                <div className="mt-3 flex items-center gap-1.5 text-xs text-[#4A5160]">
+                  <ShieldCheck className="h-4 w-4 text-[#0F5132]" />
                   Withheld: {item.withheldClaims.join(", ")}
                 </div>
               </div>

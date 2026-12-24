@@ -2,7 +2,17 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ShieldCheck, Wallet, LayoutDashboard, Radio, FileCheck2, BookOpen } from "lucide-react";
+import { useState } from "react";
+import {
+  ShieldCheck,
+  Wallet,
+  LayoutDashboard,
+  Radio,
+  FileCheck2,
+  BookOpen,
+  Menu,
+  X,
+} from "lucide-react";
 
 interface NavProps {
   chainMode?: "simulated" | "onchain";
@@ -10,57 +20,107 @@ interface NavProps {
 
 export function TopNav({ chainMode }: NavProps) {
   const pathname = usePathname();
+  const [open, setOpen] = useState(false);
+
   const links = [
     { href: "/wallet", label: "Wallet", icon: Wallet },
-    { href: "/owner", label: "Owner", icon: LayoutDashboard },
-    { href: "/sim", label: "Reader", icon: Radio },
-    { href: "/verify", label: "Verify", icon: FileCheck2 },
+    { href: "/owner", label: "Owner Console", icon: LayoutDashboard },
+    { href: "/sim", label: "Reader Sim", icon: Radio },
+    { href: "/verify", label: "Verify Proof", icon: FileCheck2 },
     { href: "/docs", label: "Docs", icon: BookOpen },
   ];
 
   return (
-    <header className="sticky top-0 z-30 border-b border-[#25345A] bg-[#0A1020]/90 backdrop-blur-md">
-      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4">
-        <Link href="/" className="flex items-center gap-2 font-semibold text-[#E8EEF9]">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#16223B] border border-[#2DD4BF]/40 text-[#2DD4BF]">
-            <ShieldCheck className="h-4.5 w-4.5" />
+    <header className="sticky top-0 z-40 border-b border-[#DFDDD4] bg-[#F4F3EF]/92 backdrop-blur-md">
+      <div className="tt-container flex h-16 items-center justify-between gap-4">
+        {/* Brand */}
+        <Link href="/" className="flex shrink-0 items-center gap-2.5 text-[#141619]">
+          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#141619] text-white">
+            <ShieldCheck className="h-5 w-5" />
           </span>
-          <span className="tracking-tight">TapTrust</span>
+          <span className="text-lg font-bold tracking-tight">TapTrust</span>
         </Link>
 
-        <nav className="flex items-center gap-1 overflow-x-auto">
+        {/* Desktop Links */}
+        <nav className="hidden items-center gap-1 md:flex" aria-label="Primary navigation">
           {links.map((l) => {
-            const Icon = l.icon;
             const active = pathname === l.href || pathname.startsWith(`${l.href}/`);
             return (
               <Link
                 key={l.href}
                 href={l.href}
-                className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium whitespace-nowrap transition sm:text-sm ${
+                className={`rounded-lg px-3.5 py-2 text-sm font-medium transition ${
                   active
-                    ? "bg-[#16223B] text-[#2DD4BF] border border-[#2DD4BF]/30"
-                    : "text-[#93A3BF] hover:text-[#E8EEF9] hover:bg-[#111A2E]"
+                    ? "bg-[#FFFFFF] text-[#0F5132] shadow-xs ring-1 ring-[#DFDDD4]"
+                    : "text-[#4A5160] hover:bg-[#ECEAE3] hover:text-[#141619]"
                 }`}
               >
-                <Icon className="h-3.5 w-3.5 shrink-0" />
-                <span>{l.label}</span>
+                {l.label}
               </Link>
             );
           })}
         </nav>
 
-        {chainMode ? (
-          <span
-            className={`hidden rounded-full border px-2.5 py-0.5 text-[11px] font-semibold md:inline-flex ${
-              chainMode === "onchain"
-                ? "border-[#2DD4BF]/40 bg-[#2DD4BF]/10 text-[#2DD4BF]"
-                : "border-[#FBBF24]/40 bg-[#FBBF24]/10 text-[#FBBF24]"
-            }`}
+        {/* Right actions */}
+        <div className="flex shrink-0 items-center gap-3">
+          {chainMode ? (
+            <span
+              className={`hidden items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium lg:inline-flex ${
+                chainMode === "onchain"
+                  ? "border-[#B8D9C8] bg-[#E8F3EE] text-[#0F5132]"
+                  : "border-[#EBD194] bg-[#FFF8E6] text-[#8A4B08]"
+              }`}
+            >
+              <span
+                className={`h-1.5 w-1.5 rounded-full ${
+                  chainMode === "onchain" ? "bg-[#0F5132]" : "bg-[#B45309]"
+                }`}
+              />
+              {chainMode === "onchain" ? "Polygon Amoy" : "Simulated chain"}
+            </span>
+          ) : null}
+
+          <Link href="/wallet" className="tt-btn-primary hidden py-2 text-sm sm:inline-flex">
+            Open Wallet
+          </Link>
+
+          <button
+            type="button"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[#DFDDD4] bg-white text-[#141619] md:hidden"
+            onClick={() => setOpen((v) => !v)}
+            aria-label={open ? "Close menu" : "Open menu"}
           >
-            {chainMode === "onchain" ? "Polygon Amoy" : "Simulated chain"}
-          </span>
-        ) : null}
+            {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
+        </div>
       </div>
+
+      {/* Mobile Drawer */}
+      {open ? (
+        <div className="border-t border-[#DFDDD4] bg-white px-4 py-3 md:hidden">
+          <nav className="flex flex-col gap-1" aria-label="Mobile navigation">
+            {links.map((l) => {
+              const Icon = l.icon;
+              const active = pathname === l.href || pathname.startsWith(`${l.href}/`);
+              return (
+                <Link
+                  key={l.href}
+                  href={l.href}
+                  onClick={() => setOpen(false)}
+                  className={`flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-medium ${
+                    active
+                      ? "bg-[#E8F3EE] text-[#0F5132]"
+                      : "text-[#4A5160] hover:bg-[#F4F3EF] hover:text-[#141619]"
+                  }`}
+                >
+                  <Icon className="h-4 w-4" />
+                  {l.label}
+                </Link>
+              );
+            })}
+          </nav>
+        </div>
+      ) : null}
     </header>
   );
 }

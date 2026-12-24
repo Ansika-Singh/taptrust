@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { LayoutDashboard, Lock, Loader2, AlertTriangle } from "lucide-react";
+import { LayoutDashboard, Lock, Loader2, AlertTriangle, Check } from "lucide-react";
 import { TopNav } from "@/components/TopNav";
 
 export default function OwnerLoginPage() {
@@ -44,40 +44,60 @@ export default function OwnerLoginPage() {
   return (
     <div className="flex min-h-screen flex-col">
       <TopNav />
-      <main className="mx-auto flex w-full max-w-md flex-1 items-center px-4 py-12">
-        <form onSubmit={handleSubmit} className="w-full tt-card p-6 sm:p-8 tt-glow-teal">
-          <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-[#A78BFA]/40 bg-[#16223B] text-[#A78BFA]">
-            <LayoutDashboard className="h-6 w-6" />
-          </div>
-          <h1 className="mt-4 text-xl font-bold text-[#E8EEF9]">Owner Dashboard</h1>
-          <p className="mt-1 text-xs text-[#93A3BF]">
-            Dreamers Demo Space — manage devices, access policies, grants, revocations, and Merkle
-            anchors.
-          </p>
-
-          <label htmlFor="owner-passcode" className="mt-5 block text-xs font-medium text-[#93A3BF]">
-            Owner Passcode (demo: <code>demo1234</code>)
-          </label>
-          <input
-            id="owner-passcode"
-            type="password"
-            className="tt-input mt-1.5"
-            value={passcode}
-            onChange={(e) => setPasscode(e.target.value)}
-            required
-          />
-
-          {error ? (
-            <div className="mt-3 flex items-center gap-1.5 text-xs text-red-300">
-              <AlertTriangle className="h-3.5 w-3.5" /> {error}
+      <main className="tt-container flex flex-1 items-center py-12">
+        <div className="grid w-full items-center gap-10 lg:grid-cols-12">
+          <div className="lg:col-span-6">
+            <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#E8F3EE] text-[#0F5132]">
+              <LayoutDashboard className="h-5 w-5" />
             </div>
-          ) : null}
+            <h1 className="mt-5 text-3xl font-bold tracking-tight text-[#141619] sm:text-4xl">
+              Owner Console
+            </h1>
+            <p className="mt-2 max-w-lg text-base text-[#4A5160]">
+              Manage Dreamers Demo Space readers, set claim policies and tariffs, revoke compromised
+              grants, and anchor tamper-evident audit batches.
+            </p>
+            <ul className="mt-6 space-y-2.5 text-sm text-[#4A5160]">
+              <li className="flex items-center gap-2">
+                <Check className="h-4 w-4 text-[#0F5132]" /> No user accounts or personal data stored
+              </li>
+              <li className="flex items-center gap-2">
+                <Check className="h-4 w-4 text-[#0F5132]" /> Versioned policy bundles signed by server key
+              </li>
+              <li className="flex items-center gap-2">
+                <Check className="h-4 w-4 text-[#0F5132]" /> Instant revocation Merkle snapshot publishing
+              </li>
+            </ul>
+          </div>
 
-          <button type="submit" disabled={busy} className="tt-btn-primary mt-5 w-full">
-            {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Lock className="h-4 w-4" />}
-            Sign in as Owner
-          </button>
-        </form>
+          <div className="lg:col-span-6 xl:col-span-5 xl:col-start-8">
+            <form onSubmit={handleSubmit} className="tt-card-elevated p-7 sm:p-8">
+              <h2 className="text-xl font-bold text-[#141619]">Sign in as Space Owner</h2>
+              <label htmlFor="owner-passcode" className="mt-5 block text-sm font-medium text-[#374151]">
+                Owner Passcode (demo: <code className="font-semibold text-[#141619]">demo1234</code>)
+              </label>
+              <input
+                id="owner-passcode"
+                type="password"
+                className="tt-input mt-2"
+                value={passcode}
+                onChange={(e) => setPasscode(e.target.value)}
+                required
+              />
+
+              {error ? (
+                <div className="mt-3 flex items-center gap-1.5 text-sm text-[#991B1B]">
+                  <AlertTriangle className="h-4 w-4" /> {error}
+                </div>
+              ) : null}
+
+              <button type="submit" disabled={busy} className="tt-btn-primary mt-5 w-full py-3 text-base">
+                {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Lock className="h-4 w-4" />}
+                Sign in as Owner
+              </button>
+            </form>
+          </div>
+        </div>
       </main>
     </div>
   );

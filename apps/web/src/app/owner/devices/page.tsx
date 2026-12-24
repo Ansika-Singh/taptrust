@@ -76,38 +76,44 @@ export default function OwnerDevicesPage() {
 
   return (
     <OwnerShell>
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+      <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-[#E8EEF9]">Devices</h1>
-          <p className="text-sm text-[#93A3BF]">
+          <h1 className="text-3xl font-bold tracking-tight text-[#141619]">Devices</h1>
+          <p className="mt-1 text-sm text-[#525866]">
             Manage physical &amp; simulated readers, pairing codes, and policy versions.
           </p>
         </div>
-        <button onClick={() => setShowAdd(!showAdd)} className="tt-btn-primary text-xs">
+        <button onClick={() => setShowAdd(!showAdd)} className="tt-btn-primary text-sm">
           <Plus className="h-4 w-4" /> Add Device
         </button>
       </div>
 
-      {/* Summary Metrics */}
-      <div className="mb-6 grid gap-4 sm:grid-cols-3">
-        <div className="tt-card p-4">
-          <div className="text-xs text-[#93A3BF]">Total Readers</div>
-          <div className="mt-1 text-2xl font-bold text-[#E8EEF9]">{devices.length}</div>
+      {/* KPI Row */}
+      <div className="mb-7 grid gap-4 sm:grid-cols-3">
+        <div className="tt-card p-5">
+          <div className="text-xs font-medium uppercase tracking-wider text-[#6C7382]">
+            Total Readers
+          </div>
+          <div className="mt-1.5 text-3xl font-bold text-[#141619]">{devices.length}</div>
         </div>
-        <div className="tt-card p-4">
-          <div className="text-xs text-[#93A3BF]">Granted Checks</div>
-          <div className="mt-1 text-2xl font-bold text-[#2DD4BF]">{totalGranted}</div>
+        <div className="tt-card p-5">
+          <div className="text-xs font-medium uppercase tracking-wider text-[#6C7382]">
+            Granted Checks
+          </div>
+          <div className="mt-1.5 text-3xl font-bold text-[#0F5132]">{totalGranted}</div>
         </div>
-        <div className="tt-card p-4">
-          <div className="text-xs text-[#93A3BF]">Denied Checks</div>
-          <div className="mt-1 text-2xl font-bold text-red-300">{totalDenied}</div>
+        <div className="tt-card p-5">
+          <div className="text-xs font-medium uppercase tracking-wider text-[#6C7382]">
+            Denied Checks
+          </div>
+          <div className="mt-1.5 text-3xl font-bold text-[#991B1B]">{totalDenied}</div>
         </div>
       </div>
 
       {showAdd ? (
-        <form onSubmit={handleCreate} className="mb-6 tt-card p-5">
-          <h2 className="text-sm font-semibold text-[#E8EEF9]">Register New Reader</h2>
-          <div className="mt-3 grid gap-3 sm:grid-cols-3">
+        <form onSubmit={handleCreate} className="mb-7 tt-card p-6">
+          <h2 className="text-base font-bold text-[#141619]">Register New Reader</h2>
+          <div className="mt-4 grid gap-3 sm:grid-cols-3">
             <input
               className="tt-input"
               placeholder="Device name (e.g. Library Door)"
@@ -132,11 +138,11 @@ export default function OwnerDevicesPage() {
               onChange={(e) => setNewGroup(e.target.value)}
             />
           </div>
-          <div className="mt-3 flex gap-2">
-            <button type="submit" disabled={busy} className="tt-btn-primary py-2 text-xs">
+          <div className="mt-4 flex gap-2">
+            <button type="submit" disabled={busy} className="tt-btn-primary py-2 text-sm">
               Create Device
             </button>
-            <button type="button" onClick={() => setShowAdd(false)} className="tt-btn-secondary py-2 text-xs">
+            <button type="button" onClick={() => setShowAdd(false)} className="tt-btn-secondary py-2 text-sm">
               Cancel
             </button>
           </div>
@@ -144,56 +150,57 @@ export default function OwnerDevicesPage() {
       ) : null}
 
       {loading ? (
-        <div className="tt-card p-8 text-center text-sm text-[#93A3BF]">Loading devices…</div>
+        <div className="tt-card p-10 text-center text-sm text-[#525866]">Loading devices…</div>
       ) : (
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid gap-5 md:grid-cols-2">
           {devices.map((d) => {
             const Icon = ICONS[d.type] ?? Radio;
             return (
-              <div key={d.id} className="tt-card p-5">
-                <div className="flex items-start justify-between gap-2">
-                  <div className="flex items-center gap-3">
-                    <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#25345A] bg-[#16223B] text-[#2DD4BF]">
+              <div key={d.id} className="tt-card p-6">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex items-center gap-3.5">
+                    <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#F4F3EF] text-[#141619]">
                       <Icon className="h-5 w-5" />
                     </span>
                     <div>
-                      <h2 className="font-semibold text-[#E8EEF9]">{d.name}</h2>
-                      <div className="font-mono text-xs text-[#6E80A3]">{d.id}</div>
+                      <h2 className="text-lg font-bold text-[#141619]">{d.name}</h2>
+                      <div className="font-mono text-xs text-[#6C7382]">{d.id}</div>
                     </div>
                   </div>
-                  <div className="flex gap-1.5">
+                  <div className="flex flex-wrap gap-1.5">
                     {d.simulated ? <Badge tone="amber">Simulated</Badge> : null}
                     <Badge tone={d.status === "online" ? "teal" : "muted"}>{d.status}</Badge>
                   </div>
                 </div>
 
-                <div className="mt-4 grid grid-cols-3 gap-2 rounded-xl border border-[#25345A] bg-[#0D1527] p-3 text-xs">
+                <div className="mt-5 grid grid-cols-3 gap-3 rounded-xl border border-[#ECEAE3] bg-[#F9F8F5] p-3.5 text-sm">
                   <div>
-                    <div className="text-[#6E80A3]">Policy</div>
-                    <div className="font-semibold text-[#E8EEF9]">v{d.policyVersion}</div>
+                    <div className="text-xs text-[#6C7382]">Policy</div>
+                    <div className="font-semibold text-[#141619]">v{d.policyVersion}</div>
                   </div>
                   <div>
-                    <div className="text-[#6E80A3]">Pairing Code</div>
-                    <code className="font-semibold text-[#2DD4BF]">
+                    <div className="text-xs text-[#6C7382]">Pairing Code</div>
+                    <code className="font-semibold text-[#0F5132]">
                       {d.activePairingCode ?? "—"}
                     </code>
                   </div>
                   <div>
-                    <div className="text-[#6E80A3]">Last Seen</div>
-                    <div className="text-[#E8EEF9]">{formatTimestamp(d.lastSeen)}</div>
+                    <div className="text-xs text-[#6C7382]">Last Seen</div>
+                    <div className="font-medium text-[#141619]">{formatTimestamp(d.lastSeen)}</div>
                   </div>
                 </div>
 
-                <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-xs text-[#93A3BF]">
-                    {d.stats.grantedCount} granted · {d.stats.deniedCount} denied
+                <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+                  <span className="text-sm text-[#525866]">
+                    <strong className="text-[#0F5132]">{d.stats.grantedCount}</strong> granted ·{" "}
+                    <strong className="text-[#991B1B]">{d.stats.deniedCount}</strong> denied
                   </span>
                   <div className="flex gap-2">
-                    <Link href={`/sim/reader/${d.id}`} className="tt-btn-secondary py-1.5 text-xs">
+                    <Link href={`/sim/reader/${d.id}`} className="tt-btn-secondary py-2 text-sm">
                       Open Reader
                     </Link>
-                    <Link href={`/owner/devices/${d.id}`} className="tt-btn-primary py-1.5 text-xs">
-                      Configure <ArrowRight className="h-3.5 w-3.5" />
+                    <Link href={`/owner/devices/${d.id}`} className="tt-btn-primary py-2 text-sm">
+                      Configure <ArrowRight className="h-4 w-4" />
                     </Link>
                   </div>
                 </div>

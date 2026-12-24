@@ -30,9 +30,9 @@ export function OwnerShell({
   return (
     <div className="flex min-h-screen flex-col">
       <TopNav chainMode={chainMode} />
-      <div className="border-b border-[#25345A] bg-[#0D1527]">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 overflow-x-auto px-4 py-2">
-          <div className="flex items-center gap-1">
+      <div className="border-b border-[#DFDDD4] bg-white">
+        <div className="tt-container flex items-center justify-between gap-3 overflow-x-auto py-2.5">
+          <div className="flex items-center gap-1.5">
             {tabs.map((t) => {
               const Icon = t.icon;
               const active = pathname === t.href || pathname.startsWith(`${t.href}/`);
@@ -40,13 +40,13 @@ export function OwnerShell({
                 <Link
                   key={t.href}
                   href={t.href}
-                  className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium whitespace-nowrap transition ${
+                  className={`flex items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium whitespace-nowrap transition ${
                     active
-                      ? "bg-[#16223B] text-[#2DD4BF] border border-[#2DD4BF]/30"
-                      : "text-[#93A3BF] hover:text-[#E8EEF9]"
+                      ? "bg-[#E8F3EE] text-[#0F5132] ring-1 ring-[#B8D9C8]"
+                      : "text-[#4A5160] hover:bg-[#F4F3EF] hover:text-[#141619]"
                   }`}
                 >
-                  <Icon className="h-3.5 w-3.5" />
+                  <Icon className="h-4 w-4" />
                   {t.label}
                 </Link>
               );
@@ -54,13 +54,13 @@ export function OwnerShell({
           </div>
           <button
             onClick={handleLogout}
-            className="flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs text-[#93A3BF] hover:text-red-300 cursor-pointer"
+            className="flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-[#525866] hover:bg-[#FEF2F2] hover:text-[#991B1B] cursor-pointer whitespace-nowrap"
           >
-            <LogOut className="h-3.5 w-3.5" /> Sign out
+            <LogOut className="h-4 w-4" /> Sign out
           </button>
         </div>
       </div>
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6">{children}</main>
+      <main className="tt-container flex-1 py-8 lg:py-10">{children}</main>
     </div>
   );
 }

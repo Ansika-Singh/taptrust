@@ -100,60 +100,61 @@ export default function OwnerMembersPage() {
 
   return (
     <OwnerShell>
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+      <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-[#E8EEF9]">Members, Invites &amp; Revocation</h1>
-          <p className="text-sm text-[#93A3BF]">
+          <h1 className="text-3xl font-bold tracking-tight text-[#141619]">
+            Members, Invites &amp; Revocation
+          </h1>
+          <p className="mt-1 text-sm text-[#525866]">
             Issue group access grants via invite links and revoke them immediately.
           </p>
         </div>
-        <button onClick={publishRevocation} className="tt-btn-secondary text-xs">
-          <RefreshCw className="h-3.5 w-3.5 text-[#FBBF24]" /> Publish Revocation Snapshot
+        <button onClick={publishRevocation} className="tt-btn-secondary text-sm">
+          <RefreshCw className="h-4 w-4 text-[#8A4B08]" /> Publish Revocation Snapshot
         </button>
       </div>
 
       {msg ? (
-        <div className="mb-4 rounded-xl border border-[#2DD4BF]/40 bg-[#2DD4BF]/10 px-4 py-2.5 text-xs text-[#2DD4BF]">
+        <div className="mb-5 rounded-xl border border-[#B8D9C8] bg-[#E8F3EE] px-4 py-3 text-sm font-medium text-[#0F5132]">
           {msg}
         </div>
       ) : null}
 
-      <div className="grid gap-5 lg:grid-cols-2">
-        {/* Create Invite */}
-        <div className="tt-card p-5">
-          <h2 className="flex items-center gap-2 text-base font-semibold text-[#E8EEF9]">
-            <UserPlus className="h-4 w-4 text-[#A78BFA]" /> Create Invite Link
+      <div className="grid gap-6 lg:grid-cols-2">
+        <div className="tt-card p-6">
+          <h2 className="flex items-center gap-2 text-lg font-bold text-[#141619]">
+            <UserPlus className="h-5 w-5 text-[#0F5132]" /> Create Invite Link
           </h2>
-          <form onSubmit={createInvite} className="mt-3 flex flex-wrap gap-2">
+          <form onSubmit={createInvite} className="mt-4 flex flex-wrap gap-2.5">
             <input
-              className="tt-input flex-1"
+              className="tt-input flex-1 min-w-[160px]"
               value={group}
               onChange={(e) => setGroup(e.target.value)}
               placeholder="Group (e.g. hostel-a)"
               required
             />
             <select
-              className="tt-input w-32"
+              className="tt-input w-36"
               value={kind}
               onChange={(e) => setKind(e.target.value as "member" | "guest")}
             >
               <option value="member">Member</option>
               <option value="guest">Guest (1x)</option>
             </select>
-            <button type="submit" className="tt-btn-primary text-xs">
+            <button type="submit" className="tt-btn-primary text-sm">
               Generate
             </button>
           </form>
 
-          <div className="mt-4 space-y-2">
+          <div className="mt-5 space-y-2.5">
             {invites.map((inv) => (
               <div
                 key={inv.token}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#25345A] bg-[#0D1527] p-3 text-xs"
+                className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#ECEAE3] bg-[#F9F8F5] p-3.5 text-sm"
               >
                 <div>
-                  <code className="font-semibold text-[#2DD4BF]">{inv.token}</code>
-                  <div className="mt-0.5 text-[#93A3BF]">
+                  <code className="font-semibold text-[#0F5132]">{inv.token}</code>
+                  <div className="mt-0.5 text-xs text-[#525866]">
                     group: <code>{inv.group}</code> · {inv.uses}/{inv.maxUses} used
                   </div>
                 </div>
@@ -166,18 +167,18 @@ export default function OwnerMembersPage() {
                       setCopiedToken(inv.token);
                       setTimeout(() => setCopiedToken(""), 1500);
                     }}
-                    className="tt-btn-secondary px-2 py-1 text-[11px]"
+                    className="tt-btn-secondary px-2.5 py-1.5 text-xs"
                   >
                     {copiedToken === inv.token ? (
-                      <Check className="h-3 w-3 text-[#2DD4BF]" />
+                      <Check className="h-3.5 w-3.5 text-[#0F5132]" />
                     ) : (
-                      <Copy className="h-3 w-3" />
+                      <Copy className="h-3.5 w-3.5" />
                     )}
-                    Copy Link
+                    Copy
                   </button>
                   <Link
                     href={`/wallet/join?token=${inv.token}`}
-                    className="text-[#A78BFA] hover:underline"
+                    className="text-xs font-semibold text-[#0F5132] hover:underline"
                   >
                     Open
                   </Link>
@@ -187,39 +188,34 @@ export default function OwnerMembersPage() {
           </div>
         </div>
 
-        {/* Active Grants */}
-        <div className="tt-card p-5">
-          <h2 className="text-base font-semibold text-[#E8EEF9]">
-            Issued Grants ({grants.length})
-          </h2>
-          <p className="mt-1 text-xs text-[#93A3BF]">
+        <div className="tt-card p-6">
+          <h2 className="text-lg font-bold text-[#141619]">Issued Grants ({grants.length})</h2>
+          <p className="mt-1 text-sm text-[#525866]">
             Only hashed holder public keys are stored (zero names or PII).
           </p>
 
-          <div className="mt-3 max-h-96 space-y-2 overflow-auto">
+          <div className="mt-4 max-h-96 space-y-2.5 overflow-auto">
             {grants.length === 0 ? (
-              <div className="rounded-xl border border-[#25345A] bg-[#0D1527] p-4 text-center text-xs text-[#93A3BF]">
+              <div className="rounded-xl border border-[#ECEAE3] bg-[#F9F8F5] p-6 text-center text-sm text-[#525866]">
                 No grants accepted yet. Open an invite link in your Wallet to receive one.
               </div>
             ) : (
               grants.map((g) => (
                 <div
                   key={g.id}
-                  className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#25345A] bg-[#0D1527] p-3 text-xs"
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#ECEAE3] bg-[#F9F8F5] p-3.5 text-sm"
                 >
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="font-semibold text-[#E8EEF9]">{g.group}</span>
+                      <span className="font-semibold text-[#141619]">{g.group}</span>
                       <Badge tone={g.revokedAt ? "red" : "teal"}>
                         {g.revokedAt ? "REVOKED" : "ACTIVE"}
                       </Badge>
                     </div>
-                    <div className="mt-0.5 font-mono text-[11px] text-[#6E80A3]">
+                    <div className="mt-1 font-mono text-xs text-[#6C7382]">
                       id: {g.id.slice(0, 12)}… · holder: {g.holderPubHash.slice(0, 10)}…
                     </div>
-                    <div className="text-[11px] text-[#6E80A3]">
-                      Exp: {formatTimestamp(g.exp)}
-                    </div>
+                    <div className="text-xs text-[#6C7382]">Exp: {formatTimestamp(g.exp)}</div>
                   </div>
                   {!g.revokedAt ? (
                     <button

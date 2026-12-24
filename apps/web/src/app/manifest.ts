@@ -7,8 +7,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "Consent-first identity wallet for smart physical access.",
     start_url: "/wallet",
     display: "standalone",
-    background_color: "#0A1020",
-    theme_color: "#2DD4BF",
+    background_color: "#F4F3EF",
+    theme_color: "#0F5132",
     icons: [
       {
         src: "/icon.svg",
