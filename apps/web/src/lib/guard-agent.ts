@@ -66,13 +66,25 @@ export function evaluateDocumentUpload(
   };
 }
 
+export interface DocTypeSummary {
+  docType: string;
+  total: number;
+  adult18Plus: number;
+  under18: number;
+  visits: number;
+}
+
 export interface GuardSummaryStats {
   totalRegistered: number;
   returningGuests: number;
   totalVisits: number;
   adultEligible: number;
+  under18Count?: number;
+  over21Count?: number;
   verifiedByPhone: number;
   consumedCodes: number;
+  activeUnusedCodes?: number;
+  byDocType?: DocTypeSummary[];
 }
 
 export function formatSafetySummary(stats: GuardSummaryStats): string {

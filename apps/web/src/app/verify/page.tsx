@@ -62,10 +62,12 @@ function VerifyContent() {
   const [codeUsed, setCodeUsed] = useState(false);
   const [lookupError, setLookupError] = useState<string | null>(null);
 
-  // Guard Agent: plain-English policy copilot + zero-PII daily safety summary
+  // Guard Agent: plain-English policy copilot + zero-PII full project report
   const [agentInput, setAgentInput] = useState("");
   const [agentReply, setAgentReply] = useState<string | null>(null);
+  const [summaryStats, setSummaryStats] = useState<GuardSummaryStats | null>(null);
   const [summaryText, setSummaryText] = useState<string>("");
+  const [showFullReport, setShowFullReport] = useState(false);
 
   // QR Scanner camera state
   const qrVideoRef = useRef<HTMLVideoElement>(null);
@@ -90,6 +92,7 @@ function VerifyContent() {
       const res = await fetch("/api/records/summary");
       const data = (await res.json()) as { ok: boolean; stats?: GuardSummaryStats };
       if (data.ok && data.stats) {
+        setSummaryStats(data.stats);
         setSummaryText(formatSafetySummary(data.stats));
       }
     } catch {
@@ -108,6 +111,7 @@ function VerifyContent() {
     if (res.action === "set_policy") {
       setVenuePolicy(res.policy);
     } else if (res.action === "show_summary") {
+      setShowFullReport(true);
       void loadSummary();
     }
     setAgentInput("");
@@ -482,16 +486,28 @@ function VerifyContent() {
         </div>
       ) : null}
 
-      {/* Guard Agent: Plain-English Policy Copilot + Live Safety Summary */}
+      {/* Guard Agent: Plain-English Policy Copilot + Full Project Report */}
       <section className="tt-card mt-6 border-[#B8D9C8] bg-[#FCFDFC] p-4 sm:p-5">
         <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
           <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#0F5132]">
             <Sparkles className="h-4 w-4" />
-            Guard Agent · Zero-PII Policy &amp; Safety Copilot
+            Guard Agent · Zero-PII Report &amp; Policy Copilot
           </div>
-          {summaryText ? (
-            <span className="text-xs font-medium text-[#4A5160]">{summaryText}</span>
-          ) : null}
+          <div className="flex flex-wrap items-center gap-2">
+            {summaryText ? (
+              <span className="text-xs font-medium text-[#4A5160]">{summaryText}</span>
+            ) : null}
+            <button
+              type="button"
+              onClick={() => {
+                setShowFullReport((v) => !v);
+                void loadSummary();
+              }}
+              className="rounded-lg border border-[#B8D9C8] bg-white px-2.5 py-1 text-xs font-semibold text-[#0F5132] transition hover:bg-[#E8F3EE]"
+            >
+              {showFullReport ? "Hide Report" : "Full Report"}
+            </button>
+          </div>
         </div>
         <form onSubmit={handleAgentSubmit} className="mt-3 flex flex-col gap-2 sm:flex-row">
           <input
@@ -507,6 +523,95 @@ function VerifyContent() {
         </form>
         {agentReply ? (
           <p className="mt-2 text-xs font-semibold text-[#0F5132]">Agent: {agentReply}</p>
+        ) : null}
+
+        {/* Expanded Full Project & Document-Type Report (Zero PII) */}
+        {showFullReport && summaryStats ? (
+          <div className="mt-4 space-y-4 border-t border-[#DFDDD4] pt-4">
+            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+              <div className="rounded-xl border border-[#DFDDD4] bg-white p-3">
+                <div className="text-[11px] font-medium text-[#6C7382]">Total Registered</div>
+                <div className="mt-1 text-2xl font-bold text-[#141619]">
+                  {summaryStats.totalRegistered}
+                </div>
+              </div>
+              <div className="rounded-xl border border-[#B8D9C8] bg-[#E8F3EE] p-3">
+                <div className="text-[11px] font-medium text-[#0F5132]">18+ Eligible</div>
+                <div className="mt-1 text-2xl font-bold text-[#0F5132]">
+                  {summaryStats.adultEligible}
+                </div>
+              </div>
+              <div className="rounded-xl border border-[#F3C4C4] bg-[#FEF2F2] p-3">
+                <div className="text-[11px] font-medium text-[#991B1B]">Under 18</div>
+                <div className="mt-1 text-2xl font-bold text-[#991B1B]">
+                  {summaryStats.under18Count ?? 0}
+                </div>
+              </div>
+              <div className="rounded-xl border border-[#DFDDD4] bg-white p-3">
+                <div className="text-[11px] font-medium text-[#6C7382]">21+ Eligible</div>
+                <div className="mt-1 text-2xl font-bold text-[#141619]">
+                  {summaryStats.over21Count ?? 0}
+                </div>
+              </div>
+              <div className="rounded-xl border border-[#DFDDD4] bg-white p-3">
+                <div className="text-[11px] font-medium text-[#6C7382]">Returning Guests</div>
+                <div className="mt-1 text-2xl font-bold text-[#141619]">
+                  {summaryStats.returningGuests}
+                </div>
+              </div>
+              <div className="rounded-xl border border-[#DFDDD4] bg-white p-3">
+                <div className="text-[11px] font-medium text-[#6C7382]">Total Visits</div>
+                <div className="mt-1 text-2xl font-bold text-[#141619]">
+                  {summaryStats.totalVisits}
+                </div>
+              </div>
+              <div className="rounded-xl border border-[#DFDDD4] bg-white p-3">
+                <div className="text-[11px] font-medium text-[#6C7382]">Phone Verified</div>
+                <div className="mt-1 text-2xl font-bold text-[#141619]">
+                  {summaryStats.verifiedByPhone}
+                </div>
+              </div>
+              <div className="rounded-xl border border-[#B8D9C8] bg-[#E8F3EE] p-3">
+                <div className="text-[11px] font-medium text-[#0F5132]">Documents Exposed</div>
+                <div className="mt-1 text-2xl font-bold text-[#0F5132]">0</div>
+              </div>
+            </div>
+
+            {summaryStats.byDocType && summaryStats.byDocType.length > 0 ? (
+              <div className="overflow-x-auto rounded-xl border border-[#DFDDD4] bg-white">
+                <table className="w-full text-left text-xs">
+                  <thead className="border-b border-[#ECEAE3] bg-[#F9F8F5] text-[#6C7382]">
+                    <tr>
+                      <th className="px-3.5 py-2 font-semibold">Document Type</th>
+                      <th className="px-3.5 py-2 font-semibold">Registered</th>
+                      <th className="px-3.5 py-2 font-semibold">18+</th>
+                      <th className="px-3.5 py-2 font-semibold">Under 18</th>
+                      <th className="px-3.5 py-2 font-semibold">Total Visits</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#ECEAE3] text-[#141619]">
+                    {summaryStats.byDocType.map((row) => (
+                      <tr key={row.docType}>
+                        <td className="px-3.5 py-2 font-semibold">{row.docType}</td>
+                        <td className="px-3.5 py-2">{row.total}</td>
+                        <td className="px-3.5 py-2 text-[#0F5132] font-semibold">
+                          {row.adult18Plus}
+                        </td>
+                        <td className="px-3.5 py-2 text-[#991B1B] font-semibold">
+                          {row.under18}
+                        </td>
+                        <td className="px-3.5 py-2">{row.visits}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <p className="text-xs text-[#6C7382]">
+                No documents registered yet. Upload an ID document to see the breakdown by type.
+              </p>
+            )}
+          </div>
         ) : null}
       </section>
 
