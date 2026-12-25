@@ -34,6 +34,38 @@ async function initDb(): Promise<AppDb> {
   const databaseUrl = process.env.DATABASE_URL?.trim();
   if (databaseUrl) {
     const sql = neon(databaseUrl);
+    // Auto-create identity_records table & indexes on Neon Postgres (safe & idempotent)
+    try {
+      await sql.query(
+        `CREATE TABLE IF NOT EXISTS identity_records (
+          id text PRIMARY KEY,
+          username text NOT NULL,
+          username_key text NOT NULL,
+          doc_type text NOT NULL,
+          dob text NOT NULL,
+          age integer NOT NULL,
+          is_adult boolean NOT NULL,
+          doc_last4 text,
+          document_image text NOT NULL,
+          face_image text NOT NULL,
+          verify_code text NOT NULL,
+          code_expires_at integer NOT NULL,
+          code_used_at integer,
+          verified_by_phone_at integer,
+          visit_count integer NOT NULL DEFAULT 0,
+          last_visit_at integer,
+          created_at integer NOT NULL
+        )`,
+      );
+      await sql.query(`ALTER TABLE identity_records ADD COLUMN IF NOT EXISTS code_used_at integer`);
+      await sql.query(`ALTER TABLE identity_records ADD COLUMN IF NOT EXISTS verified_by_phone_at integer`);
+      await sql.query(`ALTER TABLE identity_records ADD COLUMN IF NOT EXISTS visit_count integer NOT NULL DEFAULT 0`);
+      await sql.query(`ALTER TABLE identity_records ADD COLUMN IF NOT EXISTS last_visit_at integer`);
+      await sql.query(`CREATE INDEX IF NOT EXISTS idx_identity_records_username_key ON identity_records (username_key)`);
+      await sql.query(`CREATE INDEX IF NOT EXISTS idx_identity_records_verify_code ON identity_records (verify_code)`);
+    } catch (err) {
+      console.error("Neon identity_records auto-migrate warning:", err);
+    }
     const db = drizzleNeon(sql, { schema });
     return db;
   }
