@@ -3,6 +3,7 @@ import {
   extractDobFromText,
   extractLast4FromText,
   extractNameFromText,
+  findSuspiciousOcrFlags,
 } from "./doc-analyzer";
 import {
   evaluateDocumentUpload,
@@ -100,6 +101,13 @@ describe("identity record helpers", () => {
       "2003-03-14",
     );
     expect(extractDobFromText("no date here")).toBeNull();
+    expect(findSuspiciousOcrFlags("SAMPLE AADHAAR 1234 5678 9012")).toEqual(
+      expect.arrayContaining(["sample", "1234 5678 9012"]),
+    );
+    expect(findSuspiciousOcrFlags("SHUTTERSTOCK TEMPLATE")).toEqual(
+      expect.arrayContaining(["shutterstock", "template"]),
+    );
+    expect(findSuspiciousOcrFlags("Clean real card")).toEqual([]);
   });
 
   it("triages documents and parses Guard Agent policy commands", () => {
