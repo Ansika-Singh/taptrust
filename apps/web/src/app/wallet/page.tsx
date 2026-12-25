@@ -16,6 +16,7 @@ import {
   Search,
   ShieldAlert,
   ShieldCheck,
+  Trash2,
   Upload,
   UserCheck,
   X,
@@ -55,6 +56,8 @@ function WalletContent() {
   const [qrUnlocked, setQrUnlocked] = useState(false);
 
   const [refreshing, setRefreshing] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [nowSec, setNowSec] = useState(() => Math.floor(Date.now() / 1000));
 
@@ -232,6 +235,36 @@ function WalletContent() {
     }
   }
 
+  async function handleDeleteRecord(record: IdentityRecordDTO) {
+    const confirmed = window.confirm(
+      `Delete saved record for "${record.username}"? This permanently removes their saved document image and face photo.`,
+    );
+    if (!confirmed) return;
+    setDeleting(true);
+    setFaceError(null);
+    setNotice(null);
+    try {
+      const res = await fetch(`/api/records/${record.id}`, { method: "DELETE" });
+      if (!res.ok) {
+        setFaceError("Could not delete record. Please try again.");
+        return;
+      }
+      stopCamera();
+      setRecords((prev) => prev.filter((r) => r.id !== record.id));
+      setTotalCount((c) => Math.max(0, c - 1));
+      setSelected(null);
+      setRefFace("");
+      setLivePhoto("");
+      setFaceResult(null);
+      setQrUnlocked(false);
+      setNotice(`Deleted saved record for "${record.username}".`);
+    } catch {
+      setFaceError("Network error while deleting record.");
+    } finally {
+      setDeleting(false);
+    }
+  }
+
   const isExpired = selected ? selected.codeExpiresAt <= nowSec : false;
   const qrPayload = selected && qrUnlocked ? buildQrPayload(selected) : "";
 
@@ -254,6 +287,19 @@ function WalletContent() {
           First-time Guest? Upload ID
         </Link>
       </div>
+
+      {notice ? (
+        <div className="mt-6 flex items-center justify-between gap-3 rounded-xl border border-[#B8D9C8] bg-[#E8F3EE] px-4 py-3 text-sm font-medium text-[#0F5132]">
+          <span>{notice}</span>
+          <button
+            type="button"
+            onClick={() => setNotice(null)}
+            className="text-xs font-semibold underline"
+          >
+            Dismiss
+          </button>
+        </div>
+      ) : null}
 
       {/* STEP 1: Fast Search Across Saved Guests (scales to 1,000+ records) */}
       <section className="tt-card mt-8 p-6">
@@ -354,7 +400,18 @@ function WalletContent() {
                 <ScanFace className="h-5 w-5 text-[#0F5132]" />
                 Step 2 — Face Recognition First
               </h2>
-              <Badge tone="muted">Browser demo check</Badge>
+              <div className="flex items-center gap-2">
+                <Badge tone="muted">Browser demo check</Badge>
+                <button
+                  type="button"
+                  disabled={deleting}
+                  onClick={() => void handleDeleteRecord(selected)}
+                  className="inline-flex items-center gap-1 rounded-lg border border-[#F3C4C4] bg-[#FEF2F2] px-2.5 py-1 text-xs font-semibold text-[#991B1B] transition hover:bg-[#FEE2E2] disabled:opacity-50"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                  {deleting ? "Deleting…" : "Delete Record"}
+                </button>
+              </div>
             </div>
             <p className="mt-1 text-xs text-[#6C7382]">
               No document re-upload needed for <strong>{selected.username}</strong>. Confirm your

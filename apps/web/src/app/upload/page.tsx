@@ -366,15 +366,23 @@ export default function UploadPage() {
     }
   }
 
-  async function handleDelete(id: string) {
+  async function handleDelete(id: string, name: string) {
+    const confirmed = window.confirm(
+      `Delete saved record for "${name}"? This permanently removes the saved document image and face photo.`,
+    );
+    if (!confirmed) return;
+    setError(null);
     try {
       const res = await fetch(`/api/records/${id}`, { method: "DELETE" });
-      if (res.ok) {
-        setRecords((prev) => prev.filter((r) => r.id !== id));
-        if (savedRecord?.id === id) setSavedRecord(null);
+      if (!res.ok) {
+        const data = (await res.json().catch(() => ({}))) as { error?: string };
+        setError(data.error ?? "Could not delete record.");
+        return;
       }
+      setRecords((prev) => prev.filter((r) => r.id !== id));
+      if (savedRecord?.id === id) setSavedRecord(null);
     } catch {
-      // ignore
+      setError("Network error while deleting record.");
     }
   }
 
@@ -804,11 +812,12 @@ export default function UploadPage() {
                     </div>
                     <button
                       type="button"
-                      onClick={() => void handleDelete(r.id)}
+                      onClick={() => void handleDelete(r.id, r.username)}
                       aria-label={`Delete ${r.username}`}
-                      className="rounded-lg p-1.5 text-[#991B1B] transition hover:bg-[#FEF2F2]"
+                      className="inline-flex items-center gap-1 rounded-lg border border-[#F3C4C4] bg-[#FEF2F2] px-2.5 py-1 text-xs font-semibold text-[#991B1B] transition hover:bg-[#FEE2E2]"
                     >
-                      <Trash2 className="h-4 w-4" />
+                      <Trash2 className="h-3.5 w-3.5" />
+                      Delete
                     </button>
                   </div>
                 </div>
