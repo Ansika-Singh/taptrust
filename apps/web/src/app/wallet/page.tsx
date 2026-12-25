@@ -773,17 +773,19 @@ function WalletContent() {
                     type="button"
                     onClick={() => void refreshCode(selected.id)}
                     disabled={refreshing}
-                    className="tt-btn-secondary flex-1 py-2.5 text-sm"
+                    className={`flex-1 py-2.5 text-sm ${phoneVerified ? "tt-btn-primary" : "tt-btn-secondary"}`}
                   >
                     <RefreshCw className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`} />
                     New Code
                   </button>
-                  <Link
-                    href={`/verify?code=${encodeURIComponent(selected.verifyCode)}`}
-                    className="tt-btn-primary flex-1 py-2.5 text-sm"
-                  >
-                    Verify at Desk →
-                  </Link>
+                  {!phoneVerified ? (
+                    <Link
+                      href={`/verify?code=${encodeURIComponent(selected.verifyCode)}`}
+                      className="tt-btn-primary flex-1 py-2.5 text-sm"
+                    >
+                      Verify at Desk →
+                    </Link>
+                  ) : null}
                 </div>
               </div>
             )}

@@ -461,10 +461,10 @@ function VerifyContent() {
         <div className="mt-6 flex items-center gap-4 rounded-2xl border border-[#F3C4C4] bg-[#FEF2F2] p-5 text-[#991B1B]">
           <XCircle className="h-9 w-9 shrink-0" />
           <div>
-            <div className="text-xl font-bold">CODE ALREADY USED — REPLAY BLOCKED</div>
+            <div className="text-xl font-bold">ALREADY VERIFIED — ONE-TIME CODE USED</div>
             <div className="text-sm">
-              This one-time QR/code was already scanned once. Ask the guest to generate a fresh code
-              in the Wallet.
+              This one-time QR/code was already scanned and verified once (replays blocked). If you
+              need to verify again, click <strong>New Code</strong> in the Wallet.
             </div>
           </div>
         </div>
