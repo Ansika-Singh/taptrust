@@ -10,7 +10,13 @@ export async function GET() {
     service: "taptrust-web",
     chainMode: cfg.chainMode,
     paymentProvider: cfg.paymentProvider,
-    dbMode: process.env.DATABASE_URL?.trim() ? "neon-postgres" : "pglite",
+    dbMode:
+      process.env.DATABASE_URL?.trim() ||
+      process.env.POSTGRES_URL?.trim() ||
+      process.env.DATABASE_URL_UNPOOLED?.trim() ||
+      process.env.POSTGRES_URL_NON_POOLING?.trim()
+        ? "neon-postgres"
+        : "pglite",
     keysConfigured: cfg.keysConfigured,
     ts: Math.floor(Date.now() / 1000),
   });
