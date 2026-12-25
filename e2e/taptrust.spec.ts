@@ -115,8 +115,20 @@ test.describe("TapTrust End-to-End Flows", () => {
       await page.goto(`/verify?code=${encodeURIComponent(code)}&auto=1`);
       await expect(page.getByText(/Ready to Send & Verify/i)).toBeVisible();
       await page.getByRole("button", { name: /Send & Verify 18\+/i }).click();
-      await expect(page.getByText(/PASSED — 18\+ VERIFIED/i)).toBeVisible();
+      await expect(page.getByText(/PASSED — Hotel \/ Event \(18\+\)/i)).toBeVisible();
       await expect(page.getByText(/Document Details Protected/i)).toBeVisible();
+
+      // Dual-screen live sync endpoint reports phone verification completed
+      const statusRes = await request.get(`/api/records/${id}/status`);
+      expect(statusRes.ok()).toBe(true);
+      const statusJson = await statusRes.json();
+      expect(statusJson.verifiedByPhoneAt).toBeTruthy();
+
+      // Replay attack blocked: reusing the same QR/code MUST return codeUsed: true
+      const replayRes = await request.get(`/api/records/verify?code=${encodeURIComponent(code)}`);
+      expect(replayRes.ok()).toBe(true);
+      const replayJson = await replayRes.json();
+      expect(replayJson.codeUsed).toBe(true);
     } finally {
       const delRes = await request.delete(`/api/records/${id}`);
       expect(delRes.ok()).toBe(true);

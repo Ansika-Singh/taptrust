@@ -147,3 +147,62 @@ export async function compareFaceImages(
     },
   };
 }
+
+interface Pt {
+  x: number;
+  y: number;
+}
+
+function dist(a: Pt, b: Pt): number {
+  return Math.hypot(a.x - b.x, a.y - b.y);
+}
+
+function eyeAspectRatio(eye: Pt[]): number {
+  if (eye.length < 6) return 0.3;
+  const v1 = dist(eye[1]!, eye[5]!);
+  const v2 = dist(eye[2]!, eye[4]!);
+  const h = dist(eye[0]!, eye[3]!);
+  if (h === 0) return 0.3;
+  return (v1 + v2) / (2 * h);
+}
+
+export interface LivenessFrameReading {
+  faceDetected: boolean;
+  ear: number; // average Eye Aspect Ratio (~0.30 open, <0.22 closed/blink)
+  yawOffset: number; // nose center offset relative to eye span (-0.5..0.5)
+}
+
+/**
+ * Reads live facial landmarks from a video element using the already-loaded
+ * SSD MobileNet v1 + 68-point landmark model to detect natural blinks or head turns.
+ */
+export async function readLivenessFrame(
+  video: HTMLVideoElement,
+): Promise<LivenessFrameReading> {
+  try {
+    const faceapi = await getFaceApi();
+    const det = await faceapi
+      .detectSingleFace(video, new faceapi.SsdMobilenetv1Options({ minConfidence: 0.35 }))
+      .withFaceLandmarks();
+
+    if (!det?.landmarks) {
+      return { faceDetected: false, ear: 0.3, yawOffset: 0 };
+    }
+
+    const leftEye = det.landmarks.getLeftEye();
+    const rightEye = det.landmarks.getRightEye();
+    const nose = det.landmarks.getNose();
+    const ear = (eyeAspectRatio(leftEye) + eyeAspectRatio(rightEye)) / 2;
+
+    const leftCenter = leftEye[0]!;
+    const rightCenter = rightEye[3]!;
+    const eyeSpan = Math.max(1, dist(leftCenter, rightCenter));
+    const midX = (leftCenter.x + rightCenter.x) / 2;
+    const noseTip = nose[3] ?? nose[0]!;
+    const yawOffset = (noseTip.x - midX) / eyeSpan;
+
+    return { faceDetected: true, ear, yawOffset };
+  } catch {
+    return { faceDetected: false, ear: 0.3, yawOffset: 0 };
+  }
+}

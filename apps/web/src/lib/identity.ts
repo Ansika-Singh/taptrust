@@ -8,16 +8,42 @@ export const DOC_TYPES = [
 
 export type DocType = (typeof DOC_TYPES)[number];
 
+export type VenuePolicy = "hotel_18" | "school_all" | "restricted_21";
+
+export const VENUE_POLICIES: Record<
+  VenuePolicy,
+  { label: string; description: string; minAge: number }
+> = {
+  hotel_18: {
+    label: "Hotel / Event (18+)",
+    description: "Requires verified 18+ status",
+    minAge: 18,
+  },
+  school_all: {
+    label: "School / College (All Ages)",
+    description: "Requires registered record + face match",
+    minAge: 0,
+  },
+  restricted_21: {
+    label: "Restricted Venue (21+)",
+    description: "Requires verified 21+ status",
+    minAge: 21,
+  },
+};
+
 /**
  * Privacy-safe public view of a saved record.
- * NEVER includes documentImage, dob, or docLast4.
+ * NEVER includes documentImage, dob, exact age, or docLast4.
  */
 export interface IdentityRecordDTO {
   id: string;
   username: string;
   isAdult: boolean;
+  isOver21?: boolean;
   verifyCode: string;
   codeExpiresAt: number;
+  codeUsedAt?: number | null;
+  verifiedByPhoneAt?: number | null;
   visitCount: number;
   lastVisitAt: number | null;
   createdAt: number;

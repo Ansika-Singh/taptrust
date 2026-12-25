@@ -160,10 +160,14 @@ CREATE TABLE IF NOT EXISTS identity_records (
   face_image text NOT NULL,
   verify_code text NOT NULL,
   code_expires_at integer NOT NULL,
+  code_used_at integer,
+  verified_by_phone_at integer,
   visit_count integer NOT NULL DEFAULT 0,
   last_visit_at integer,
   created_at integer NOT NULL
 );
+ALTER TABLE identity_records ADD COLUMN IF NOT EXISTS code_used_at integer;
+ALTER TABLE identity_records ADD COLUMN IF NOT EXISTS verified_by_phone_at integer;
 ALTER TABLE identity_records ADD COLUMN IF NOT EXISTS visit_count integer NOT NULL DEFAULT 0;
 ALTER TABLE identity_records ADD COLUMN IF NOT EXISTS last_visit_at integer;
 CREATE INDEX IF NOT EXISTS idx_identity_records_username_key ON identity_records (username_key);

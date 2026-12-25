@@ -24,7 +24,12 @@ import {
 import { TopNav } from "@/components/TopNav";
 import { Badge, formatTimestamp } from "@/components/UiBits";
 import { type FaceMatchResult, compareFaceImages } from "@/lib/face-match";
-import { type IdentityRecordDTO, parseQrPayload } from "@/lib/identity";
+import {
+  type IdentityRecordDTO,
+  VENUE_POLICIES,
+  type VenuePolicy,
+  parseQrPayload,
+} from "@/lib/identity";
 
 type LookupMode = "code" | "qr" | "name";
 
@@ -46,7 +51,9 @@ function VerifyContent() {
   const [searching, setSearching] = useState(false);
 
   const [record, setRecord] = useState<IdentityRecordDTO | null>(null);
+  const [venuePolicy, setVenuePolicy] = useState<VenuePolicy>("hotel_18");
   const [codeExpired, setCodeExpired] = useState(false);
+  const [codeUsed, setCodeUsed] = useState(false);
   const [lookupError, setLookupError] = useState<string | null>(null);
 
   // QR Scanner camera state
@@ -144,17 +151,26 @@ function VerifyContent() {
           ok: boolean;
           error?: string;
           codeExpired?: boolean;
+          codeUsed?: boolean;
           record?: IdentityRecordDTO;
         };
         if (!res.ok || !data.ok || !data.record) {
           setRecord(null);
+          setCodeUsed(false);
           setLookupError(data.error ?? "No record found for this verification code.");
           return;
         }
         setRecord(data.record);
         setCodeExpired(Boolean(data.codeExpired));
+        setCodeUsed(Boolean(data.codeUsed));
         setAwaitingPhoneConfirm(false);
-        setAutoVerifiedPass(data.record.isAdult && !data.codeExpired);
+        const meetsAge =
+          venuePolicy === "school_all"
+            ? true
+            : venuePolicy === "restricted_21"
+              ? Boolean(data.record.isOver21)
+              : data.record.isAdult;
+        setAutoVerifiedPass(meetsAge && !data.codeExpired && !data.codeUsed);
         stopQrCamera();
         void loadFaceForRecord(data.record.id);
       } catch {
@@ -163,7 +179,7 @@ function VerifyContent() {
         setSearching(false);
       }
     },
-    [stopQrCamera, loadFaceForRecord],
+    [stopQrCamera, loadFaceForRecord, venuePolicy],
   );
 
   useEffect(() => {
@@ -324,8 +340,21 @@ function VerifyContent() {
     }
   }
 
+  const meetsVenuePolicy =
+    record !== null &&
+    (venuePolicy === "school_all"
+      ? true
+      : venuePolicy === "restricted_21"
+        ? Boolean(record.isOver21)
+        : record.isAdult);
+
+  const policyLabel = VENUE_POLICIES[venuePolicy].label;
   const fullyApproved =
-    record !== null && record.isAdult && !codeExpired && faceResult?.verdict === "matched";
+    record !== null &&
+    meetsVenuePolicy &&
+    !codeExpired &&
+    !codeUsed &&
+    faceResult?.verdict === "matched";
 
   return (
     <main className="tt-container flex-1 py-8 sm:py-12">
@@ -384,16 +413,30 @@ function VerifyContent() {
         </section>
       ) : null}
 
+      {/* Replay Attack Blocked Banner */}
+      {codeUsed ? (
+        <div className="mt-6 flex items-center gap-4 rounded-2xl border border-[#F3C4C4] bg-[#FEF2F2] p-5 text-[#991B1B]">
+          <XCircle className="h-9 w-9 shrink-0" />
+          <div>
+            <div className="text-xl font-bold">CODE ALREADY USED — REPLAY BLOCKED</div>
+            <div className="text-sm">
+              This one-time QR/code was already scanned once. Ask the guest to generate a fresh code
+              in the Wallet.
+            </div>
+          </div>
+        </div>
+      ) : null}
+
       {/* Auto-Verified 18+ Pass Banner (from Phone QR Scan) */}
-      {record && autoVerifiedPass && !faceResult ? (
+      {record && autoVerifiedPass && !codeUsed && !faceResult ? (
         <div className="mt-6 flex items-center gap-4 rounded-2xl border border-[#B8D9C8] bg-[#E8F3EE] p-5 text-[#0F5132]">
           <CheckCircle2 className="h-9 w-9 shrink-0" />
           <div>
             <div className="text-xl font-bold">
-              PASSED — 18+ VERIFIED
+              PASSED — {policyLabel}
             </div>
             <div className="text-sm">
-              <strong>{record.username}</strong> passed automatic verification · Visit #
+              <strong>{record.username}</strong> passed one-time verification · Visit #
               {record.visitCount} · Document details kept secret.
             </div>
           </div>
@@ -402,6 +445,28 @@ function VerifyContent() {
 
       {/* Step 1: Lookup */}
       <section className="tt-card mt-8 p-6">
+        <div className="mb-5 flex flex-col justify-between gap-2 rounded-xl border border-[#DFDDD4] bg-[#F9F8F5] p-3.5 sm:flex-row sm:items-center">
+          <div>
+            <div className="text-xs font-semibold uppercase tracking-wider text-[#0F5132]">
+              Venue / Event Policy
+            </div>
+            <div className="text-xs text-[#6C7382]">
+              {VENUE_POLICIES[venuePolicy].description}
+            </div>
+          </div>
+          <select
+            value={venuePolicy}
+            onChange={(e) => setVenuePolicy(e.target.value as VenuePolicy)}
+            aria-label="Venue policy"
+            className="tt-input max-w-xs py-2 text-sm font-semibold"
+          >
+            {(Object.keys(VENUE_POLICIES) as VenuePolicy[]).map((key) => (
+              <option key={key} value={key}>
+                {VENUE_POLICIES[key].label}
+              </option>
+            ))}
+          </select>
+        </div>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-lg font-bold text-[#141619]">1. Verify by Code, QR, or Name</h2>
           <div className="inline-flex rounded-xl border border-[#DFDDD4] bg-[#F4F3EF] p-1">
@@ -621,23 +686,31 @@ function VerifyContent() {
 
             <div
               className={`mt-4 flex items-center gap-3 rounded-xl border p-4 ${
-                record.isAdult && !codeExpired
+                meetsVenuePolicy && !codeExpired && !codeUsed
                   ? "border-[#B8D9C8] bg-[#E8F3EE] text-[#0F5132]"
                   : "border-[#F3C4C4] bg-[#FEF2F2] text-[#991B1B]"
               }`}
             >
-              {record.isAdult && !codeExpired ? (
+              {meetsVenuePolicy && !codeExpired && !codeUsed ? (
                 <ShieldCheck className="h-8 w-8 shrink-0" />
               ) : (
                 <ShieldAlert className="h-8 w-8 shrink-0" />
               )}
               <div>
                 <div className="text-xl font-bold">
-                  {codeExpired
-                    ? "CODE EXPIRED"
-                    : record.isAdult
-                      ? "18+ VERIFIED"
-                      : "UNDER 18"}
+                  {codeUsed
+                    ? "REPLAY BLOCKED"
+                    : codeExpired
+                      ? "CODE EXPIRED"
+                      : meetsVenuePolicy
+                        ? venuePolicy === "school_all"
+                          ? "REGISTERED ✓"
+                          : venuePolicy === "restricted_21"
+                            ? "21+ VERIFIED"
+                            : "18+ VERIFIED"
+                        : venuePolicy === "restricted_21"
+                          ? "UNDER 21"
+                          : "UNDER 18"}
                 </div>
                 <div className="text-sm opacity-90">{record.username}</div>
               </div>

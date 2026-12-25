@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 import { getDb, schema } from "@/db";
-import { CODE_TTL_SECONDS, generateVerifyCode } from "@/lib/identity";
+import { CODE_TTL_SECONDS, calculateAge, generateVerifyCode } from "@/lib/identity";
 
 export const dynamic = "force-dynamic";
 
@@ -32,16 +32,24 @@ export async function POST(
 
     await db
       .update(schema.identityRecords)
-      .set({ verifyCode, codeExpiresAt })
+      .set({
+        verifyCode,
+        codeExpiresAt,
+        codeUsedAt: null,
+        verifiedByPhoneAt: null,
+      })
       .where(eq(schema.identityRecords.id, id));
 
     const updatedRows = await db
       .select({
         id: schema.identityRecords.id,
         username: schema.identityRecords.username,
+        dob: schema.identityRecords.dob,
         isAdult: schema.identityRecords.isAdult,
         verifyCode: schema.identityRecords.verifyCode,
         codeExpiresAt: schema.identityRecords.codeExpiresAt,
+        codeUsedAt: schema.identityRecords.codeUsedAt,
+        verifiedByPhoneAt: schema.identityRecords.verifiedByPhoneAt,
         visitCount: schema.identityRecords.visitCount,
         lastVisitAt: schema.identityRecords.lastVisitAt,
         createdAt: schema.identityRecords.createdAt,
@@ -58,8 +66,11 @@ export async function POST(
         id: r.id,
         username: r.username,
         isAdult: r.isAdult,
+        isOver21: (calculateAge(r.dob) ?? 0) >= 21,
         verifyCode: r.verifyCode,
         codeExpiresAt: r.codeExpiresAt,
+        codeUsedAt: r.codeUsedAt ?? null,
+        verifiedByPhoneAt: r.verifiedByPhoneAt ?? null,
         visitCount: r.visitCount ?? 0,
         lastVisitAt: r.lastVisitAt ?? null,
         createdAt: r.createdAt,

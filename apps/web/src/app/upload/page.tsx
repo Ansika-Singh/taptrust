@@ -249,6 +249,16 @@ export default function UploadPage() {
   }
 
   async function handleDelete(id: string, name: string) {
+    // Simple staff PIN protection (cached per browser session)
+    if (typeof window !== "undefined" && sessionStorage.getItem("tt_staff_ok") !== "1") {
+      const pin = window.prompt("Enter Staff PIN to delete this record (demo PIN: demo1234):");
+      if (pin !== "demo1234") {
+        if (pin !== null) setError("Incorrect Staff PIN.");
+        return;
+      }
+      sessionStorage.setItem("tt_staff_ok", "1");
+    }
+
     const confirmed = window.confirm(
       `Delete saved record for "${name}"? This permanently removes the saved document image and face photo.`,
     );
@@ -283,6 +293,16 @@ export default function UploadPage() {
               Upload your ID card image (like Aadhaar Card), select the face photo from the card,
               and save it as a record. Date of birth is read automatically and checked for edits.
             </p>
+            <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
+              <Badge tone="teal">Active: OCR + Forensic Screening</Badge>
+              <Link
+                href="/wallet/onboard"
+                className="inline-flex items-center gap-1 rounded-full border border-[#DFDDD4] bg-white px-2.5 py-0.5 font-medium text-[#4A5160] transition hover:border-[#0F5132] hover:text-[#0F5132]"
+              >
+                <ShieldCheck className="h-3.5 w-3.5 text-[#0F5132]" />
+                Upgrade path: Issuer-Signed XMLDSig (DigiLocker / UIDAI) →
+              </Link>
+            </div>
           </div>
         </div>
 

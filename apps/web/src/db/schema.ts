@@ -185,6 +185,8 @@ export const identityRecords = pgTable("identity_records", {
   faceImage: text("face_image").notNull(),
   verifyCode: text("verify_code").notNull(),
   codeExpiresAt: integer("code_expires_at").notNull(),
+  codeUsedAt: integer("code_used_at"),
+  verifiedByPhoneAt: integer("verified_by_phone_at"),
   visitCount: integer("visit_count").notNull().default(0),
   lastVisitAt: integer("last_visit_at"),
   createdAt: integer("created_at").notNull(),

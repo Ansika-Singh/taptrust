@@ -6,8 +6,10 @@ import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import {
   Camera,
   Check,
+  CheckCircle2,
   Clock,
   Copy,
+  Eye,
   Loader2,
   Lock,
   QrCode,
@@ -16,6 +18,7 @@ import {
   Search,
   ShieldAlert,
   ShieldCheck,
+  Smartphone,
   Trash2,
   Upload,
   UserCheck,
@@ -24,7 +27,11 @@ import {
 import { QrImage } from "@/components/QrImage";
 import { TopNav } from "@/components/TopNav";
 import { Badge, formatTimestamp } from "@/components/UiBits";
-import { type FaceMatchResult, compareFaceImages } from "@/lib/face-match";
+import {
+  type FaceMatchResult,
+  compareFaceImages,
+  readLivenessFrame,
+} from "@/lib/face-match";
 import {
   type IdentityRecordDTO,
   buildQrPayload,
@@ -55,6 +62,14 @@ function WalletContent() {
   const [faceError, setFaceError] = useState<string | null>(null);
   const [qrUnlocked, setQrUnlocked] = useState(false);
 
+  // Liveness anti-spoofing (blink or slight head turn via 68-point landmarks)
+  const livenessTimerRef = useRef<number | null>(null);
+  const [livenessPassed, setLivenessPassed] = useState(false);
+  const [livenessHint, setLivenessHint] = useState("Blink once or turn head slightly");
+
+  // Live dual-screen sync (turns green automatically when phone verifies QR!)
+  const [phoneVerified, setPhoneVerified] = useState(false);
+
   const [refreshing, setRefreshing] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
@@ -67,6 +82,10 @@ function WalletContent() {
   }, []);
 
   const stopCamera = useCallback(() => {
+    if (livenessTimerRef.current) {
+      window.clearInterval(livenessTimerRef.current);
+      livenessTimerRef.current = null;
+    }
     if (streamRef.current) {
       streamRef.current.getTracks().forEach((t) => t.stop());
       streamRef.current = null;
@@ -77,6 +96,28 @@ function WalletContent() {
   useEffect(() => {
     return () => stopCamera();
   }, [stopCamera]);
+
+  // Dual-screen live sync: poll status every 2s once QR is unlocked
+  useEffect(() => {
+    if (!qrUnlocked || !selected || phoneVerified) return;
+    const activeCode = selected.verifyCode;
+    const timer = window.setInterval(async () => {
+      try {
+        const res = await fetch(`/api/records/${selected.id}/status`);
+        const data = (await res.json()) as {
+          ok: boolean;
+          verifyCode?: string;
+          verifiedByPhoneAt?: number | null;
+        };
+        if (data.ok && data.verifyCode === activeCode && data.verifiedByPhoneAt) {
+          setPhoneVerified(true);
+        }
+      } catch {
+        // ignore transient poll error
+      }
+    }, 2000);
+    return () => window.clearInterval(timer);
+  }, [qrUnlocked, selected, phoneVerified]);
 
   const searchRecords = useCallback(async (q: string) => {
     setLoading(true);
@@ -115,6 +156,9 @@ function WalletContent() {
     setFaceResult(null);
     setFaceError(null);
     setQrUnlocked(false);
+    setPhoneVerified(false);
+    setLivenessPassed(false);
+    setLivenessHint("Blink once or turn head slightly");
     setRefFace("");
     setLoadingFace(true);
 
@@ -135,6 +179,8 @@ function WalletContent() {
 
   async function startCamera() {
     setFaceError(null);
+    setLivenessPassed(false);
+    setLivenessHint("Blink once or turn head slightly");
     stopCamera();
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
@@ -146,6 +192,34 @@ function WalletContent() {
         if (videoRef.current) {
           videoRef.current.srcObject = stream;
           void videoRef.current.play();
+
+          // Real-time anti-spoofing check using 68-point facial landmarks
+          let busy = false;
+          let sawBlinkDip = false;
+          livenessTimerRef.current = window.setInterval(async () => {
+            if (busy || !videoRef.current) return;
+            busy = true;
+            try {
+              const reading = await readLivenessFrame(videoRef.current);
+              if (!reading.faceDetected) {
+                setLivenessHint("Center your face in the camera");
+              } else if (reading.ear < 0.22) {
+                sawBlinkDip = true;
+                setLivenessHint("Blink detected! Open eyes…");
+              } else if (sawBlinkDip || Math.abs(reading.yawOffset) > 0.14) {
+                setLivenessPassed(true);
+                setLivenessHint("Liveness Verified");
+                if (livenessTimerRef.current) {
+                  window.clearInterval(livenessTimerRef.current);
+                  livenessTimerRef.current = null;
+                }
+              } else {
+                setLivenessHint("Blink once or turn head slightly");
+              }
+            } finally {
+              busy = false;
+            }
+          }, 450);
         }
       }, 60);
     } catch {
@@ -196,6 +270,7 @@ function WalletContent() {
         if (data.ok && data.record) {
           setSelected(data.record);
           setRecords((prev) => prev.map((r) => (r.id === data.record!.id ? data.record! : r)));
+          setPhoneVerified(false);
           setQrUnlocked(true);
         } else {
           setFaceError("Face matched, but could not generate QR code. Please try again.");
@@ -218,6 +293,7 @@ function WalletContent() {
       const data = (await res.json()) as { ok: boolean; record?: IdentityRecordDTO };
       if (data.ok && data.record) {
         setSelected(data.record);
+        setPhoneVerified(false);
         setRecords((prev) => prev.map((r) => (r.id === data.record!.id ? data.record! : r)));
       }
     } finally {
@@ -236,6 +312,16 @@ function WalletContent() {
   }
 
   async function handleDeleteRecord(record: IdentityRecordDTO) {
+    // Simple staff PIN protection (cached per browser session)
+    if (typeof window !== "undefined" && sessionStorage.getItem("tt_staff_ok") !== "1") {
+      const pin = window.prompt("Enter Staff PIN to delete this record (demo PIN: demo1234):");
+      if (pin !== "demo1234") {
+        if (pin !== null) setFaceError("Incorrect Staff PIN.");
+        return;
+      }
+      sessionStorage.setItem("tt_staff_ok", "1");
+    }
+
     const confirmed = window.confirm(
       `Delete saved record for "${record.username}"? This permanently removes their saved document image and face photo.`,
     );
@@ -449,6 +535,22 @@ function WalletContent() {
                     </div>
                   )}
 
+                  {cameraOn ? (
+                    <div className="mb-3">
+                      <Badge tone={livenessPassed ? "teal" : "amber"}>
+                        <Eye className="h-3.5 w-3.5" />
+                        {livenessHint}
+                      </Badge>
+                    </div>
+                  ) : livenessPassed ? (
+                    <div className="mb-3">
+                      <Badge tone="teal">
+                        <CheckCircle2 className="h-3.5 w-3.5" />
+                        Liveness Verified (Anti-Spoof)
+                      </Badge>
+                    </div>
+                  ) : null}
+
                   <div className="mt-4 flex flex-wrap justify-center gap-2">
                     {cameraOn ? (
                       <button
@@ -577,11 +679,31 @@ function WalletContent() {
                   </Badge>
                 </div>
 
+                {/* Live Dual-Screen Sync Banner (turns green when phone verifies!) */}
+                {phoneVerified ? (
+                  <div className="mb-4 flex w-full items-center gap-3 rounded-xl border border-[#0F5132] bg-[#E8F3EE] p-4 text-left text-[#0F5132] shadow-xs">
+                    <Smartphone className="h-7 w-7 shrink-0" />
+                    <div>
+                      <div className="text-base font-bold">
+                        VERIFIED ON PHONE — ENTRY ALLOWED
+                      </div>
+                      <div className="text-xs">
+                        One-time code consumed · Replay blocked · Live sync confirmed!
+                      </div>
+                    </div>
+                  </div>
+                ) : null}
+
                 {/* Status Badges */}
                 <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
                   <Badge tone="teal">
                     <UserCheck className="h-3.5 w-3.5" /> Face Matched
                   </Badge>
+                  {livenessPassed ? (
+                    <Badge tone="teal">
+                      <Eye className="h-3.5 w-3.5" /> Liveness ✓
+                    </Badge>
+                  ) : null}
                   <Badge tone={selected.isAdult ? "teal" : "red"}>
                     {selected.isAdult ? (
                       <>
@@ -593,6 +715,7 @@ function WalletContent() {
                       </>
                     )}
                   </Badge>
+                  <Badge tone="muted">One-Time Use</Badge>
                   <Badge tone="muted">Visit #{selected.visitCount}</Badge>
                 </div>
 
