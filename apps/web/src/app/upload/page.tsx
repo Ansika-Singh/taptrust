@@ -9,7 +9,6 @@ import {
   Loader2,
   ShieldAlert,
   ShieldCheck,
-  Sparkles,
   Trash2,
   Upload,
   Wallet,
@@ -79,122 +78,6 @@ async function cropSquareFromImage(
   if (!ctx) return src;
   ctx.drawImage(img, sx, sy, side, side, 0, 0, 256, 256);
   return canvas.toDataURL("image/jpeg", 0.88);
-}
-
-function createSyntheticCardDataUrl(
-  name: string,
-  dob: string,
-  last4: string,
-  accent: string,
-  shirtColor: string,
-): { doc: string; face: string } {
-  const canvas = document.createElement("canvas");
-  canvas.width = 640;
-  canvas.height = 400;
-  const ctx = canvas.getContext("2d")!;
-
-  // Card background
-  ctx.fillStyle = "#FDFCF9";
-  ctx.fillRect(0, 0, 640, 400);
-  ctx.strokeStyle = "#C8C5B9";
-  ctx.lineWidth = 6;
-  ctx.strokeRect(3, 3, 634, 394);
-
-  // Header stripe
-  ctx.fillStyle = accent;
-  ctx.fillRect(0, 0, 640, 68);
-  ctx.fillStyle = "#FFFFFF";
-  ctx.font = "bold 24px sans-serif";
-  ctx.fillText("SAMPLE IDENTITY CARD", 28, 42);
-  ctx.font = "bold 14px sans-serif";
-  ctx.fillStyle = "#FEF3C7";
-  ctx.fillText("SYNTHETIC DEMO — NOT REAL", 408, 40);
-
-  // Photo box (left)
-  const px = 36;
-  const py = 104;
-  const pw = 160;
-  const ph = 180;
-  ctx.fillStyle = "#E5E7EB";
-  ctx.fillRect(px, py, pw, ph);
-  ctx.strokeStyle = "#9CA3AF";
-  ctx.lineWidth = 2;
-  ctx.strokeRect(px, py, pw, ph);
-
-  // Draw synthetic portrait inside photo box
-  ctx.save();
-  ctx.beginPath();
-  ctx.rect(px, py, pw, ph);
-  ctx.clip();
-  // Shoulders
-  ctx.fillStyle = shirtColor;
-  ctx.beginPath();
-  ctx.ellipse(px + pw / 2, py + ph + 10, 68, 66, 0, 0, Math.PI * 2);
-  ctx.fill();
-  // Head
-  ctx.fillStyle = "#E5B89B";
-  ctx.beginPath();
-  ctx.arc(px + pw / 2, py + 76, 40, 0, Math.PI * 2);
-  ctx.fill();
-  // Hair
-  ctx.fillStyle = "#262321";
-  ctx.beginPath();
-  ctx.arc(px + pw / 2, py + 62, 41, Math.PI, Math.PI * 2);
-  ctx.fill();
-  // Eyes
-  ctx.fillStyle = "#1F2937";
-  ctx.beginPath();
-  ctx.arc(px + pw / 2 - 14, py + 74, 4, 0, Math.PI * 2);
-  ctx.arc(px + pw / 2 + 14, py + 74, 4, 0, Math.PI * 2);
-  ctx.fill();
-  // Smile
-  ctx.strokeStyle = "#8C5230";
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.arc(px + pw / 2, py + 84, 14, 0.2, Math.PI - 0.2);
-  ctx.stroke();
-  ctx.restore();
-
-  // Details text
-  ctx.fillStyle = "#6B7280";
-  ctx.font = "600 13px sans-serif";
-  ctx.fillText("FULL NAME", 228, 130);
-  ctx.fillStyle = "#141619";
-  ctx.font = "bold 28px sans-serif";
-  ctx.fillText(name, 228, 162);
-
-  ctx.fillStyle = "#6B7280";
-  ctx.font = "600 13px sans-serif";
-  ctx.fillText("DATE OF BIRTH", 228, 208);
-  ctx.fillStyle = "#141619";
-  ctx.font = "600 22px monospace";
-  ctx.fillText(dob, 228, 236);
-
-  ctx.fillStyle = "#6B7280";
-  ctx.font = "600 13px sans-serif";
-  ctx.fillText("DOCUMENT NUMBER (MASKED)", 228, 278);
-  ctx.fillStyle = "#141619";
-  ctx.font = "bold 22px monospace";
-  ctx.fillText(`XXXX  XXXX  ${last4}`, 228, 308);
-
-  // Footer strip
-  ctx.fillStyle = "#F3F4F6";
-  ctx.fillRect(0, 344, 640, 56);
-  ctx.fillStyle = "#4B5563";
-  ctx.font = "14px sans-serif";
-  ctx.fillText("TapTrust Demo Prototype · Not affiliated with UIDAI or Govt of India", 28, 378);
-
-  // Also extract face crop directly
-  const fCanvas = document.createElement("canvas");
-  fCanvas.width = 256;
-  fCanvas.height = 256;
-  const fCtx = fCanvas.getContext("2d")!;
-  fCtx.drawImage(canvas, px, py + 10, pw, pw, 0, 0, 256, 256);
-
-  return {
-    doc: canvas.toDataURL("image/jpeg", 0.9),
-    face: fCanvas.toDataURL("image/jpeg", 0.9),
-  };
 }
 
 export default function UploadPage() {
@@ -304,91 +187,6 @@ export default function UploadPage() {
     }
   }
 
-  function loadDemo(persona: "aarav" | "meera" | "fake") {
-    setError(null);
-    setSavedRecord(null);
-    setCustomFaceOverride(true);
-    if (persona === "aarav") {
-      const sample = createSyntheticCardDataUrl(
-        "Aarav Rao",
-        "2004-03-14",
-        "4821",
-        "#0F5132",
-        "#1E3A8A",
-      );
-      setUsername("Aarav Rao");
-      setExtractedDob("2004-03-14");
-      setDocType("Aadhaar Card");
-      setDocLast4("4821");
-      setDocumentImage(sample.doc);
-      setFaceImage(sample.face);
-      setAnalysis({
-        verdict: "real",
-        label: "Document Appears Real",
-        reasons: [],
-        extractedDob: "2004-03-14",
-        suggestedName: "Aarav Rao",
-        extractedLast4: "4821",
-        metadataFlags: [],
-        elaAnomaly: false,
-        syntheticTexture: false,
-      });
-    } else if (persona === "meera") {
-      const sample = createSyntheticCardDataUrl(
-        "Meera Nair",
-        "2009-08-22",
-        "7390",
-        "#8A4B08",
-        "#7C2D12",
-      );
-      setUsername("Meera Nair");
-      setExtractedDob("2009-08-22");
-      setDocType("Aadhaar Card");
-      setDocLast4("7390");
-      setDocumentImage(sample.doc);
-      setFaceImage(sample.face);
-      setAnalysis({
-        verdict: "real",
-        label: "Document Appears Real",
-        reasons: [],
-        extractedDob: "2009-08-22",
-        suggestedName: "Meera Nair",
-        extractedLast4: "7390",
-        metadataFlags: [],
-        elaAnomaly: false,
-        syntheticTexture: false,
-      });
-    } else {
-      const sample = createSyntheticCardDataUrl(
-        "Fake Edited Card",
-        "1999-01-01",
-        "0000",
-        "#991B1B",
-        "#374151",
-      );
-      setUsername("Fake Edited Card");
-      setExtractedDob("1999-01-01");
-      setDocType("Aadhaar Card");
-      setDocLast4("0000");
-      setDocumentImage(sample.doc);
-      setFaceImage(sample.face);
-      setAnalysis({
-        verdict: "suspicious",
-        label: "Suspected AI-Generated / Tampered Document",
-        reasons: [
-          "Image metadata indicates AI generator or editing software (photoshop, canva).",
-          "Compression mismatch detected across regions (possible edited or pasted Date of Birth).",
-        ],
-        extractedDob: "1999-01-01",
-        suggestedName: "Fake Edited Card",
-        extractedLast4: "0000",
-        metadataFlags: ["photoshop", "canva"],
-        elaAnomaly: true,
-        syntheticTexture: false,
-      });
-    }
-  }
-
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
@@ -483,34 +281,8 @@ export default function UploadPage() {
             </h1>
             <p className="mt-1.5 max-w-2xl text-sm text-[#4A5160] sm:text-base">
               Upload your ID card image (like Aadhaar Card), select the face photo from the card,
-              enter your name and date of birth, and save it as a record.
+              and save it as a record. Date of birth is read automatically and checked for edits.
             </p>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <button
-              type="button"
-              onClick={() => loadDemo("aarav")}
-              className="tt-btn-secondary py-2 text-xs sm:text-sm"
-            >
-              <Sparkles className="h-4 w-4 text-[#0F5132]" />
-              Try Sample (18+)
-            </button>
-            <button
-              type="button"
-              onClick={() => loadDemo("meera")}
-              className="tt-btn-secondary py-2 text-xs sm:text-sm"
-            >
-              <Sparkles className="h-4 w-4 text-[#8A4B08]" />
-              Try Sample (Under 18)
-            </button>
-            <button
-              type="button"
-              onClick={() => loadDemo("fake")}
-              className="tt-btn-danger py-2 text-xs sm:text-sm"
-            >
-              <ShieldAlert className="h-4 w-4" />
-              Try Fake / AI Card
-            </button>
           </div>
         </div>
 
@@ -892,8 +664,7 @@ export default function UploadPage() {
             </div>
           ) : records.length === 0 ? (
             <div className="mt-4 rounded-xl border border-[#DFDDD4] bg-white p-6 text-sm text-[#6C7382]">
-              No records saved yet. Upload a document image above (or click &ldquo;Try Sample&rdquo;)
-              to save your first record.
+              No records saved yet. Upload a document image above to save your first record.
             </div>
           ) : (
             <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
