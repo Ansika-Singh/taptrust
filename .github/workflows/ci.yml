@@ -48,7 +48,23 @@ jobs:
         run: pnpm exec playwright install --with-deps chromium
 
       - name: E2E tests
-        run: pnpm e2e
+        run: |
+          pnpm --filter @taptrust/web start > /tmp/next-server.log 2>&1 &
+          SERVER_PID=$!
+          trap "kill $SERVER_PID 2>/dev/null || true" EXIT
+          for i in $(seq 1 30); do
+            if curl -sf http://127.0.0.1:3000/api/health > /dev/null; then
+              echo "Next.js server ready"
+              break
+            fi
+            sleep 2
+          done
+          if ! curl -sf http://127.0.0.1:3000/api/health > /dev/null; then
+            echo "Server failed to start:"
+            cat /tmp/next-server.log
+            exit 1
+          fi
+          PLAYWRIGHT_BASE_URL=http://127.0.0.1:3000 pnpm e2e
         env:
           CHAIN_MODE: simulated
           PAYMENT_PROVIDER: mock
