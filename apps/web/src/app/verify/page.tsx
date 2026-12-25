@@ -689,7 +689,7 @@ function VerifyContent() {
                 <ScanFace className="h-5 w-5 text-[#0F5132]" />
                 2. Confirm Face Match at Desk
               </h2>
-              <Badge tone="muted">Browser demo check</Badge>
+              <Badge tone="teal">AI Face Model (128-d)</Badge>
             </div>
             <p className="mt-1 text-xs text-[#6C7382]">
               Verify the person standing in front of you against their saved record — without

@@ -402,7 +402,7 @@ function WalletContent() {
                 Step 2 — Face Recognition First
               </h2>
               <div className="flex items-center gap-2">
-                <Badge tone="muted">Browser demo check</Badge>
+                <Badge tone="teal">AI Face Model (128-d)</Badge>
                 <button
                   type="button"
                   disabled={deleting}
