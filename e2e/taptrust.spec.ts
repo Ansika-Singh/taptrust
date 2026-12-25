@@ -12,7 +12,7 @@ test.describe("TapTrust End-to-End Flows", () => {
 
     await page.goto("/");
     await expect(page.getByRole("heading", { name: /Verify your age/i })).toBeVisible();
-    await expect(page.getByText(/Not affiliated with UIDAI/i)).toBeVisible();
+    await expect(page.getByText(/Not affiliated with UIDAI/i).first()).toBeVisible();
   });
 
   test("2. upload, wallet, and verify pages render cleanly without manual DOB", async ({
