@@ -3,7 +3,7 @@
 Items that require human credentials, hardware, or optional production upgrades.
 
 ## 1. Connect Persistent Neon Postgres on Vercel — *Recommended (3 min)*
-The live Vercel app (`https://taptrust-wine.vercel.app`) is currently running cleanly using an ephemeral in-process PGlite fallback (`/tmp/taptrust-pglite`) because no `DATABASE_URL` is connected yet. For persistent production storage across cold starts:
+Your Vercel deployment runs in ephemeral PGlite fallback (`/tmp/taptrust-pglite`) until `DATABASE_URL` is connected. For persistent production storage across cold starts:
 1. Open the Vercel project dashboard: `https://vercel.com/ansika2004s-projects/taptrust/integrations`.
 2. Click **Add Integration → Neon Postgres** and attach a free database to the `taptrust` project (`DATABASE_URL` is injected automatically).
 3. Run once locally against the production URL:
@@ -48,7 +48,7 @@ The app defaults to `CHAIN_MODE=simulated` (honestly labeled **Simulated chain**
 Payments default to `PAYMENT_PROVIDER=mock` (honestly labeled **MOCK PAYMENT**). To enable Razorpay test checkout:
 1. Create test API keys (`rzp_test_...`) in the Razorpay Dashboard (Test Mode).
 2. Set `PAYMENT_PROVIDER=razorpay`, `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, and `RAZORPAY_WEBHOOK_SECRET` in Vercel environment variables.
-3. Point your Razorpay test webhook to `https://taptrust-wine.vercel.app/api/payments/webhook`.
+3. Point your Razorpay test webhook to `https://<your-vercel-domain>/api/payments/webhook`.
    *(Note: live keys starting with `rzp_live_` are intentionally rejected.)*
 
 ## 5. Real UIDAI Certificate (if applicable) — *Optional*

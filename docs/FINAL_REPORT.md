@@ -2,7 +2,7 @@
 
 ## 1. Links & Deliverables
 - **GitHub Repository (public):** https://github.com/Ansika-Singh/taptrust
-- **Live Vercel Production URL:** https://taptrust-wine.vercel.app (HTTP 200 OK, `/api/health` OK, SSO disabled)
+- **Live Vercel Production URL:** *Deploy your own via Vercel*
 - **Project Documentation PDF:** `docs/TapTrust_Project_Documentation.pdf` (1.28 MB, 8 embedded screenshots)
 - **Project Documentation Markdown:** `docs/PROJECT_DOCUMENTATION.md`
 - **Demo Video (side-by-side H.264 30fps):** `demo/taptrust-demo.mp4` (2.21 MB)

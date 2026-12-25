@@ -4,7 +4,7 @@
 
 Built by **Team Dreamers** (Ansika Singh, Bishnu Kumar Sardar), **CIT Bengaluru**.
 
-- **Live Demo:** https://taptrust-wine.vercel.app
+- **Live Demo:** *Deploy your own via Vercel (add your URL here)*
 - **Repository:** https://github.com/Ansika-Singh/taptrust
 
 ---

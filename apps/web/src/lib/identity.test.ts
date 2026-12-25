@@ -65,9 +65,9 @@ describe("identity record helpers", () => {
         isAdult: true,
         codeExpiresAt: 1800000000,
       },
-      "https://taptrust-wine.vercel.app",
+      "https://example.vercel.app",
     );
-    expect(urlPayload).toBe("https://taptrust-wine.vercel.app/verify?code=AB34CD&auto=1");
+    expect(urlPayload).toBe("https://example.vercel.app/verify?code=AB34CD&auto=1");
     expect(parseQrPayload(urlPayload)).toEqual({ code: "AB34CD" });
   });
 

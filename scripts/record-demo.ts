@@ -18,7 +18,7 @@ import * as path from "node:path";
 const useLocal = process.argv.includes("--local");
 const BASE_URL = useLocal
   ? "http://127.0.0.1:3000"
-  : process.env.DEMO_URL || "https://taptrust-wine.vercel.app";
+  : process.env.DEMO_URL || "http://localhost:3000";
 
 interface CaptionEntry {
   startMs: number;

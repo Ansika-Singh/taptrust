@@ -11,7 +11,7 @@
 Physical access gates, hostel turnstiles, lockers, and shared labs routinely demand full ID card photocopies or raw government ID numbers just to confirm a single fact — such as *"is this person 18+ and a registered member?"*. **TapTrust** replaces over-sharing with cryptographic selective disclosure and offline-verifiable edge access control.
 
 - **One-line pitch:** *A consent-first identity wallet that lets a phone prove a claim ("18+ and a registered member") to an ESP32-class reader — opening a door, unlocking a locker, or starting a metered charger — with tamper-evident logs anchored on-chain, without the device ever seeing who you are.*
-- **Live Demo (Vercel):** https://taptrust-wine.vercel.app
+- **Live Demo (Vercel):** *Deploy your own via Vercel*
 - **GitHub Repository:** https://github.com/Ansika-Singh/taptrust
 - **Demo Video (2:42, 15 scenes):** https://github.com/Ansika-Singh/taptrust/blob/main/demo/taptrust-demo.mp4
 - **Demo Captions & Script:** `demo/taptrust-demo.srt`, `docs/DEMO_SCRIPT.md`

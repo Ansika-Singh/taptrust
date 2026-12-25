@@ -607,7 +607,7 @@ function buildFullHtml(md: string): string {
         </div>
         <div class="meta-item">
           <label>Live Deployment (Vercel)</label>
-          <div><a href="https://taptrust-wine.vercel.app">https://taptrust-wine.vercel.app</a></div>
+          <div><a href="https://github.com/Ansika-Singh/taptrust">https://github.com/Ansika-Singh/taptrust</a></div>
         </div>
         <div class="meta-item">
           <label>Source Repository (GitHub)</label>
