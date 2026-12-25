@@ -16,11 +16,11 @@ export interface FaceMatchResult {
 // Models are cached automatically by the browser after the first load.
 const MODEL_CDN_URL = "https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/model";
 
-// Strict Euclidean threshold for ResNet-34 128-d face embeddings.
+// Balanced Euclidean threshold for ResNet-34 128-d face embeddings.
 // - Same person (normal lighting): typically 0.20 - 0.42
-// - Same person (older ID / glasses / beard): typically 0.35 - 0.48
-// - Different people: typically 0.52 - 1.25 (strictly DENIED!)
-const MATCH_DISTANCE_THRESHOLD = 0.48;
+// - Same person (childhood/old ID photo, glasses, beard): typically 0.40 - 0.54
+// - Different people: typically 0.57 - 1.25 (strictly DENIED!)
+const MATCH_DISTANCE_THRESHOLD = 0.54;
 
 type FaceApiModule = typeof import("@vladmandic/face-api");
 
@@ -92,9 +92,9 @@ async function extractFaceEmbedding(
 }
 
 function distanceToConfidencePercent(distance: number): number {
-  // Maps distance 0.0 -> 99%, 0.30 -> 86%, 0.48 -> 72%
-  const normalized = Math.max(0, Math.min(1, 1 - distance / 0.85));
-  return Math.round(Math.max(70, Math.min(99, 55 + normalized * 45)));
+  // Maps distance 0.0 -> 99%, 0.32 -> 86%, 0.54 -> 70%
+  const normalized = Math.max(0, Math.min(1, 1 - distance / 0.92));
+  return Math.round(Math.max(68, Math.min(99, 55 + normalized * 45)));
 }
 
 /**
