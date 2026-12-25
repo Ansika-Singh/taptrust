@@ -28,25 +28,35 @@ export default function LandingPage() {
       <TopNav />
 
       <main className="flex-1">
-        {/* HERO — Calm, human, privacy-first split layout */}
-        <section className="tt-subtle-grid border-b border-[#DFDDD4]">
-          <div className="tt-container grid items-center gap-12 py-14 sm:py-20 lg:grid-cols-12 lg:gap-10 lg:py-24">
+        {/* HERO — Dark privacy-artwork background with high-contrast text */}
+        <section className="relative overflow-hidden border-b border-[#2D323B] bg-[#0B0E11]">
+          <img
+            src="/taptrust-hero-bg.jpg"
+            alt=""
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-45"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0B0E11]/92 via-[#0B0E11]/78 to-[#0B0E11]/62"
+          />
+          <div className="tt-container relative z-10 grid items-center gap-12 py-14 sm:py-20 lg:grid-cols-12 lg:gap-10 lg:py-24">
             {/* Left Copy */}
             <div className="lg:col-span-6 xl:col-span-7">
-              <div className="inline-flex items-center gap-2 rounded-full border border-[#C8C5B9] bg-white px-3.5 py-1.5 text-xs font-medium text-[#374151]">
-                <span className="h-2 w-2 rounded-full bg-[#0F5132]" />
+              <div className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3.5 py-1.5 text-xs font-medium text-white backdrop-blur-xs">
+                <span className="h-2 w-2 rounded-full bg-[#4ADE80]" />
                 Privacy-First Verification · Face &amp; QR Only
               </div>
 
-              <h1 className="mt-6 text-4xl font-bold leading-[1.08] tracking-tight text-[#141619] sm:text-5xl xl:text-[3.5rem]">
+              <h1 className="mt-6 text-4xl font-bold leading-[1.08] tracking-tight text-white sm:text-5xl xl:text-[3.5rem]">
                 Verify your age.{" "}
-                <span className="text-[#0F5132]">Keep your ID private.</span>
+                <span className="text-[#4ADE80]">Keep your ID private.</span>
               </h1>
 
-              <p className="mt-5 max-w-2xl text-base leading-relaxed text-[#4A5160] sm:text-lg">
-                Upload your ID card <strong>once</strong> — never re-upload it again. Whenever you
-                return, only your <strong>face</strong> or a <strong>5-minute QR code</strong>{" "}
-                confirms whether you are <strong>18+</strong>. Your ID photo, date of birth, exact
+              <p className="mt-5 max-w-2xl text-base leading-relaxed text-[#E5E7EB] sm:text-lg">
+                Upload your ID card <strong className="text-white">once</strong> — never re-upload it again. Whenever you
+                return, only your <strong className="text-white">face</strong> or a <strong className="text-white">5-minute QR code</strong>{" "}
+                confirms whether you are <strong className="text-white">18+</strong>. Your ID photo, date of birth, exact
                 age, and document number stay sealed and hidden.
               </p>
 
@@ -56,28 +66,34 @@ export default function LandingPage() {
                   Upload ID Once
                   <ArrowRight className="h-4.5 w-4.5" />
                 </Link>
-                <Link href="/wallet" className="tt-btn-dark px-6 py-3 text-base">
+                <Link
+                  href="/wallet"
+                  className="inline-flex items-center justify-center gap-2 rounded-[10px] border border-white/30 bg-white px-6 py-3 text-base font-semibold text-[#141619] transition hover:bg-[#ECEAE3]"
+                >
                   <Wallet className="h-4.5 w-4.5" />
                   Open Wallet
                 </Link>
-                <Link href="/verify" className="tt-btn-secondary px-5 py-3 text-base">
+                <Link
+                  href="/verify"
+                  className="inline-flex items-center justify-center gap-2 rounded-[10px] border border-white/30 bg-white/10 px-5 py-3 text-base font-semibold text-white backdrop-blur-xs transition hover:bg-white/20"
+                >
                   <ScanFace className="h-4.5 w-4.5" />
                   Verify Face or QR
                 </Link>
               </div>
 
-              <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-2.5 text-sm text-[#525866]">
+              <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-2.5 text-sm text-[#E5E7EB]">
                 <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-                  <Check className="h-4 w-4 text-[#0F5132]" /> Simple image upload
+                  <Check className="h-4 w-4 text-[#4ADE80]" /> Simple image upload
                 </span>
                 <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-                  <Check className="h-4 w-4 text-[#0F5132]" /> In-browser face match
+                  <Check className="h-4 w-4 text-[#4ADE80]" /> In-browser face match
                 </span>
                 <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-                  <Check className="h-4 w-4 text-[#0F5132]" /> Phone-scannable QR
+                  <Check className="h-4 w-4 text-[#4ADE80]" /> Phone-scannable QR
                 </span>
                 <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-                  <Check className="h-4 w-4 text-[#0F5132]" /> Delete anytime
+                  <Check className="h-4 w-4 text-[#4ADE80]" /> Delete anytime
                 </span>
               </div>
             </div>
