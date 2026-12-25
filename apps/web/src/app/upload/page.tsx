@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
+  Camera,
   CheckCircle2,
   Crop,
   ImagePlus,
@@ -23,6 +24,7 @@ import {
 } from "@/lib/doc-analyzer";
 import { evaluateDocumentUpload } from "@/lib/guard-agent";
 import {
+  DOC_REQUIREMENTS,
   DOC_TYPES,
   type DocType,
   type IdentityRecordDTO,
@@ -83,6 +85,9 @@ async function cropSquareFromImage(
 
 export default function UploadPage() {
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const cameraInputRef = useRef<HTMLInputElement>(null);
+  const backFileInputRef = useRef<HTMLInputElement>(null);
+  const backCameraInputRef = useRef<HTMLInputElement>(null);
   const faceInputRef = useRef<HTMLInputElement>(null);
 
   const [username, setUsername] = useState("");
@@ -91,6 +96,10 @@ export default function UploadPage() {
   const [docLast4, setDocLast4] = useState("");
   const [analyzing, setAnalyzing] = useState(false);
   const [analysis, setAnalysis] = useState<DocumentAnalysisResult | null>(null);
+
+  const [backImage, setBackImage] = useState<string>("");
+  const [analyzingBack, setAnalyzingBack] = useState(false);
+  const [backAnalysis, setBackAnalysis] = useState<DocumentAnalysisResult | null>(null);
 
   const [documentImage, setDocumentImage] = useState<string>("");
   const [faceImage, setFaceImage] = useState<string>("");
@@ -108,9 +117,13 @@ export default function UploadPage() {
   const [records, setRecords] = useState<IdentityRecordDTO[]>([]);
   const [loadingRecords, setLoadingRecords] = useState(true);
 
+  const docRule = DOC_REQUIREMENTS[docType];
+  const requiresBack = docRule.requiresBack;
+  const missingBack = requiresBack && !backImage;
   const derivedAge = extractedDob ? calculateAge(extractedDob) : null;
   const derivedAdult = derivedAge !== null && derivedAge >= 18;
-  const isSuspicious = analysis?.verdict === "suspicious";
+  const isSuspicious =
+    analysis?.verdict === "suspicious" || backAnalysis?.verdict === "suspicious";
   const guardVerdict = analysis
     ? evaluateDocumentUpload(analysis, Boolean(faceImage || documentImage))
     : null;
@@ -185,6 +198,39 @@ export default function UploadPage() {
     }
   }
 
+  async function handleBackFile(file: File | null) {
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      setError("Please select an image file (JPG, PNG, or WebP) for the back side.");
+      return;
+    }
+    setError(null);
+    setBackAnalysis(null);
+    setAnalyzingBack(true);
+    try {
+      const [compressed, highResForOcr] = await Promise.all([
+        compressDataUrl(file, 1000, 0.85),
+        compressDataUrl(file, 1800, 0.94),
+      ]);
+      setBackImage(compressed);
+
+      const res = await analyzeUploadedDocument(highResForOcr, file);
+      setBackAnalysis(res);
+
+      // Fallback: if front didn't have clear DOB (e.g. Student ID / Licence), use back DOB
+      if (!extractedDob && res.extractedDob) {
+        setExtractedDob(res.extractedDob);
+      }
+      if (!docLast4 && res.extractedLast4) {
+        setDocLast4(res.extractedLast4);
+      }
+    } catch {
+      setError("Could not read the back side photo. Please try again.");
+    } finally {
+      setAnalyzingBack(false);
+    }
+  }
+
   async function handleCustomFaceFile(file: File | null) {
     if (!file || !file.type.startsWith("image/")) return;
     try {
@@ -202,11 +248,15 @@ export default function UploadPage() {
     setSavedRecord(null);
 
     if (!documentImage) {
-      setError("Please upload your document image first.");
+      setError("Please capture or upload the front photo of your document first.");
+      return;
+    }
+    if (missingBack) {
+      setError(`Both front and back photos are required for ${docType}. Please upload the back side.`);
       return;
     }
     if (isSuspicious) {
-      setError("This document is flagged as suspected AI-generated or tampered and cannot be saved.");
+      setError("Blocked: suspected AI-generated, Canva-edited, or tampered document cannot be saved.");
       return;
     }
     if (!username.trim() || username.trim().length < 2) {
@@ -238,6 +288,8 @@ export default function UploadPage() {
           docType,
           dob: extractedDob,
           authenticityStatus: analysis?.verdict ?? "real",
+          backAuthenticityStatus: requiresBack ? (backAnalysis?.verdict ?? "real") : undefined,
+          hasBackImage: requiresBack ? Boolean(backImage) : true,
           docLast4: docLast4.trim(),
           documentImage,
           faceImage: faceImage || documentImage,
@@ -369,10 +421,15 @@ export default function UploadPage() {
           {/* Left: Document Upload + Face Crop */}
           <div className="space-y-6 lg:col-span-7">
             <div className="tt-card p-6">
-              <div className="flex items-center justify-between">
-                <h2 className="text-lg font-bold text-[#141619]">1. Upload Document Image</h2>
-                <span className="text-xs text-[#6C7382]">JPG, PNG, or WebP</span>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="text-lg font-bold text-[#141619]">
+                  1. {docRule.frontLabel}
+                </h2>
+                <Badge tone={requiresBack ? "amber" : "teal"}>
+                  {requiresBack ? "Front & Back Required" : "Front Only"}
+                </Badge>
               </div>
+              <p className="mt-1 text-xs text-[#6C7382]">{docRule.hint}</p>
 
               <input
                 ref={fileInputRef}
@@ -381,60 +438,194 @@ export default function UploadPage() {
                 className="hidden"
                 onChange={(e) => void handleDocFile(e.target.files?.[0] ?? null)}
               />
+              <input
+                ref={cameraInputRef}
+                type="file"
+                accept="image/*"
+                capture="environment"
+                className="hidden"
+                onChange={(e) => void handleDocFile(e.target.files?.[0] ?? null)}
+              />
 
               {!documentImage ? (
-                <button
-                  type="button"
-                  onClick={() => fileInputRef.current?.click()}
+                <div
                   onDragOver={(e) => e.preventDefault()}
                   onDrop={(e) => {
                     e.preventDefault();
                     void handleDocFile(e.dataTransfer.files?.[0] ?? null);
                   }}
-                  className="mt-4 flex w-full flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#C8C5B9] bg-[#F9F8F5] px-6 py-14 text-center transition hover:border-[#0F5132] hover:bg-[#E8F3EE]/40"
+                  className="mt-4 flex w-full flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#C8C5B9] bg-[#F9F8F5] px-6 py-10 text-center"
                 >
                   <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-white text-[#0F5132] shadow-xs ring-1 ring-[#DFDDD4]">
                     <ImagePlus className="h-6 w-6" />
                   </span>
-                  <span className="mt-4 text-base font-semibold text-[#141619]">
-                    Click to upload ID document image
+                  <span className="mt-3 text-base font-semibold text-[#141619]">
+                    Capture or upload front photo of your {docType}
                   </span>
-                  <span className="mt-1 text-sm text-[#6C7382]">
-                    or drag &amp; drop an Aadhaar card / ID photo here
-                  </span>
-                </button>
+                  <div className="mt-4 flex flex-wrap justify-center gap-2.5">
+                    <button
+                      type="button"
+                      onClick={() => cameraInputRef.current?.click()}
+                      className="tt-btn-primary py-2 text-sm"
+                    >
+                      <Camera className="h-4 w-4" />
+                      Take Photo
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => fileInputRef.current?.click()}
+                      className="tt-btn-secondary py-2 text-sm"
+                    >
+                      <Upload className="h-4 w-4" />
+                      Upload Image
+                    </button>
+                  </div>
+                </div>
               ) : (
                 <div className="mt-4 space-y-4">
                   <div className="overflow-hidden rounded-xl border border-[#DFDDD4] bg-[#F4F3EF]">
                     <img
                       src={documentImage}
-                      alt="Uploaded document preview"
-                      className="max-h-80 w-full object-contain"
+                      alt="Uploaded front document preview"
+                      className="max-h-72 w-full object-contain"
                     />
                   </div>
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <button
-                      type="button"
-                      onClick={() => fileInputRef.current?.click()}
-                      className="tt-btn-secondary py-2 text-xs sm:text-sm"
-                    >
-                      <Upload className="h-4 w-4" />
-                      Replace Image
-                    </button>
+                    <div className="flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        onClick={() => cameraInputRef.current?.click()}
+                        className="tt-btn-secondary py-2 text-xs sm:text-sm"
+                      >
+                        <Camera className="h-4 w-4" />
+                        Retake Photo
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => fileInputRef.current?.click()}
+                        className="tt-btn-secondary py-2 text-xs sm:text-sm"
+                      >
+                        <Upload className="h-4 w-4" />
+                        Replace Image
+                      </button>
+                    </div>
                     <button
                       type="button"
                       onClick={() => {
                         setDocumentImage("");
                         setFaceImage("");
+                        setAnalysis(null);
+                        setExtractedDob("");
                         setCustomFaceOverride(false);
                       }}
                       className="text-xs font-medium text-[#991B1B] hover:underline"
                     >
-                      Remove image
+                      Remove front
                     </button>
                   </div>
                 </div>
               )}
+
+              {/* Back Side Upload (ONLY shown when selected document requires both sides!) */}
+              {requiresBack ? (
+                <div className="mt-6 border-t border-[#ECEAE3] pt-5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="text-sm font-bold text-[#141619]">
+                      {docRule.backLabel} *
+                    </h3>
+                    {backAnalysis ? (
+                      <Badge tone={backAnalysis.verdict === "suspicious" ? "red" : "teal"}>
+                        {backAnalysis.verdict === "suspicious"
+                          ? "Blocked: AI / Edited"
+                          : "Back Passed ✓"}
+                      </Badge>
+                    ) : (
+                      <Badge tone="amber">Required</Badge>
+                    )}
+                  </div>
+
+                  <input
+                    ref={backFileInputRef}
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={(e) => void handleBackFile(e.target.files?.[0] ?? null)}
+                  />
+                  <input
+                    ref={backCameraInputRef}
+                    type="file"
+                    accept="image/*"
+                    capture="environment"
+                    className="hidden"
+                    onChange={(e) => void handleBackFile(e.target.files?.[0] ?? null)}
+                  />
+
+                  {!backImage ? (
+                    <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border-2 border-dashed border-[#C8C5B9] bg-[#F9F8F5] p-4">
+                      <span className="text-xs text-[#4A5160]">
+                        Take or upload the back photo of your {docType}
+                      </span>
+                      <div className="flex gap-2">
+                        <button
+                          type="button"
+                          onClick={() => backCameraInputRef.current?.click()}
+                          className="tt-btn-dark py-1.5 text-xs"
+                        >
+                          <Camera className="h-3.5 w-3.5" />
+                          Take Back
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => backFileInputRef.current?.click()}
+                          className="tt-btn-secondary py-1.5 text-xs"
+                        >
+                          <Upload className="h-3.5 w-3.5" />
+                          Upload Back
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="mt-3 space-y-2.5">
+                      <div className="overflow-hidden rounded-xl border border-[#DFDDD4] bg-[#F4F3EF]">
+                        <img
+                          src={backImage}
+                          alt="Uploaded back document preview"
+                          className="max-h-48 w-full object-contain"
+                        />
+                      </div>
+                      {analyzingBack ? (
+                        <div className="flex items-center gap-2 text-xs text-[#4A5160]">
+                          <Loader2 className="h-3.5 w-3.5 animate-spin text-[#0F5132]" />
+                          Checking back side for AI edits / Canva tampering…
+                        </div>
+                      ) : backAnalysis?.verdict === "suspicious" ? (
+                        <div className="rounded-lg border border-[#F3C4C4] bg-[#FEF2F2] p-2.5 text-xs text-[#991B1B]">
+                          <strong>Blocked (Back Side):</strong> {backAnalysis.reasons[0]}
+                        </div>
+                      ) : null}
+                      <div className="flex items-center justify-between text-xs">
+                        <button
+                          type="button"
+                          onClick={() => backCameraInputRef.current?.click()}
+                          className="font-semibold text-[#0F5132] hover:underline"
+                        >
+                          Retake Back Photo
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setBackImage("");
+                            setBackAnalysis(null);
+                          }}
+                          className="font-medium text-[#991B1B] hover:underline"
+                        >
+                          Remove back
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              ) : null}
             </div>
 
             {/* Face Photo Crop */}
@@ -715,7 +906,9 @@ export default function UploadPage() {
                   disabled={
                     saving ||
                     analyzing ||
+                    analyzingBack ||
                     !documentImage ||
+                    missingBack ||
                     isSuspicious ||
                     !extractedDob ||
                     (derivedAge !== null && derivedAge < 18)

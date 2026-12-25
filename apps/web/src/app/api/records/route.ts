@@ -5,6 +5,7 @@ import { z } from "zod";
 import { getDb, schema } from "@/db";
 import {
   CODE_TTL_SECONDS,
+  DOC_REQUIREMENTS,
   DOC_TYPES,
   type IdentityRecordDTO,
   calculateAge,
@@ -35,6 +36,8 @@ const CreateRecordSchema = z.object({
   docType: z.enum(DOC_TYPES).default("Aadhaar Card"),
   dob: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Date of birth could not be extracted from document"),
   authenticityStatus: z.enum(["real", "suspicious"]).default("real"),
+  backAuthenticityStatus: z.enum(["real", "suspicious"]).optional(),
+  hasBackImage: z.boolean().optional(),
   docLast4: z
     .string()
     .trim()
@@ -131,18 +134,38 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const { username, docType, dob, authenticityStatus, docLast4, documentImage, faceImage } =
-      parsed.data;
+    const {
+      username,
+      docType,
+      dob,
+      authenticityStatus,
+      backAuthenticityStatus,
+      hasBackImage,
+      docLast4,
+      documentImage,
+      faceImage,
+    } = parsed.data;
 
-    // Block suspected AI-generated or tampered documents server-side too
-    if (authenticityStatus === "suspicious") {
+    // Block suspected AI-generated, Canva, or edited documents (front OR back)
+    if (authenticityStatus === "suspicious" || backAuthenticityStatus === "suspicious") {
       return NextResponse.json(
         {
           ok: false,
           error:
-            "Blocked: this document was flagged as suspected AI-generated or tampered and cannot be saved.",
+            "Blocked: this document was flagged as suspected AI-generated, Canva-edited, or tampered and cannot be saved.",
         },
         { status: 422 },
+      );
+    }
+
+    // Require back side for two-sided documents (when explicitly validated from client)
+    if (DOC_REQUIREMENTS[docType].requiresBack && hasBackImage === false) {
+      return NextResponse.json(
+        {
+          ok: false,
+          error: `Both front and back photos are required for ${docType}.`,
+        },
+        { status: 400 },
       );
     }
 
@@ -151,6 +174,17 @@ export async function POST(req: NextRequest) {
       return NextResponse.json(
         { ok: false, error: "Please enter a valid date of birth." },
         { status: 400 },
+      );
+    }
+
+    // Enforce Under 18 restriction server-side too
+    if (age < 18) {
+      return NextResponse.json(
+        {
+          ok: false,
+          error: "Restricted: Under 18 documents are blocked and cannot be registered for 18+ entry.",
+        },
+        { status: 422 },
       );
     }
 

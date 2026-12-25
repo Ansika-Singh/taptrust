@@ -8,6 +8,42 @@ export const DOC_TYPES = [
 
 export type DocType = (typeof DOC_TYPES)[number];
 
+export const DOC_REQUIREMENTS: Record<
+  DocType,
+  { requiresBack: boolean; frontLabel: string; backLabel: string; hint: string }
+> = {
+  "Aadhaar Card": {
+    requiresBack: true,
+    frontLabel: "Front Side (Photo, Name & DOB)",
+    backLabel: "Back Side (Address & QR)",
+    hint: "Both front and back photos are required for Aadhaar Card.",
+  },
+  "Driving Licence": {
+    requiresBack: true,
+    frontLabel: "Front Side (Photo, Name & DOB)",
+    backLabel: "Back Side (Validity & Details)",
+    hint: "Both front and back photos are required for Driving Licence.",
+  },
+  "Student ID": {
+    requiresBack: true,
+    frontLabel: "Front Side (Photo & Name)",
+    backLabel: "Back Side (DOB / Validity / Seal)",
+    hint: "Both front and back photos are required for Student ID.",
+  },
+  "PAN Card": {
+    requiresBack: false,
+    frontLabel: "Front Side (Photo, Name & DOB)",
+    backLabel: "",
+    hint: "Only the front photo is needed for PAN Card.",
+  },
+  Passport: {
+    requiresBack: false,
+    frontLabel: "Bio-Data Page (Photo, Name, DOB & MRZ)",
+    backLabel: "",
+    hint: "Only the main bio-data page photo is needed for Passport.",
+  },
+};
+
 export type VenuePolicy = "hotel_18" | "school_all" | "restricted_21";
 
 export const VENUE_POLICIES: Record<
