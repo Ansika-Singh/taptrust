@@ -16,11 +16,11 @@ export interface FaceMatchResult {
 // Models are cached automatically by the browser after the first load.
 const MODEL_CDN_URL = "https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/model";
 
-// Balanced Euclidean threshold for ResNet-34 128-d face embeddings.
-// - Same person (normal lighting): typically 0.20 - 0.42
-// - Same person (childhood/old ID photo, glasses, beard): typically 0.40 - 0.54
-// - Different people: typically 0.57 - 1.25 (strictly DENIED!)
-const MATCH_DISTANCE_THRESHOLD = 0.54;
+// Strict dual-metric thresholds for ResNet-34 128-d face embeddings.
+// Requires BOTH Euclidean distance <= 0.44 AND cosine similarity >= 0.90
+// so a different person's face is strictly denied as "Not Verified".
+const MATCH_DISTANCE_THRESHOLD = 0.44;
+const MATCH_COSINE_THRESHOLD = 0.9;
 
 type FaceApiModule = typeof import("@vladmandic/face-api");
 
@@ -92,9 +92,25 @@ async function extractFaceEmbedding(
 }
 
 function distanceToConfidencePercent(distance: number): number {
-  // Maps distance 0.0 -> 99%, 0.32 -> 86%, 0.54 -> 70%
-  const normalized = Math.max(0, Math.min(1, 1 - distance / 0.92));
-  return Math.round(Math.max(68, Math.min(99, 55 + normalized * 45)));
+  // Maps distance 0.0 -> 99%, 0.25 -> 86%, 0.44 -> 76%
+  const normalized = Math.max(0, Math.min(1, 1 - distance / 0.85));
+  return Math.round(Math.max(72, Math.min(99, 55 + normalized * 45)));
+}
+
+function cosineSimilarity(a: Float32Array, b: Float32Array): number {
+  let dot = 0;
+  let normA = 0;
+  let normB = 0;
+  const n = Math.min(a.length, b.length);
+  for (let i = 0; i < n; i++) {
+    const va = a[i] ?? 0;
+    const vb = b[i] ?? 0;
+    dot += va * vb;
+    normA += va * va;
+    normB += vb * vb;
+  }
+  const denom = Math.sqrt(normA) * Math.sqrt(normB);
+  return denom === 0 ? 0 : dot / denom;
 }
 
 /**
@@ -130,7 +146,9 @@ export async function compareFaceImages(
   }
 
   const distance = faceapi.euclideanDistance(refDesc, liveDesc);
-  const matched = distance <= MATCH_DISTANCE_THRESHOLD;
+  const cosine = cosineSimilarity(refDesc, liveDesc);
+  const matched =
+    distance <= MATCH_DISTANCE_THRESHOLD && cosine >= MATCH_COSINE_THRESHOLD;
   const score = matched ? distanceToConfidencePercent(distance) : 0;
 
   return {
