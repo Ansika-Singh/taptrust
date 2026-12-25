@@ -29,31 +29,31 @@ export default function LandingPage() {
 
       <main className="flex-1">
         {/* HERO — Dark privacy-artwork background with high-contrast text */}
-        <section className="relative overflow-hidden border-b border-[#2D323B] bg-[#0B0E11]">
+        <section className="relative overflow-hidden border-b border-[#2D323B] bg-black">
           <img
             src="/taptrust-hero-bg.jpg"
             alt=""
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-45"
+            className="pointer-events-none absolute inset-0 h-full w-full object-contain object-center opacity-85 brightness-125 contrast-110"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0B0E11]/92 via-[#0B0E11]/78 to-[#0B0E11]/62"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/72 via-black/48 to-black/35"
           />
           <div className="tt-container relative z-10 grid items-center gap-12 py-14 sm:py-20 lg:grid-cols-12 lg:gap-10 lg:py-24">
             {/* Left Copy */}
             <div className="lg:col-span-6 xl:col-span-7">
-              <div className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3.5 py-1.5 text-xs font-medium text-white backdrop-blur-xs">
+              <div className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-black/45 px-3.5 py-1.5 text-xs font-medium text-white backdrop-blur-xs">
                 <span className="h-2 w-2 rounded-full bg-[#4ADE80]" />
                 Privacy-First Verification · Face &amp; QR Only
               </div>
 
-              <h1 className="mt-6 text-4xl font-bold leading-[1.08] tracking-tight text-white sm:text-5xl xl:text-[3.5rem]">
+              <h1 className="mt-6 text-4xl font-bold leading-[1.08] tracking-tight text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.9)] sm:text-5xl xl:text-[3.5rem]">
                 Verify your age.{" "}
                 <span className="text-[#4ADE80]">Keep your ID private.</span>
               </h1>
 
-              <p className="mt-5 max-w-2xl text-base leading-relaxed text-[#E5E7EB] sm:text-lg">
+              <p className="mt-5 max-w-2xl text-base leading-relaxed text-[#F3F4F6] drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)] sm:text-lg">
                 Upload your ID card <strong className="text-white">once</strong> — never re-upload it again. Whenever you
                 return, only your <strong className="text-white">face</strong> or a <strong className="text-white">5-minute QR code</strong>{" "}
                 confirms whether you are <strong className="text-white">18+</strong>. Your ID photo, date of birth, exact
