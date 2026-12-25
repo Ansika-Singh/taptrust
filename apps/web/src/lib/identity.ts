@@ -80,13 +80,22 @@ export function generateVerifyCode(length = 6): string {
   return out;
 }
 
-export function buildQrPayload(record: {
-  id: string;
-  username: string;
-  verifyCode: string;
-  isAdult: boolean;
-  codeExpiresAt: number;
-}): string {
+export function buildQrPayload(
+  record: {
+    id: string;
+    username: string;
+    verifyCode: string;
+    isAdult: boolean;
+    codeExpiresAt: number;
+  },
+  origin?: string,
+): string {
+  // When an origin is available (browser), encode a real URL so any phone camera
+  // can scan it directly and open the "Send & Verify" 18+ page automatically.
+  if (origin && /^https?:\/\//i.test(origin)) {
+    const cleanOrigin = origin.replace(/\/$/, "");
+    return `${cleanOrigin}/verify?code=${encodeURIComponent(record.verifyCode)}&auto=1`;
+  }
   return JSON.stringify({
     v: 1,
     app: "TapTrust",
@@ -101,6 +110,19 @@ export function buildQrPayload(record: {
 export function parseQrPayload(raw: string): { code: string; id?: string; name?: string } | null {
   const trimmed = raw.trim();
   if (!trimmed) return null;
+
+  // Support URL QR codes scanned from phone camera (e.g. https://.../verify?code=AB34CD&auto=1)
+  if (/^https?:\/\//i.test(trimmed)) {
+    try {
+      const url = new URL(trimmed);
+      const code = url.searchParams.get("code")?.trim().toUpperCase();
+      if (code && /^[A-Z0-9]{4,12}$/.test(code)) {
+        return { code };
+      }
+    } catch {
+      // ignore invalid URL
+    }
+  }
 
   // Support raw 6-char code
   if (/^[A-Za-z0-9]{4,10}$/.test(trimmed)) {

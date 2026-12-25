@@ -32,12 +32,15 @@ function VerifyContent() {
   const searchParams = useSearchParams();
   const initialQuery = searchParams.get("q") ?? "";
   const initialCode = searchParams.get("code") ?? "";
+  const isFromQrScan = searchParams.get("auto") === "1" && Boolean(initialCode);
 
   const [mode, setMode] = useState<LookupMode>(
     initialCode ? "code" : initialQuery ? "name" : "code",
   );
   const [nameQuery, setNameQuery] = useState(initialQuery);
   const [codeInput, setCodeInput] = useState(initialCode.toUpperCase());
+  const [awaitingPhoneConfirm, setAwaitingPhoneConfirm] = useState(isFromQrScan);
+  const [autoVerifiedPass, setAutoVerifiedPass] = useState(false);
   const [results, setResults] = useState<IdentityRecordDTO[]>([]);
   const [totalCount, setTotalCount] = useState(0);
   const [searching, setSearching] = useState(false);
@@ -150,6 +153,8 @@ function VerifyContent() {
         }
         setRecord(data.record);
         setCodeExpired(Boolean(data.codeExpired));
+        setAwaitingPhoneConfirm(false);
+        setAutoVerifiedPass(data.record.isAdult && !data.codeExpired);
         stopQrCamera();
         void loadFaceForRecord(data.record.id);
       } catch {
@@ -162,9 +167,9 @@ function VerifyContent() {
   );
 
   useEffect(() => {
-    if (initialCode) {
+    if (initialCode && !isFromQrScan) {
       void lookupByCode(initialCode);
-    } else if (mode === "name") {
+    } else if (mode === "name" && !isFromQrScan) {
       void searchByName(initialQuery);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -342,6 +347,59 @@ function VerifyContent() {
           Open Wallet
         </Link>
       </div>
+
+      {/* Phone QR Scan Prompt: Send & Verify -> Auto Pass 18+ */}
+      {awaitingPhoneConfirm ? (
+        <section className="tt-card-elevated mx-auto mt-8 max-w-lg border-[#B8D9C8] bg-[#FCFDFC] p-7 text-center">
+          <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#E8F3EE] text-[#0F5132]">
+            <QrCode className="h-7 w-7" />
+          </span>
+          <h2 className="mt-4 text-2xl font-bold text-[#141619]">
+            Ready to Send &amp; Verify
+          </h2>
+          <p className="mt-2 text-sm text-[#4A5160]">
+            Tap below to send this one-time verification code and automatically check{" "}
+            <strong>18+ status</strong>. Your ID document details stay completely secret.
+          </p>
+          <div className="mt-5 rounded-xl border border-[#DFDDD4] bg-white py-3 font-mono text-2xl font-bold tracking-[0.25em] text-[#141619]">
+            {codeInput}
+          </div>
+          <button
+            type="button"
+            disabled={searching}
+            onClick={() => void lookupByCode(codeInput)}
+            className="tt-btn-primary mt-5 w-full py-3.5 text-base"
+          >
+            {searching ? (
+              <>
+                <Loader2 className="h-5 w-5 animate-spin" />
+                Verifying 18+…
+              </>
+            ) : (
+              <>
+                <CheckCircle2 className="h-5 w-5" />
+                Send &amp; Verify 18+
+              </>
+            )}
+          </button>
+        </section>
+      ) : null}
+
+      {/* Auto-Verified 18+ Pass Banner (from Phone QR Scan) */}
+      {record && autoVerifiedPass && !faceResult ? (
+        <div className="mt-6 flex items-center gap-4 rounded-2xl border border-[#B8D9C8] bg-[#E8F3EE] p-5 text-[#0F5132]">
+          <CheckCircle2 className="h-9 w-9 shrink-0" />
+          <div>
+            <div className="text-xl font-bold">
+              PASSED — 18+ VERIFIED
+            </div>
+            <div className="text-sm">
+              <strong>{record.username}</strong> passed automatic verification · Visit #
+              {record.visitCount} · Document details kept secret.
+            </div>
+          </div>
+        </div>
+      ) : null}
 
       {/* Step 1: Lookup */}
       <section className="tt-card mt-8 p-6">

@@ -46,6 +46,19 @@ describe("identity record helpers", () => {
     });
     expect(parseQrPayload("ab34cd")).toEqual({ code: "AB34CD" });
     expect(parseQrPayload("")).toBeNull();
+
+    const urlPayload = buildQrPayload(
+      {
+        id: "rec_123",
+        username: "Aarav Rao",
+        verifyCode: "AB34CD",
+        isAdult: true,
+        codeExpiresAt: 1800000000,
+      },
+      "https://taptrust-wine.vercel.app",
+    );
+    expect(urlPayload).toBe("https://taptrust-wine.vercel.app/verify?code=AB34CD&auto=1");
+    expect(parseQrPayload(urlPayload)).toEqual({ code: "AB34CD" });
   });
 
   it("formats countdown and masks last 4 digits", () => {

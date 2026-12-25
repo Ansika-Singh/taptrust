@@ -265,8 +265,9 @@ function WalletContent() {
     }
   }
 
+  const origin = typeof window !== "undefined" ? window.location.origin : undefined;
   const isExpired = selected ? selected.codeExpiresAt <= nowSec : false;
-  const qrPayload = selected && qrUnlocked ? buildQrPayload(selected) : "";
+  const qrPayload = selected && qrUnlocked ? buildQrPayload(selected, origin) : "";
 
   return (
     <main className="tt-container flex-1 py-8 sm:py-12">
@@ -595,8 +596,11 @@ function WalletContent() {
                   <Badge tone="muted">Visit #{selected.visitCount}</Badge>
                 </div>
 
-                <div className="mt-5">
+                <div className="mt-5 flex flex-col items-center">
                   <QrImage value={qrPayload} size={215} label={`18+ QR for ${selected.username}`} />
+                  <p className="mt-2.5 text-xs text-[#6C7382]">
+                    Scan with any phone camera to open <strong>Send &amp; Verify</strong>
+                  </p>
                 </div>
 
                 <div className="mt-5 w-full rounded-xl border border-[#DFDDD4] bg-[#F9F8F5] p-4">
