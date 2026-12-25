@@ -16,19 +16,19 @@ export const DOC_REQUIREMENTS: Record<
     requiresBack: true,
     frontLabel: "Front Side (Photo, Name & DOB)",
     backLabel: "Back Side (Address & QR)",
-    hint: "Both front and back photos are required for Aadhaar Card.",
+    hint: "Front photo is accepted if DOB is readable. Back photo is optional (required only if DOB is missing on front).",
   },
   "Driving Licence": {
     requiresBack: true,
     frontLabel: "Front Side (Photo, Name & DOB)",
     backLabel: "Back Side (Validity & Details)",
-    hint: "Both front and back photos are required for Driving Licence.",
+    hint: "Front photo is accepted if DOB is readable. Back photo is optional (required only if DOB is missing on front).",
   },
   "Student ID": {
     requiresBack: true,
     frontLabel: "Front Side (Photo & Name)",
     backLabel: "Back Side (DOB / Validity / Seal)",
-    hint: "Both front and back photos are required for Student ID.",
+    hint: "Front photo is accepted if DOB is readable. Back photo is required if DOB is printed on the back.",
   },
   "PAN Card": {
     requiresBack: false,

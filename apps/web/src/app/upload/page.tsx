@@ -118,8 +118,11 @@ export default function UploadPage() {
   const [loadingRecords, setLoadingRecords] = useState(true);
 
   const docRule = DOC_REQUIREMENTS[docType];
-  const requiresBack = docRule.requiresBack;
-  const missingBack = requiresBack && !backImage;
+  // Back side is optional whenever the front already has a readable DOB.
+  // If front has no readable DOB on a two-sided doc, back side becomes required.
+  const backSuggested = docRule.requiresBack;
+  const requiresBackNow = docRule.requiresBack && Boolean(documentImage) && !extractedDob;
+  const missingBack = requiresBackNow && !backImage;
   const derivedAge = extractedDob ? calculateAge(extractedDob) : null;
   const derivedAdult = derivedAge !== null && derivedAge >= 18;
   const isSuspicious =
@@ -288,8 +291,8 @@ export default function UploadPage() {
           docType,
           dob: extractedDob,
           authenticityStatus: analysis?.verdict ?? "real",
-          backAuthenticityStatus: requiresBack ? (backAnalysis?.verdict ?? "real") : undefined,
-          hasBackImage: requiresBack ? Boolean(backImage) : true,
+          backAuthenticityStatus: backImage ? (backAnalysis?.verdict ?? "real") : undefined,
+          hasBackImage: backImage ? true : !requiresBackNow,
           docLast4: docLast4.trim(),
           documentImage,
           faceImage: faceImage || documentImage,
@@ -425,8 +428,12 @@ export default function UploadPage() {
                 <h2 className="text-lg font-bold text-[#141619]">
                   1. {docRule.frontLabel}
                 </h2>
-                <Badge tone={requiresBack ? "amber" : "teal"}>
-                  {requiresBack ? "Front & Back Required" : "Front Only"}
+                <Badge tone={requiresBackNow ? "amber" : "teal"}>
+                  {requiresBackNow
+                    ? "Back Required (DOB not on front)"
+                    : backSuggested
+                      ? "Front Accepted · Back Optional"
+                      : "Front Only"}
                 </Badge>
               </div>
               <p className="mt-1 text-xs text-[#6C7382]">{docRule.hint}</p>
@@ -526,12 +533,12 @@ export default function UploadPage() {
                 </div>
               )}
 
-              {/* Back Side Upload (ONLY shown when selected document requires both sides!) */}
-              {requiresBack ? (
+              {/* Back Side Upload (Required if DOB isn't on front; Optional otherwise!) */}
+              {backSuggested ? (
                 <div className="mt-6 border-t border-[#ECEAE3] pt-5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <h3 className="text-sm font-bold text-[#141619]">
-                      {docRule.backLabel} *
+                      {docRule.backLabel} {requiresBackNow ? "*" : "(Optional)"}
                     </h3>
                     {backAnalysis ? (
                       <Badge tone={backAnalysis.verdict === "suspicious" ? "red" : "teal"}>
@@ -540,7 +547,9 @@ export default function UploadPage() {
                           : "Back Passed ✓"}
                       </Badge>
                     ) : (
-                      <Badge tone="amber">Required</Badge>
+                      <Badge tone={requiresBackNow ? "amber" : "muted"}>
+                        {requiresBackNow ? "Required for DOB" : "Optional"}
+                      </Badge>
                     )}
                   </div>
 

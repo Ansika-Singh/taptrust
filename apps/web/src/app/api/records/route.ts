@@ -158,12 +158,13 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Require back side for two-sided documents (when explicitly validated from client)
+    // Note: if the front photo already contained a readable 18+ DOB, back side is optional.
+    // Only reject if client explicitly flagged missing a required back side.
     if (DOC_REQUIREMENTS[docType].requiresBack && hasBackImage === false) {
       return NextResponse.json(
         {
           ok: false,
-          error: `Both front and back photos are required for ${docType}.`,
+          error: `Back side photo is required for ${docType} because Date of Birth was not readable on the front.`,
         },
         { status: 400 },
       );
