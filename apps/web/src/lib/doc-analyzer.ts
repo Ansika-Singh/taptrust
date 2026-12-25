@@ -10,6 +10,12 @@ export interface DocumentAnalysisResult {
   metadataFlags: string[];
   elaAnomaly: boolean;
   syntheticTexture: boolean;
+  checks: {
+    metadata: "pass" | "fail";
+    ela: "pass" | "fail";
+    texture: "pass" | "fail";
+    ocr: "pass" | "missing";
+  };
 }
 
 const SUSPICIOUS_METADATA_SIGNATURES = [
@@ -306,5 +312,11 @@ export async function analyzeUploadedDocument(
     metadataFlags,
     elaAnomaly,
     syntheticTexture,
+    checks: {
+      metadata: metadataFlags.length > 0 ? "fail" : "pass",
+      ela: elaAnomaly ? "fail" : "pass",
+      texture: syntheticTexture ? "fail" : "pass",
+      ocr: extractedDob ? "pass" : "missing",
+    },
   };
 }

@@ -581,6 +581,12 @@ export default function UploadPage() {
                           <li key={reason}>• {reason}</li>
                         ))}
                       </ul>
+                      <div className="mt-2.5 flex flex-wrap gap-1.5 text-[11px] font-semibold">
+                        <span>Metadata: {analysis.checks.metadata === "pass" ? "✓" : "✗"}</span>
+                        <span>· ELA: {analysis.checks.ela === "pass" ? "✓" : "✗"}</span>
+                        <span>· Texture: {analysis.checks.texture === "pass" ? "✓" : "✗"}</span>
+                        <span>· OCR DOB: {analysis.checks.ocr === "pass" ? "✓" : "—"}</span>
+                      </div>
                     </div>
                   ) : (
                     <div className="mt-3 space-y-2">
@@ -588,6 +594,22 @@ export default function UploadPage() {
                         <ShieldCheck className="h-4.5 w-4.5 shrink-0" />
                         Document Appears Real
                       </div>
+                      {analysis ? (
+                        <div className="flex flex-wrap gap-2 text-[11px] font-medium text-[#4A5160]">
+                          <span className="rounded bg-white px-2 py-0.5 ring-1 ring-[#DFDDD4]">
+                            Metadata: {analysis.checks.metadata === "pass" ? "Clean ✓" : "Flagged ✗"}
+                          </span>
+                          <span className="rounded bg-white px-2 py-0.5 ring-1 ring-[#DFDDD4]">
+                            ELA Edit Check: {analysis.checks.ela === "pass" ? "Pass ✓" : "Flagged ✗"}
+                          </span>
+                          <span className="rounded bg-white px-2 py-0.5 ring-1 ring-[#DFDDD4]">
+                            Texture: {analysis.checks.texture === "pass" ? "Natural ✓" : "Synthetic ✗"}
+                          </span>
+                          <span className="rounded bg-white px-2 py-0.5 ring-1 ring-[#DFDDD4]">
+                            OCR DOB: {analysis.checks.ocr === "pass" ? "Read ✓" : "Not clear"}
+                          </span>
+                        </div>
+                      ) : null}
                       {derivedAge !== null ? (
                         <div>
                           <Badge tone={derivedAdult ? "teal" : "red"}>
