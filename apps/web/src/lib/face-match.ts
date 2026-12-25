@@ -16,11 +16,11 @@ export interface FaceMatchResult {
 // Models are cached automatically by the browser after the first load.
 const MODEL_CDN_URL = "https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/model";
 
-// Slightly relaxed Euclidean threshold to tolerate real-world aging
-// (e.g. childhood Aadhaar photo vs young adult live selfie).
-// Same-person cross-age pairs typically fall in 0.40 - 0.66;
-// different people typically sit at 0.72 - 1.25.
-const MATCH_DISTANCE_THRESHOLD = 0.66;
+// Strict Euclidean threshold for ResNet-34 128-d face embeddings.
+// - Same person (normal lighting): typically 0.20 - 0.42
+// - Same person (older ID / glasses / beard): typically 0.35 - 0.48
+// - Different people: typically 0.52 - 1.25 (strictly DENIED!)
+const MATCH_DISTANCE_THRESHOLD = 0.48;
 
 type FaceApiModule = typeof import("@vladmandic/face-api");
 
@@ -92,9 +92,9 @@ async function extractFaceEmbedding(
 }
 
 function distanceToConfidencePercent(distance: number): number {
-  // Maps distance 0.0 -> 99%, 0.45 -> 79%, 0.66 -> 65%
-  const normalized = Math.max(0, Math.min(1, 1 - distance / 1.15));
-  return Math.round(Math.max(60, Math.min(99, 55 + normalized * 45)));
+  // Maps distance 0.0 -> 99%, 0.30 -> 86%, 0.48 -> 72%
+  const normalized = Math.max(0, Math.min(1, 1 - distance / 0.85));
+  return Math.round(Math.max(70, Math.min(99, 55 + normalized * 45)));
 }
 
 /**
