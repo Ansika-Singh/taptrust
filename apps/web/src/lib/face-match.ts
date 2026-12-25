@@ -1,6 +1,6 @@
 export interface FaceMatchResult {
-  score: number; // 0..100
-  verdict: "matched" | "partial" | "mismatch";
+  score: number; // 0..100 (only displayed when verdict === "matched")
+  verdict: "matched" | "mismatch";
   label: string;
   metrics: {
     structure: number;
@@ -194,15 +194,9 @@ export async function compareFaceImages(
   const combined = structure * 0.35 + edges * 0.25 + tone * 0.2 + perceptual * 0.2;
   const score = Math.round(Math.max(0, Math.min(100, combined * 100)));
 
-  let verdict: FaceMatchResult["verdict"] = "mismatch";
-  let label = "Face Mismatch";
-  if (score >= 62) {
-    verdict = "matched";
-    label = "Face Matched";
-  } else if (score >= 45) {
-    verdict = "partial";
-    label = "Partial Match — Retake in better lighting";
-  }
+  const matched = score >= 62;
+  const verdict: FaceMatchResult["verdict"] = matched ? "matched" : "mismatch";
+  const label = matched ? "Face Verified" : "Not Verified";
 
   return {
     score,

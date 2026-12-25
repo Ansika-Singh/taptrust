@@ -542,9 +542,7 @@ function VerifyContent() {
               <div className="mt-0.5 text-sm">
                 {!record.isAdult ? "Guest is under 18. " : ""}
                 {codeExpired ? "Verification code has expired. " : ""}
-                {faceResult.verdict !== "matched"
-                  ? `Face match score is ${faceResult.score}% (${faceResult.label}).`
-                  : ""}
+                {faceResult.verdict !== "matched" ? "Face not verified." : ""}
               </div>
             ) : null}
           </div>
@@ -727,27 +725,23 @@ function VerifyContent() {
                 className={`mt-4 rounded-xl border p-4 ${
                   faceResult.verdict === "matched"
                     ? "border-[#B8D9C8] bg-[#E8F3EE] text-[#0F5132]"
-                    : faceResult.verdict === "partial"
-                      ? "border-[#EBD194] bg-[#FFF8E6] text-[#8A4B08]"
-                      : "border-[#F3C4C4] bg-[#FEF2F2] text-[#991B1B]"
+                    : "border-[#F3C4C4] bg-[#FEF2F2] text-[#991B1B]"
                 }`}
               >
                 <div className="flex items-center justify-between">
                   <span className="text-base font-bold">{faceResult.label}</span>
-                  <span className="font-mono text-xl font-bold">{faceResult.score}%</span>
+                  {faceResult.verdict === "matched" ? (
+                    <span className="font-mono text-xl font-bold">{faceResult.score}%</span>
+                  ) : null}
                 </div>
-                <div className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-white/70">
-                  <div
-                    className={`h-full rounded-full ${
-                      faceResult.verdict === "matched"
-                        ? "bg-[#0F5132]"
-                        : faceResult.verdict === "partial"
-                          ? "bg-[#B45309]"
-                          : "bg-[#991B1B]"
-                    }`}
-                    style={{ width: `${faceResult.score}%` }}
-                  />
-                </div>
+                {faceResult.verdict === "matched" ? (
+                  <div className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-white/70">
+                    <div
+                      className="h-full rounded-full bg-[#0F5132]"
+                      style={{ width: `${faceResult.score}%` }}
+                    />
+                  </div>
+                ) : null}
               </div>
             ) : null}
           </section>

@@ -459,14 +459,14 @@ function WalletContent() {
                     className={`mt-4 rounded-xl border p-4 ${
                       faceResult.verdict === "matched"
                         ? "border-[#B8D9C8] bg-[#E8F3EE] text-[#0F5132]"
-                        : faceResult.verdict === "partial"
-                          ? "border-[#EBD194] bg-[#FFF8E6] text-[#8A4B08]"
-                          : "border-[#F3C4C4] bg-[#FEF2F2] text-[#991B1B]"
+                        : "border-[#F3C4C4] bg-[#FEF2F2] text-[#991B1B]"
                     }`}
                   >
                     <div className="flex items-center justify-between">
                       <span className="text-sm font-bold">{faceResult.label}</span>
-                      <span className="font-mono text-lg font-bold">{faceResult.score}%</span>
+                      {faceResult.verdict === "matched" ? (
+                        <span className="font-mono text-lg font-bold">{faceResult.score}%</span>
+                      ) : null}
                     </div>
                   </div>
                 ) : null}
