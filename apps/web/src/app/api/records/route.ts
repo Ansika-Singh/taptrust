@@ -1,0 +1,177 @@
+import { count, desc, eq, ilike } from "drizzle-orm";
+import { NextRequest, NextResponse } from "next/server";
+import * as crypto from "node:crypto";
+import { z } from "zod";
+import { getDb, schema } from "@/db";
+import {
+  CODE_TTL_SECONDS,
+  DOC_TYPES,
+  type IdentityRecordDTO,
+  calculateAge,
+  generateVerifyCode,
+  normalizeUsername,
+} from "@/lib/identity";
+
+export const dynamic = "force-dynamic";
+
+function toPublicDTO(r: typeof schema.identityRecords.$inferSelect): IdentityRecordDTO {
+  return {
+    id: r.id,
+    username: r.username,
+    isAdult: r.isAdult,
+    verifyCode: r.verifyCode,
+    codeExpiresAt: r.codeExpiresAt,
+    visitCount: r.visitCount ?? 0,
+    lastVisitAt: r.lastVisitAt ?? null,
+    createdAt: r.createdAt,
+  };
+}
+
+const CreateRecordSchema = z.object({
+  username: z.string().trim().min(2, "Name must be at least 2 characters").max(80),
+  docType: z.enum(DOC_TYPES).default("Aadhaar Card"),
+  dob: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Date of birth must be YYYY-MM-DD"),
+  docLast4: z
+    .string()
+    .trim()
+    .regex(/^\d{4}$/, "Last 4 digits must be exactly 4 numbers")
+    .optional()
+    .or(z.literal("")),
+  documentImage: z
+    .string()
+    .startsWith("data:image/", "Please upload a valid document image")
+    .max(4_000_000, "Document image is too large (max ~3 MB after compression)"),
+  faceImage: z
+    .string()
+    .startsWith("data:image/", "Please provide a valid face photo crop")
+    .max(2_000_000, "Face photo is too large"),
+});
+
+/**
+ * Lightweight search endpoint designed to scale cleanly for 1,000+ saved guests.
+ * NEVER returns documentImage, faceImage, dob, exact age, or docLast4.
+ */
+export async function GET(req: NextRequest) {
+  try {
+    const db = await getDb();
+    const q = req.nextUrl.searchParams.get("q")?.trim() ?? "";
+    const normalized = normalizeUsername(q);
+    const limitParam = Number(req.nextUrl.searchParams.get("limit") ?? "40");
+    const limit = Number.isFinite(limitParam) ? Math.min(100, Math.max(1, limitParam)) : 40;
+
+    const totalRows = await db.select({ value: count() }).from(schema.identityRecords);
+    const totalCount = Number(totalRows[0]?.value ?? 0);
+
+    const baseQuery = db
+      .select({
+        id: schema.identityRecords.id,
+        username: schema.identityRecords.username,
+        isAdult: schema.identityRecords.isAdult,
+        verifyCode: schema.identityRecords.verifyCode,
+        codeExpiresAt: schema.identityRecords.codeExpiresAt,
+        visitCount: schema.identityRecords.visitCount,
+        lastVisitAt: schema.identityRecords.lastVisitAt,
+        createdAt: schema.identityRecords.createdAt,
+      })
+      .from(schema.identityRecords);
+
+    const rows = normalized
+      ? await baseQuery
+          .where(ilike(schema.identityRecords.usernameKey, `%${normalized}%`))
+          .orderBy(desc(schema.identityRecords.lastVisitAt), desc(schema.identityRecords.createdAt))
+          .limit(limit)
+      : await baseQuery
+          .orderBy(desc(schema.identityRecords.lastVisitAt), desc(schema.identityRecords.createdAt))
+          .limit(limit);
+
+    return NextResponse.json({
+      ok: true,
+      totalCount,
+      records: rows.map((r) => ({
+        id: r.id,
+        username: r.username,
+        isAdult: r.isAdult,
+        verifyCode: r.verifyCode,
+        codeExpiresAt: r.codeExpiresAt,
+        visitCount: r.visitCount ?? 0,
+        lastVisitAt: r.lastVisitAt ?? null,
+        createdAt: r.createdAt,
+      })),
+    });
+  } catch (err) {
+    console.error("GET /api/records failed", err);
+    return NextResponse.json(
+      { ok: false, error: "Could not load saved records." },
+      { status: 500 },
+    );
+  }
+}
+
+export async function POST(req: NextRequest) {
+  try {
+    const body = await req.json().catch(() => null);
+    const parsed = CreateRecordSchema.safeParse(body);
+    if (!parsed.success) {
+      return NextResponse.json(
+        {
+          ok: false,
+          error: parsed.error.issues[0]?.message ?? "Invalid record details.",
+        },
+        { status: 400 },
+      );
+    }
+
+    const { username, docType, dob, docLast4, documentImage, faceImage } = parsed.data;
+    const age = calculateAge(dob);
+    if (age === null) {
+      return NextResponse.json(
+        { ok: false, error: "Please enter a valid date of birth." },
+        { status: 400 },
+      );
+    }
+
+    const now = Math.floor(Date.now() / 1000);
+    const id = `rec_${crypto.randomBytes(6).toString("hex")}`;
+    const verifyCode = generateVerifyCode(6);
+    const codeExpiresAt = now + CODE_TTL_SECONDS;
+    const isAdult = age >= 18;
+    const cleanName = username.trim().replace(/\s+/g, " ");
+
+    const db = await getDb();
+
+    const existing = await db
+      .select({ id: schema.identityRecords.id })
+      .from(schema.identityRecords)
+      .where(eq(schema.identityRecords.verifyCode, verifyCode))
+      .limit(1);
+    const finalCode = existing.length > 0 ? generateVerifyCode(7) : verifyCode;
+
+    const row = {
+      id,
+      username: cleanName,
+      usernameKey: normalizeUsername(cleanName),
+      docType,
+      dob,
+      age,
+      isAdult,
+      docLast4: docLast4 ? docLast4.trim() : null,
+      documentImage,
+      faceImage,
+      verifyCode: finalCode,
+      codeExpiresAt,
+      visitCount: 0,
+      lastVisitAt: null,
+      createdAt: now,
+    };
+
+    await db.insert(schema.identityRecords).values(row);
+
+    return NextResponse.json({ ok: true, record: toPublicDTO(row) }, { status: 201 });
+  } catch (err) {
+    console.error("POST /api/records failed", err);
+    return NextResponse.json(
+      { ok: false, error: "Could not save document record." },
+      { status: 500 },
+    );
+  }
+}

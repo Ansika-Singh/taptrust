@@ -1,93 +1,97 @@
 # TapTrust
 
-[![CI](https://github.com/Ansika-Singh/taptrust/actions/workflows/ci.yml/badge.svg)](https://github.com/Ansika-Singh/taptrust/actions/workflows/ci.yml)
+> **Upload once. Never re-upload again.** Simple consent-first 18+ and face verification wallet — returning guests search their saved name, confirm their face first, and unlock a one-time QR & verification code while keeping all document details secret.
 
-> **Consent-first identity wallet for smart physical access** — prove a claim (*"18+ and a registered member"*) to an ESP32-class reader without revealing who you are.
-
-Built by **Team Dreamers** (Ansika Singh, Bishnu Kumar Sardar), **CIT Bengaluru**, for the Unstop hackathon theme **"Smartify the Physical World"** (*Smart Access & Authentication*, with smart payments and IoT).
+Built by **Team Dreamers** (Ansika Singh, Bishnu Kumar Sardar), **CIT Bengaluru**.
 
 - **Live Demo:** https://taptrust-wine.vercel.app
 - **Repository:** https://github.com/Ansika-Singh/taptrust
-- **Documentation PDF:** [`docs/TapTrust_Project_Documentation.pdf`](docs/TapTrust_Project_Documentation.pdf)
-- **Demo Video:** [`demo/taptrust-demo.mp4`](demo/taptrust-demo.mp4) (captions: [`demo/taptrust-demo.srt`](demo/taptrust-demo.srt), script: [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md))
-
-![TapTrust Landing Page](docs/screenshots/01-landing.png)
 
 ---
 
-## Quick Start (5 minutes)
+## How It Works (3 Simple Steps)
+
+1. **Upload Document Image Once (`/upload`)**
+   - Upload an ID card image (JPG, PNG, or WebP — **no XML required**).
+   - Adjust the **face crop sliders** (or upload a separate cropped face photo) to extract the guest's face reference.
+   - Enter **User Name**, **Document Type** (Aadhaar Card, PAN Card, Passport, Driving Licence, Student ID), **Date of Birth** (18+ calculated automatically), and optional **Last 4 Digits**.
+   - Includes **Try Sample (18+)** and **Try Sample (Under 18)** buttons for instant synthetic testing.
+
+2. **Returning Guest Check-In (`/wallet`) — No Re-upload Needed**
+   - **Step 1 — Search saved user name:** Fast indexed search built to scale for **1,000+ registered guests**. Shows total registered count and `Returning · N visits` badges with **no document image or ID details loaded**.
+   - **Step 2 — Face Recognition First:** QR code and verification code remain **locked** until the guest matches their live camera selfie (or uploaded selfie) against their saved face portrait.
+   - **Step 3 — Unlock 18+ QR & Code:** On a match, records the visit (`visitCount + 1`), generates a fresh 5-minute **QR code** and **6-character verification code**, and shows only `18+` status.
+
+3. **Zero-Exposure Desk Verifier (`/verify`)**
+   - Verify a guest by **Enter Code**, **Scan QR** (webcam via `jsqr` or uploaded QR image), or **Search Name**.
+   - Shows **`18+ VERIFIED` / `UNDER 18` / `CODE EXPIRED`**, guest visit count, and optional live face confirmation at the desk.
+   - **Document details stay sealed:** ID card image, date of birth, exact age, and document number are never returned by search, wallet, or verify APIs.
+
+---
+
+## Privacy & Security Guarantee
+
+| Data | Shared at Check-In / Verify? | Where Stored |
+|---|---|---|
+| 18+ Eligible (`true` / `false`) | Yes | Returned via API |
+| One-time QR & 6-char Code (5 min TTL) | Yes | Generated after face match |
+| Returning Visit Count | Yes | Incremented on check-in |
+| Cropped Face Reference | Single-guest `/face` endpoint only | Never included in list search |
+| Full ID Document Image | **Never exposed** | Sealed in database |
+| Date of Birth & Exact Age | **Never exposed** | Sealed in database |
+| Document Last 4 Digits | **Never exposed** | Sealed in database |
+
+---
+
+## API Routes
+
+| Method | Route | Purpose |
+|---|---|---|
+| `GET` | `/api/records?q=&limit=` | Lightweight username search (returns safe DTOs + `totalCount`) |
+| `POST` | `/api/records` | Save a new one-time document image record |
+| `GET` | `/api/records/[id]` | Fetch safe public record view (no document details) |
+| `DELETE` | `/api/records/[id]` | Delete a saved record |
+| `GET` | `/api/records/[id]/face` | Fetch cropped face reference only for selected guest |
+| `POST` | `/api/records/[id]/checkin` | Record check-in after face match & generate fresh 5-min code |
+| `POST` | `/api/records/[id]/code` | Rotate/refresh verification code |
+| `GET` | `/api/records/verify?code=` | Zero-exposure verification lookup by 6-char code |
+
+---
+
+## Quick Start (Local)
 
 ```bash
 pnpm install
-pnpm keys:generate   # writes .env.local with fresh Ed25519 keys + synthetic demo RSA cert
-pnpm seed            # seeds 4 devices, 60 historical events, 2 anchored batches
-pnpm dev             # http://localhost:3000
+node node_modules/next/dist/bin/next dev apps/web --webpack --port 3000
 ```
 
-Demo credentials & seeded codes:
-- **Owner dashboard (`/owner`):** passcode `demo1234`
-- **Sample personas (`/wallet/onboard`):** **Aarav Rao** (22, adult), **Meera Nair** (17, minor), **Kabir Shah** (24, no grant)
-- **Invite tokens (`/wallet/join`):** `INV-HOSTEL-DEMO` (`hostel-a`), `INV-LAB-DEMO` (`lab-b`)
-- **Reader pairing codes (`/sim`):** `GATEA001`, `LOCKR007`, `EVCHG002`, `LABKT001`
+Open `http://localhost:3000`.
+
+*(Uses in-process PGlite automatically when `DATABASE_URL` is not set; uses Neon Postgres in production.)*
 
 ---
 
-## Architecture
-
-```mermaid
-flowchart LR
-  XML["Sample e-KYC XML\n(XMLDSig RSA-SHA256)"] -->|verified in memory\nthen discarded| ISS["TapTrust Issuer\n(ttc1, 0 PII stored)"]
-  ISS -->|salted SHA-256\ndisclosures| WAL["Holder Wallet PWA\n(AES-GCM IndexedDB)"]
-  WAL -->|consent screen\n30s ttp1 pass| RDR["Edge Reader\n(Simulated / ESP32 BLE)"]
-  RDR -->|offline verifyPass()\nhash-chained events| LOG["Batch Merkle Root"]
-  LOG -->|ChainAdapter| CHN["Simulated Ledger\n(or Polygon Amoy)"]
-```
-
-## Monorepo Map
-
-| Path | Description |
-|---|---|
-| `packages/core` | Pure TS protocol, JCS canonicalization, Ed25519 envelopes (`ttc1`, `ttp1`, `ttpol1`, `ttr1`, `ttch1`, `tte1`), selective disclosure, `verifyPass`, Merkle trees, hash chains, 18 shared test vectors |
-| `apps/web` | Next.js 16 (App Router) web app, Drizzle Postgres (Neon / PGlite), API routes, Wallet PWA, Owner dashboard, Simulated Reader, public verifier |
-| `contracts` | Hardhat + Solidity `TapTrustRegistry` (`AccessControl`, issuers, revocation roots, log Merkle roots) |
-| `firmware/taptrust-reader` | PlatformIO ESP32 Arduino firmware (BLE GATT, chunked framing, NVS policy cache, native Unity vector tests) |
-| `e2e/` | Playwright end-to-end test suite (all 8 core user flows) |
-| `scripts/` | `keys-generate.ts`, `seed.ts`, `verify.ts`, `make-pdf.ts`, `record-demo.ts` |
-| `docs/` | `PROJECT_DOCUMENTATION.md`, PDF, `SECURITY.md`, `API.md`, `DECISIONS.md`, `DEMO_SCRIPT.md`, `TODO_FOR_HUMAN.md`, `FINAL_REPORT.md` |
-
-## Testing & Verification
+## Testing & Build
 
 ```bash
-pnpm verify            # typecheck + lint + core + web + contracts + build + e2e
-pnpm test:core         # 62 tests (96.64% line/stmt coverage)
-pnpm test:web          # 13 tests (XMLDSig, tariffs, mock/Razorpay, device auth)
-pnpm contracts:test    # 15 Hardhat tests (TapTrustRegistry)
-pnpm e2e               # 4 Playwright suites covering all 8 core user flows
-pnpm docs:pdf          # regenerates docs/TapTrust_Project_Documentation.pdf
-pnpm demo:record --local
+# Unit tests (identity helpers + existing web tests)
+node node_modules/vitest/vitest.mjs run --root apps/web
+
+# Production build (webpack)
+node node_modules/next/dist/bin/next build apps/web --webpack
 ```
 
-## Firmware (ESP32)
+---
 
-> *Note: firmware was not compiled in this build environment because PlatformIO (`pio`) is not installed.* See [`firmware/README.md`](firmware/README.md) for wiring diagram (ASCII), BOM, safety notes, and flash commands:
+## Honest Disclosures
 
-```bash
-pip install platformio
-cd firmware/taptrust-reader
-pio test -e native
-pio run -t upload
-```
-
-## Honest Disclosures (Simulated Components)
-
-| Component | Default Mode | Label Shown |
+| Component | Mode | Label Shown |
 |---|---|---|
-| e-KYC Signing | Synthetic demo RSA-2048 cert | `SAMPLE DATA` |
-| Blockchain Anchoring | Append-only hash-chained `chain_ledger` | `Simulated chain` |
-| UPI Payments | Mock UPI (`taptrust@mock`, ₹0 moves) | `MOCK PAYMENT` |
-| Edge Reader | Browser simulator running `@taptrust/core` | `Simulated reader` |
-| BLE Transport | Server-mediated 6-char relay | `BLE stand-in` |
-| Cloud DB | In-process PGlite fallback (until Neon `DATABASE_URL` set) | `pglite` in `/api/health` |
+| Identity Documents | Synthetic sample ID cards for testing | `SAMPLE DATA` |
+| Face Verification | Client-side canvas image similarity (brightness, edges, tone, perceptual hash) | `Browser demo check` |
+| Database | PGlite locally / Neon Postgres in production | `/api/health` |
+
+---
 
 ## Team & License
 

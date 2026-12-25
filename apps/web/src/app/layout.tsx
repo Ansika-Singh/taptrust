@@ -12,9 +12,9 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "TapTrust — Consent-First Identity for Smart Physical Access",
+  title: "TapTrust — Simple 18+ & Face Verification Wallet",
   description:
-    "Prove a claim ('18+ and a registered member') to an ESP32-class reader without revealing who you are.",
+    "Upload your document image, save your record, generate an 18+ QR & verification code, and verify with face matching.",
   manifest: "/manifest.webmanifest",
 };
 

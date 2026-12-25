@@ -146,4 +146,26 @@ CREATE TABLE IF NOT EXISTS chain_ledger (
   tx_id text NOT NULL,
   ts integer NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS identity_records (
+  id text PRIMARY KEY,
+  username text NOT NULL,
+  username_key text NOT NULL,
+  doc_type text NOT NULL,
+  dob text NOT NULL,
+  age integer NOT NULL,
+  is_adult boolean NOT NULL,
+  doc_last4 text,
+  document_image text NOT NULL,
+  face_image text NOT NULL,
+  verify_code text NOT NULL,
+  code_expires_at integer NOT NULL,
+  visit_count integer NOT NULL DEFAULT 0,
+  last_visit_at integer,
+  created_at integer NOT NULL
+);
+ALTER TABLE identity_records ADD COLUMN IF NOT EXISTS visit_count integer NOT NULL DEFAULT 0;
+ALTER TABLE identity_records ADD COLUMN IF NOT EXISTS last_visit_at integer;
+CREATE INDEX IF NOT EXISTS idx_identity_records_username_key ON identity_records (username_key);
+CREATE INDEX IF NOT EXISTS idx_identity_records_verify_code ON identity_records (verify_code);
 `;

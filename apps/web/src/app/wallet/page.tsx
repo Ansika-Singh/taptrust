@@ -1,343 +1,628 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import {
-  ShieldCheck,
-  Lock,
-  Unlock,
-  Plus,
-  QrCode,
-  History,
-  KeyRound,
-  AlertTriangle,
-  Trash2,
-  UserPlus,
+  Camera,
   Check,
+  Clock,
+  Copy,
+  Loader2,
+  Lock,
+  QrCode,
+  RefreshCw,
+  ScanFace,
+  Search,
+  ShieldAlert,
+  ShieldCheck,
+  Upload,
+  UserCheck,
+  X,
 } from "lucide-react";
+import { QrImage } from "@/components/QrImage";
 import { TopNav } from "@/components/TopNav";
 import { Badge, formatTimestamp } from "@/components/UiBits";
+import { type FaceMatchResult, compareFaceImages } from "@/lib/face-match";
 import {
-  getGrantCredentials,
-  getIdentityCredentials,
-  getUnlockedPrivateKey,
-  getWalletKeyRecord,
-  lockWallet,
-  resetEntireWallet,
-  unlockWalletWithPin,
-  type StoredGrantCredential,
-  type StoredIdentityCredential,
-  type WalletKeyRecord,
-} from "@/lib/wallet-db";
+  type IdentityRecordDTO,
+  buildQrPayload,
+  formatCountdown,
+} from "@/lib/identity";
 
-export default function WalletHomePage() {
+function WalletContent() {
+  const searchParams = useSearchParams();
+  const initialQuery = searchParams.get("q") ?? "";
+
+  const [query, setQuery] = useState(initialQuery);
+  const [totalCount, setTotalCount] = useState(0);
+  const [records, setRecords] = useState<IdentityRecordDTO[]>([]);
   const [loading, setLoading] = useState(true);
-  const [keyRec, setKeyRec] = useState<WalletKeyRecord | null>(null);
-  const [unlocked, setUnlocked] = useState(false);
-  const [pin, setPin] = useState("");
-  const [pinErr, setPinErr] = useState("");
-  const [creds, setCreds] = useState<StoredIdentityCredential[]>([]);
-  const [grants, setGrants] = useState<StoredGrantCredential[]>([]);
 
-  const loadData = useCallback(async () => {
-    setLoading(true);
-    const rec = await getWalletKeyRecord();
-    setKeyRec(rec);
-    setUnlocked(Boolean(getUnlockedPrivateKey()));
-    const [c, g] = await Promise.all([getIdentityCredentials(), getGrantCredentials()]);
-    setCreds(c);
-    setGrants(g);
-    setLoading(false);
+  const [selected, setSelected] = useState<IdentityRecordDTO | null>(null);
+  const [refFace, setRefFace] = useState<string>("");
+  const [loadingFace, setLoadingFace] = useState(false);
+
+  // Face recognition state (MUST pass before QR & code unlock)
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+  const selfieFileRef = useRef<HTMLInputElement>(null);
+  const [cameraOn, setCameraOn] = useState(false);
+  const [livePhoto, setLivePhoto] = useState("");
+  const [verifyingFace, setVerifyingFace] = useState(false);
+  const [faceResult, setFaceResult] = useState<FaceMatchResult | null>(null);
+  const [faceError, setFaceError] = useState<string | null>(null);
+  const [qrUnlocked, setQrUnlocked] = useState(false);
+
+  const [refreshing, setRefreshing] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [nowSec, setNowSec] = useState(() => Math.floor(Date.now() / 1000));
+
+  useEffect(() => {
+    const t = setInterval(() => setNowSec(Math.floor(Date.now() / 1000)), 1000);
+    return () => clearInterval(t);
+  }, []);
+
+  const stopCamera = useCallback(() => {
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach((t) => t.stop());
+      streamRef.current = null;
+    }
+    setCameraOn(false);
   }, []);
 
   useEffect(() => {
-    loadData();
-  }, [loadData]);
+    return () => stopCamera();
+  }, [stopCamera]);
 
-  async function handleUnlock(e: React.FormEvent) {
-    e.preventDefault();
-    setPinErr("");
-    const res = await unlockWalletWithPin(pin);
-    if (!res.ok) {
-      setPinErr("Incorrect PIN. Try again.");
-      return;
+  const searchRecords = useCallback(async (q: string) => {
+    setLoading(true);
+    try {
+      const url = q.trim()
+        ? `/api/records?q=${encodeURIComponent(q.trim())}&limit=40`
+        : "/api/records?limit=40";
+      const res = await fetch(url);
+      const data = (await res.json()) as {
+        ok: boolean;
+        totalCount?: number;
+        records?: IdentityRecordDTO[];
+      };
+      if (data.ok && data.records) {
+        setRecords(data.records);
+        if (typeof data.totalCount === "number") setTotalCount(data.totalCount);
+      }
+    } catch {
+      // ignore
+    } finally {
+      setLoading(false);
     }
-    setPin("");
-    setUnlocked(true);
+  }, []);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      void searchRecords(query);
+    }, 180);
+    return () => clearTimeout(timer);
+  }, [query, searchRecords]);
+
+  async function handleSelectGuest(record: IdentityRecordDTO) {
+    stopCamera();
+    setSelected(record);
+    setLivePhoto("");
+    setFaceResult(null);
+    setFaceError(null);
+    setQrUnlocked(false);
+    setRefFace("");
+    setLoadingFace(true);
+
+    try {
+      const res = await fetch(`/api/records/${record.id}/face`);
+      const data = (await res.json()) as { ok: boolean; faceImage?: string };
+      if (data.ok && data.faceImage) {
+        setRefFace(data.faceImage);
+      } else {
+        setFaceError("Could not load face reference for verification.");
+      }
+    } catch {
+      setFaceError("Network error while preparing face check.");
+    } finally {
+      setLoadingFace(false);
+    }
   }
 
-  function handleLock() {
-    lockWallet();
-    setUnlocked(false);
+  async function startCamera() {
+    setFaceError(null);
+    stopCamera();
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } },
+      });
+      streamRef.current = stream;
+      setCameraOn(true);
+      setTimeout(() => {
+        if (videoRef.current) {
+          videoRef.current.srcObject = stream;
+          void videoRef.current.play();
+        }
+      }, 60);
+    } catch {
+      setFaceError("Camera unavailable. You can upload a selfie photo instead.");
+    }
   }
 
-  async function handleReset() {
-    if (!confirm("Erase this local demo wallet and all stored credentials?")) return;
-    await resetEntireWallet();
-    await loadData();
+  function captureSelfie() {
+    const video = videoRef.current;
+    if (!video) return;
+    const canvas = document.createElement("canvas");
+    const side = Math.min(video.videoWidth, video.videoHeight);
+    canvas.width = 256;
+    canvas.height = 256;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    const sx = (video.videoWidth - side) / 2;
+    const sy = (video.videoHeight - side) / 2;
+    ctx.drawImage(video, sx, sy, side, side, 0, 0, 256, 256);
+    setLivePhoto(canvas.toDataURL("image/jpeg", 0.9));
+    setFaceResult(null);
+    stopCamera();
   }
+
+  function handleSelfieFile(file: File | null) {
+    if (!file || !file.type.startsWith("image/")) return;
+    setFaceError(null);
+    const reader = new FileReader();
+    reader.onload = () => {
+      setLivePhoto(String(reader.result));
+      setFaceResult(null);
+    };
+    reader.readAsDataURL(file);
+  }
+
+  async function handleVerifyFaceAndUnlock() {
+    if (!selected || !refFace || !livePhoto) return;
+    setVerifyingFace(true);
+    setFaceError(null);
+    try {
+      const result = await compareFaceImages(refFace, livePhoto);
+      setFaceResult(result);
+
+      if (result.verdict === "matched") {
+        // Record returning visit and issue fresh 5-minute QR & code
+        const res = await fetch(`/api/records/${selected.id}/checkin`, { method: "POST" });
+        const data = (await res.json()) as { ok: boolean; record?: IdentityRecordDTO };
+        if (data.ok && data.record) {
+          setSelected(data.record);
+          setRecords((prev) => prev.map((r) => (r.id === data.record!.id ? data.record! : r)));
+          setQrUnlocked(true);
+        } else {
+          setFaceError("Face matched, but could not generate QR code. Please try again.");
+        }
+      } else {
+        setQrUnlocked(false);
+      }
+    } catch {
+      setFaceError("Could not compare images. Please retake a clear selfie.");
+    } finally {
+      setVerifyingFace(false);
+    }
+  }
+
+  async function refreshCode(recordId: string) {
+    if (!qrUnlocked) return;
+    setRefreshing(true);
+    try {
+      const res = await fetch(`/api/records/${recordId}/code`, { method: "POST" });
+      const data = (await res.json()) as { ok: boolean; record?: IdentityRecordDTO };
+      if (data.ok && data.record) {
+        setSelected(data.record);
+        setRecords((prev) => prev.map((r) => (r.id === data.record!.id ? data.record! : r)));
+      }
+    } finally {
+      setRefreshing(false);
+    }
+  }
+
+  async function handleCopyCode(code: string) {
+    try {
+      await navigator.clipboard.writeText(code);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    } catch {
+      // ignore
+    }
+  }
+
+  const isExpired = selected ? selected.codeExpiresAt <= nowSec : false;
+  const qrPayload = selected && qrUnlocked ? buildQrPayload(selected) : "";
 
   return (
-    <div className="flex min-h-screen flex-col">
-      <TopNav />
-      <main className="tt-container flex-1 py-8 lg:py-12">
-        <div className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-[#DFDDD4] pb-5">
-          <div>
-            <div className="text-xs font-semibold uppercase tracking-wider text-[#0F5132]">
-              Holder Wallet PWA
-            </div>
-            <h1 className="mt-1 text-3xl font-bold tracking-tight text-[#141619]">
-              Your Identity Wallet
-            </h1>
-            <p className="mt-1 text-sm text-[#525866]">
-              Private keys stay encrypted inside your browser IndexedDB (AES-GCM-256).
-            </p>
-          </div>
-          {keyRec ? (
-            <button
-              onClick={handleLock}
-              className="tt-btn-secondary py-2 text-sm"
-              aria-label="Lock wallet"
-            >
-              {unlocked ? (
+    <main className="tt-container flex-1 py-8 sm:py-12">
+      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        <div>
+          <Badge tone="teal">Returning Guest Check-In · No Re-upload Needed</Badge>
+          <h1 className="mt-3 text-3xl font-bold tracking-tight text-[#141619]">
+            Identity Wallet
+          </h1>
+          <p className="mt-1.5 max-w-2xl text-sm text-[#4A5160] sm:text-base">
+            Already registered once? <strong>Search your saved name</strong>, complete{" "}
+            <strong>face recognition first</strong>, then your <strong>18+ QR code</strong> and{" "}
+            <strong>verification code</strong> unlock — while your document details stay secret.
+          </p>
+        </div>
+        <Link href="/upload" className="tt-btn-secondary self-start py-2 text-sm sm:self-auto">
+          <Upload className="h-4 w-4" />
+          First-time Guest? Upload ID
+        </Link>
+      </div>
+
+      {/* STEP 1: Fast Search Across Saved Guests (scales to 1,000+ records) */}
+      <section className="tt-card mt-8 p-6">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <label htmlFor="wallet-search" className="text-sm font-bold text-[#141619]">
+            Step 1 — Search saved user name
+          </label>
+          <span className="text-xs font-medium text-[#6C7382]">
+            {totalCount} registered {totalCount === 1 ? "record" : "records"} saved · Document details
+            hidden
+          </span>
+        </div>
+
+        <div className="relative mt-2.5">
+          <Search className="pointer-events-none absolute top-1/2 left-3.5 h-5 w-5 -translate-y-1/2 text-[#6C7382]" />
+          <input
+            id="wallet-search"
+            type="text"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Type guest name (e.g. Aarav Rao)…"
+            className="tt-input py-3.5 pl-11 text-base"
+            autoComplete="off"
+          />
+        </div>
+
+        <div className="mt-5">
+          {loading ? (
+            <p className="text-sm text-[#6C7382]">Searching saved guests…</p>
+          ) : records.length === 0 ? (
+            <div className="rounded-xl border border-[#DFDDD4] bg-[#F9F8F5] p-5 text-sm text-[#4A5160]">
+              {query.trim() ? (
                 <>
-                  <Unlock className="h-4 w-4 text-[#0F5132]" /> Lock Wallet
+                  No saved record matches <strong>&ldquo;{query}&rdquo;</strong>. First-time guest?{" "}
+                  <Link href="/upload" className="font-semibold text-[#0F5132] underline">
+                    Upload document once
+                  </Link>
+                  .
                 </>
               ) : (
                 <>
-                  <Lock className="h-4 w-4 text-[#8A4B08]" /> Locked
+                  No guests registered yet.{" "}
+                  <Link href="/upload" className="font-semibold text-[#0F5132] underline">
+                    Register first guest with ID image
+                  </Link>
+                  .
                 </>
               )}
-            </button>
-          ) : null}
-        </div>
-
-        {loading ? (
-          <div className="tt-card p-10 text-center text-sm text-[#525866]">Loading wallet…</div>
-        ) : !keyRec ? (
-          <div className="grid gap-8 lg:grid-cols-12">
-            <div className="tt-card p-8 sm:p-10 lg:col-span-7">
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#E8F3EE] text-[#0F5132]">
-                <ShieldCheck className="h-6 w-6" />
-              </div>
-              <h2 className="mt-5 text-2xl font-bold text-[#141619]">
-                Create your identity wallet
-              </h2>
-              <p className="mt-2 max-w-xl text-base text-[#4A5160]">
-                Generate an Ed25519 keypair protected by a PIN and import a synthetic sample e-KYC
-                credential in under 30 seconds. Your Aadhaar number is never stored.
-              </p>
-              <Link href="/wallet/onboard" className="tt-btn-primary mt-6 px-6 py-3 text-base">
-                <Plus className="h-4.5 w-4.5" /> Set up Wallet
-              </Link>
             </div>
-            <div className="tt-card-muted p-8 lg:col-span-5">
-              <h3 className="text-sm font-semibold uppercase tracking-wider text-[#525866]">
-                What gets stored locally
-              </h3>
-              <ul className="mt-4 space-y-3 text-sm text-[#4A5160]">
-                <li className="flex items-start gap-2.5">
-                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#0F5132]" />
-                  <span>Ed25519 keypair encrypted with PBKDF2-SHA256 (600,000 iterations)</span>
-                </li>
-                <li className="flex items-start gap-2.5">
-                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#0F5132]" />
-                  <span>Derived selective-disclosure claims (ageOver18, ageOver21, city/state)</span>
-                </li>
-                <li className="flex items-start gap-2.5">
-                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#0F5132]" />
-                  <span>Scoped group access grants and local consent history</span>
-                </li>
-              </ul>
-            </div>
-          </div>
-        ) : !unlocked ? (
-          <div className="mx-auto max-w-lg tt-card-elevated p-8">
-            <form onSubmit={handleUnlock}>
-              <div className="flex items-center gap-2.5 text-[#8A4B08]">
-                <Lock className="h-5 w-5" />
-                <h2 className="text-xl font-bold text-[#141619]">Wallet Locked</h2>
-              </div>
-              <p className="mt-1.5 text-sm text-[#525866]">
-                Key ID: <code className="font-semibold text-[#141619]">{keyRec.kid}</code>
-              </p>
-              <label htmlFor="wallet-pin" className="mt-5 block text-sm font-medium text-[#374151]">
-                Enter your PIN to decrypt your private key
-              </label>
-              <input
-                id="wallet-pin"
-                type="password"
-                inputMode="numeric"
-                className="tt-input mt-2"
-                placeholder="e.g. 1234"
-                value={pin}
-                onChange={(e) => setPin(e.target.value)}
-                required
-              />
-              {pinErr ? <p className="mt-2 text-sm text-[#991B1B]">{pinErr}</p> : null}
-              <button type="submit" className="tt-btn-primary mt-5 w-full py-3">
-                <KeyRound className="h-4 w-4" /> Unlock Wallet
-              </button>
-              <button
-                type="button"
-                onClick={handleReset}
-                className="mt-4 w-full text-center text-sm text-[#6C7382] hover:text-[#991B1B] cursor-pointer"
-              >
-                Reset demo wallet
-              </button>
-            </form>
-          </div>
-        ) : (
-          <div className="grid gap-8 lg:grid-cols-12">
-            {/* Left Main Column — Credentials */}
-            <div className="space-y-6 lg:col-span-7 xl:col-span-8">
-              <div className="flex flex-wrap gap-3">
-                <Link href="/wallet/present" className="tt-btn-primary px-6 py-3 text-base">
-                  <QrCode className="h-5 w-5" /> Tap to Present Pass
-                </Link>
-                <Link href="/wallet/onboard" className="tt-btn-secondary">
-                  <Plus className="h-4 w-4" /> Import e-KYC
-                </Link>
-                <Link href="/wallet/join" className="tt-btn-secondary">
-                  <UserPlus className="h-4 w-4" /> Join Group
-                </Link>
-                <Link href="/wallet/history" className="tt-btn-secondary">
-                  <History className="h-4 w-4" /> History
-                </Link>
-              </div>
-
-              <section className="space-y-3">
-                <h2 className="text-xs font-semibold uppercase tracking-wider text-[#525866]">
-                  Identity Credentials ({creds.length})
-                </h2>
-                {creds.length === 0 ? (
-                  <div className="tt-card p-8 text-center text-sm text-[#525866]">
-                    No identity credential yet.{" "}
-                    <Link href="/wallet/onboard" className="font-semibold text-[#0F5132] underline">
-                      Import sample e-KYC
-                    </Link>
-                  </div>
-                ) : (
-                  creds.map((c) => (
-                    <div
-                      key={c.id}
-                      className="relative overflow-hidden rounded-2xl bg-[#141619] p-6 sm:p-8 text-white shadow-lg"
-                    >
-                      <div className="flex flex-wrap items-start justify-between gap-3">
-                        <div>
-                          <div className="text-xs font-semibold uppercase tracking-wider text-[#86EFAC]">
-                            Derived Identity Credential
-                          </div>
-                          <div className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">
-                            {String(c.claims.displayName || "Holder")}
-                          </div>
-                          <div className="mt-1 text-sm text-[#A1A7B3]">
-                            Masked ID:{" "}
-                            <code className="font-semibold text-white">
-                              XXXX-XXXX-{String(c.claims.idLast4 || "0000")}
-                            </code>{" "}
-                            · Aadhaar number not stored
-                          </div>
-                        </div>
-                        {c.assurance === "sample" ? (
-                          <div className="rounded-md border border-[#EBD194] bg-[#FFF8E6] px-2.5 py-1 text-[11px] font-bold tracking-wider text-[#8A4B08]">
-                            SAMPLE DATA
-                          </div>
-                        ) : null}
-                      </div>
-
-                      <div className="mt-6 flex flex-wrap gap-2">
-                        <span
-                          className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                            c.claims.ageOver18
-                              ? "bg-[#0F5132] text-[#DCFCE7]"
-                              : "bg-[#7F1D1D] text-[#FEE2E2]"
-                          }`}
-                        >
-                          18+: {c.claims.ageOver18 ? "Yes" : "No"}
-                        </span>
-                        <span className="rounded-full bg-[#272B32] px-3 py-1 text-xs font-medium text-[#E5E7EB]">
-                          21+: {c.claims.ageOver21 ? "Yes" : "No"}
-                        </span>
-                        {c.claims.residentCity ? (
-                          <span className="rounded-full bg-[#272B32] px-3 py-1 text-xs font-medium text-[#E5E7EB]">
-                            {String(c.claims.residentCity)}, {String(c.claims.residentState)}
-                          </span>
-                        ) : null}
-                      </div>
-
-                      <div className="mt-6 flex flex-wrap justify-between gap-2 border-t border-[#2D323B] pt-4 text-xs text-[#9DA3AF]">
-                        <span>Expires {formatTimestamp(c.payload.exp)}</span>
-                        <span className="font-mono">Issuer {c.payload.iss}</span>
-                      </div>
-                    </div>
-                  ))
-                )}
-              </section>
-            </div>
-
-            {/* Right Sidebar Column — Grants & Security */}
-            <div className="space-y-6 lg:col-span-5 xl:col-span-4">
-              <section className="space-y-3">
-                <h2 className="text-xs font-semibold uppercase tracking-wider text-[#525866]">
-                  Access Grants ({grants.length})
-                </h2>
-                {grants.length === 0 ? (
-                  <div className="tt-card p-6 text-sm text-[#525866]">
-                    No group grants yet. Ask an owner for an invite link or{" "}
-                    <Link
-                      href="/wallet/join?token=INV-HOSTEL-DEMO"
-                      className="font-semibold text-[#0F5132] underline"
-                    >
-                      try INV-HOSTEL-DEMO
-                    </Link>
-                    .
-                  </div>
-                ) : (
-                  grants.map((g) => (
-                    <div key={g.id} className="tt-card p-5">
-                      <div className="flex items-center justify-between gap-2">
-                        <div className="font-semibold text-[#141619]">Group: {g.payload.group}</div>
-                        <Badge tone="teal">{g.kind}</Badge>
-                      </div>
-                      <div className="mt-2 text-sm text-[#4A5160]">
-                        Devices:{" "}
-                        {g.payload.deviceIds.length === 0
-                          ? "All devices in group"
-                          : g.payload.deviceIds.join(", ")}
-                      </div>
-                      <div className="mt-2 font-mono text-xs text-[#6C7382]">
-                        {g.id.slice(0, 12)}… · Valid until {formatTimestamp(g.payload.exp)}
-                      </div>
-                    </div>
-                  ))
-                )}
-              </section>
-
-              <div className="tt-card-muted p-5 text-sm text-[#4A5160]">
-                <div className="flex items-center justify-between gap-2">
-                  <span>
-                    Key ID: <code className="font-semibold text-[#141619]">{keyRec.kid}</code>
-                  </span>
+          ) : (
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {records.map((r) => {
+                const isSelected = selected?.id === r.id;
+                const returning = r.visitCount > 0;
+                return (
                   <button
-                    onClick={handleReset}
-                    className="inline-flex items-center gap-1 text-xs font-medium text-[#6C7382] hover:text-[#991B1B] cursor-pointer"
+                    key={r.id}
+                    type="button"
+                    onClick={() => void handleSelectGuest(r)}
+                    className={`flex items-center justify-between gap-3 rounded-xl border p-3.5 text-left transition ${
+                      isSelected
+                        ? "border-[#0F5132] bg-[#E8F3EE] ring-2 ring-[#0F5132]/20"
+                        : "border-[#DFDDD4] bg-white hover:border-[#0F5132]/50 hover:bg-[#F9F8F5]"
+                    }`}
                   >
-                    <Trash2 className="h-3.5 w-3.5" /> Reset
+                    <div className="flex min-w-0 items-center gap-3">
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#141619] text-sm font-bold text-white">
+                        {r.username.charAt(0).toUpperCase()}
+                      </span>
+                      <div className="min-w-0">
+                        <div className="truncate text-sm font-bold text-[#141619]">
+                          {r.username}
+                        </div>
+                        <div className="text-xs text-[#6C7382]">
+                          {returning
+                            ? `Returning · ${r.visitCount} visit${r.visitCount === 1 ? "" : "s"}`
+                            : "Registered · Ready for check-in"}
+                        </div>
+                      </div>
+                    </div>
+                    <Badge tone={returning ? "teal" : "muted"}>
+                      {returning ? "Saved" : "New"}
+                    </Badge>
                   </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* STEP 2: Face Recognition FIRST (before QR & Code unlock!) */}
+      {selected ? (
+        <section className="mt-8 grid gap-6 lg:grid-cols-12">
+          <div className="tt-card p-6 lg:col-span-6">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="flex items-center gap-2 text-lg font-bold text-[#141619]">
+                <ScanFace className="h-5 w-5 text-[#0F5132]" />
+                Step 2 — Face Recognition First
+              </h2>
+              <Badge tone="muted">Browser demo check</Badge>
+            </div>
+            <p className="mt-1 text-xs text-[#6C7382]">
+              No document re-upload needed for <strong>{selected.username}</strong>. Confirm your
+              face first to unlock the 18+ QR &amp; verification code.
+            </p>
+
+            {loadingFace ? (
+              <div className="mt-6 flex items-center gap-2 text-sm text-[#6C7382]">
+                <Loader2 className="h-4 w-4 animate-spin" />
+                Preparing encrypted face check…
+              </div>
+            ) : (
+              <>
+                <div className="mt-5 flex flex-col items-center rounded-xl border border-[#DFDDD4] bg-[#F9F8F5] p-5">
+                  {cameraOn ? (
+                    <div className="h-52 w-52 overflow-hidden rounded-2xl border-2 border-[#141619] bg-black">
+                      <video
+                        ref={videoRef}
+                        playsInline
+                        muted
+                        className="h-full w-full object-cover"
+                      />
+                    </div>
+                  ) : livePhoto ? (
+                    <img
+                      src={livePhoto}
+                      alt="Your captured selfie"
+                      className="h-52 w-52 rounded-2xl border-2 border-[#0F5132] object-cover shadow-xs"
+                    />
+                  ) : (
+                    <div className="flex h-52 w-52 flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#C8C5B9] bg-white px-4 text-center text-xs text-[#6C7382]">
+                      <Camera className="mb-2 h-7 w-7 text-[#8B919D]" />
+                      Look at the camera or upload a selfie to unlock your QR &amp; code
+                    </div>
+                  )}
+
+                  <div className="mt-4 flex flex-wrap justify-center gap-2">
+                    {cameraOn ? (
+                      <button
+                        type="button"
+                        onClick={captureSelfie}
+                        className="tt-btn-primary py-2 text-sm"
+                      >
+                        Capture Face
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => void startCamera()}
+                        className="tt-btn-dark py-2 text-sm"
+                      >
+                        <Camera className="h-4 w-4" />
+                        {livePhoto ? "Retake Photo" : "Start Camera"}
+                      </button>
+                    )}
+
+                    <input
+                      ref={selfieFileRef}
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={(e) => handleSelfieFile(e.target.files?.[0] ?? null)}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => selfieFileRef.current?.click()}
+                      className="tt-btn-secondary py-2 text-sm"
+                    >
+                      <Upload className="h-4 w-4" />
+                      Upload Selfie
+                    </button>
+                  </div>
                 </div>
-                <div className="mt-3 flex items-start gap-2 text-xs text-[#8A4B08]">
-                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
-                  <span>
-                    Private key is encrypted locally with AES-GCM-256 and PBKDF2-SHA256 (600,000
-                    iterations).
-                  </span>
+
+                {faceError ? (
+                  <div className="mt-4 rounded-xl border border-[#F3C4C4] bg-[#FEF2F2] px-4 py-2.5 text-xs font-medium text-[#991B1B]">
+                    {faceError}
+                  </div>
+                ) : null}
+
+                <button
+                  type="button"
+                  disabled={!livePhoto || !refFace || verifyingFace}
+                  onClick={() => void handleVerifyFaceAndUnlock()}
+                  className="tt-btn-primary mt-5 w-full py-3 text-base"
+                >
+                  {verifyingFace ? (
+                    <>
+                      <Loader2 className="h-4.5 w-4.5 animate-spin" />
+                      Recognizing Face…
+                    </>
+                  ) : (
+                    <>
+                      <UserCheck className="h-4.5 w-4.5" />
+                      Verify Face &amp; Unlock QR Code
+                    </>
+                  )}
+                </button>
+
+                {faceResult ? (
+                  <div
+                    className={`mt-4 rounded-xl border p-4 ${
+                      faceResult.verdict === "matched"
+                        ? "border-[#B8D9C8] bg-[#E8F3EE] text-[#0F5132]"
+                        : faceResult.verdict === "partial"
+                          ? "border-[#EBD194] bg-[#FFF8E6] text-[#8A4B08]"
+                          : "border-[#F3C4C4] bg-[#FEF2F2] text-[#991B1B]"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm font-bold">{faceResult.label}</span>
+                      <span className="font-mono text-lg font-bold">{faceResult.score}%</span>
+                    </div>
+                  </div>
+                ) : null}
+              </>
+            )}
+          </div>
+
+          {/* STEP 3: Locked until face passes, then shows QR + Code + 18+ + Privacy Shield */}
+          <div className="tt-card-elevated flex flex-col justify-between p-6 lg:col-span-6">
+            {!qrUnlocked ? (
+              <div className="flex flex-1 flex-col items-center justify-center py-12 text-center">
+                <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#F4F3EF] text-[#6C7382] ring-1 ring-[#DFDDD4]">
+                  <Lock className="h-8 w-8" />
+                </span>
+                <h2 className="mt-5 text-xl font-bold text-[#141619]">
+                  Step 3 — QR &amp; Code Locked
+                </h2>
+                <p className="mt-2 max-w-sm text-sm text-[#6C7382]">
+                  Complete face recognition for <strong>{selected.username}</strong> first. Once
+                  matched, your 18+ QR scanner code and verification code will appear here.
+                </p>
+
+                <div className="mt-8 w-full max-w-sm rounded-xl border border-[#DFDDD4] bg-[#F9F8F5] p-4 text-left text-xs">
+                  <div className="font-semibold uppercase tracking-wider text-[#0F5132]">
+                    Privacy Protected
+                  </div>
+                  <ul className="mt-2 space-y-1.5 text-[#4A5160]">
+                    <li className="flex items-center gap-2">
+                      <X className="h-3.5 w-3.5 text-[#991B1B]" /> Document image is never exposed
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <X className="h-3.5 w-3.5 text-[#991B1B]" /> Date of birth &amp; ID number stay
+                      secret
+                    </li>
+                  </ul>
                 </div>
               </div>
-            </div>
+            ) : (
+              <div className="flex flex-col items-center text-center">
+                <div className="flex w-full items-center justify-between">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#0F5132]">
+                    <QrCode className="h-4 w-4" />
+                    Step 3 — Unlocked 18+ Pass
+                  </span>
+                  <Badge tone={isExpired ? "red" : "amber"}>
+                    <Clock className="h-3.5 w-3.5" />
+                    {isExpired
+                      ? "Expired"
+                      : `Expires in ${formatCountdown(selected.codeExpiresAt, nowSec)}`}
+                  </Badge>
+                </div>
+
+                {/* Status Badges */}
+                <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+                  <Badge tone="teal">
+                    <UserCheck className="h-3.5 w-3.5" /> Face Matched
+                  </Badge>
+                  <Badge tone={selected.isAdult ? "teal" : "red"}>
+                    {selected.isAdult ? (
+                      <>
+                        <ShieldCheck className="h-3.5 w-3.5" /> 18+ Verified
+                      </>
+                    ) : (
+                      <>
+                        <ShieldAlert className="h-3.5 w-3.5" /> Under 18
+                      </>
+                    )}
+                  </Badge>
+                  <Badge tone="muted">Visit #{selected.visitCount}</Badge>
+                </div>
+
+                <div className="mt-5">
+                  <QrImage value={qrPayload} size={215} label={`18+ QR for ${selected.username}`} />
+                </div>
+
+                <div className="mt-5 w-full rounded-xl border border-[#DFDDD4] bg-[#F9F8F5] p-4">
+                  <div className="text-xs font-semibold uppercase tracking-wider text-[#6C7382]">
+                    One-Time Verification Code
+                  </div>
+                  <div className="mt-2 flex items-center justify-center gap-3">
+                    <span className="font-mono text-3xl font-bold tracking-[0.2em] text-[#141619]">
+                      {selected.verifyCode}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => void handleCopyCode(selected.verifyCode)}
+                      className="rounded-lg border border-[#C8C5B9] bg-white p-2 text-[#141619] transition hover:bg-[#ECEAE3]"
+                      aria-label="Copy code"
+                    >
+                      {copied ? (
+                        <Check className="h-4 w-4 text-[#0F5132]" />
+                      ) : (
+                        <Copy className="h-4 w-4" />
+                      )}
+                    </button>
+                  </div>
+                  <div className="mt-2 text-xs text-[#6C7382]">
+                    Last check-in: {formatTimestamp(selected.lastVisitAt)}
+                  </div>
+                </div>
+
+                {/* Zero-Exposure Privacy Summary */}
+                <div className="mt-4 grid w-full grid-cols-2 gap-3 text-left text-xs">
+                  <div className="rounded-lg border border-[#B8D9C8] bg-[#E8F3EE] p-3">
+                    <div className="font-semibold text-[#0F5132]">Shared at Desk</div>
+                    <div className="mt-1 text-[#141619]">• 18+ status only</div>
+                    <div className="text-[#141619]">• QR &amp; one-time code</div>
+                    <div className="text-[#141619]">• Face match passed</div>
+                  </div>
+                  <div className="rounded-lg border border-[#DFDDD4] bg-[#F4F3EF] p-3">
+                    <div className="font-semibold text-[#4A5160]">Kept Secret</div>
+                    <div className="mt-1 text-[#6C7382]">• ID document image</div>
+                    <div className="text-[#6C7382]">• Date of birth &amp; age</div>
+                    <div className="text-[#6C7382]">• Document number</div>
+                  </div>
+                </div>
+
+                <div className="mt-5 flex w-full flex-wrap gap-3">
+                  <button
+                    type="button"
+                    onClick={() => void refreshCode(selected.id)}
+                    disabled={refreshing}
+                    className="tt-btn-secondary flex-1 py-2.5 text-sm"
+                  >
+                    <RefreshCw className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`} />
+                    New Code
+                  </button>
+                  <Link
+                    href={`/verify?code=${encodeURIComponent(selected.verifyCode)}`}
+                    className="tt-btn-primary flex-1 py-2.5 text-sm"
+                  >
+                    Verify at Desk →
+                  </Link>
+                </div>
+              </div>
+            )}
           </div>
-        )}
-      </main>
+        </section>
+      ) : null}
+    </main>
+  );
+}
+
+export default function WalletPage() {
+  return (
+    <div className="flex min-h-screen flex-col">
+      <TopNav />
+      <Suspense
+        fallback={
+          <main className="tt-container flex-1 py-12 text-sm text-[#6C7382]">
+            Loading wallet…
+          </main>
+        }
+      >
+        <WalletContent />
+      </Suspense>
     </div>
   );
 }

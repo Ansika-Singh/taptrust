@@ -1,0 +1,57 @@
+import { describe, expect, it } from "vitest";
+import {
+  buildQrPayload,
+  calculateAge,
+  formatCountdown,
+  generateVerifyCode,
+  isAdultFromDob,
+  maskLast4,
+  normalizeUsername,
+  parseQrPayload,
+} from "./identity";
+
+describe("identity record helpers", () => {
+  it("normalizes usernames cleanly for search", () => {
+    expect(normalizeUsername("  Aarav   Rao ")).toBe("aarav rao");
+  });
+
+  it("calculates exact age and 18+ status across birthday boundaries", () => {
+    const ref = new Date("2026-05-15T00:00:00Z");
+    expect(calculateAge("2008-05-15", ref)).toBe(18);
+    expect(isAdultFromDob("2008-05-15", ref)).toBe(true);
+    expect(calculateAge("2008-05-16", ref)).toBe(17);
+    expect(isAdultFromDob("2008-05-16", ref)).toBe(false);
+    expect(calculateAge("invalid", ref)).toBeNull();
+    expect(calculateAge("2000-02-30", ref)).toBeNull();
+  });
+
+  it("generates unambiguous uppercase verification codes", () => {
+    const code = generateVerifyCode(6);
+    expect(code).toHaveLength(6);
+    expect(code).toMatch(/^[A-HJ-NP-Z2-9]{6}$/);
+  });
+
+  it("round-trips QR payload and supports plain code input", () => {
+    const payload = buildQrPayload({
+      id: "rec_123",
+      username: "Aarav Rao",
+      verifyCode: "AB34CD",
+      isAdult: true,
+      codeExpiresAt: 1800000000,
+    });
+    expect(parseQrPayload(payload)).toEqual({
+      code: "AB34CD",
+      id: "rec_123",
+      name: "Aarav Rao",
+    });
+    expect(parseQrPayload("ab34cd")).toEqual({ code: "AB34CD" });
+    expect(parseQrPayload("")).toBeNull();
+  });
+
+  it("formats countdown and masks last 4 digits", () => {
+    expect(formatCountdown(125, 0)).toBe("2:05");
+    expect(formatCountdown(10, 50)).toBe("0:00");
+    expect(maskLast4("4821")).toBe("•••• •••• 4821");
+    expect(maskLast4(null)).toBe("Not stored");
+  });
+});

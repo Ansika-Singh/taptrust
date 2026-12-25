@@ -5,37 +5,34 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import {
   ShieldCheck,
+  Home,
+  Upload,
   Wallet,
-  LayoutDashboard,
-  Radio,
-  FileCheck2,
-  BookOpen,
+  ScanFace,
   Menu,
   X,
 } from "lucide-react";
 
-interface NavProps {
-  chainMode?: "simulated" | "onchain";
-}
-
-export function TopNav({ chainMode }: NavProps) {
+export function TopNav({ chainMode: _chainMode }: { chainMode?: "simulated" | "onchain" } = {}) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
   const links = [
+    { href: "/", label: "Home", icon: Home },
+    { href: "/upload", label: "Upload ID", icon: Upload },
     { href: "/wallet", label: "Wallet", icon: Wallet },
-    { href: "/owner", label: "Owner Console", icon: LayoutDashboard },
-    { href: "/sim", label: "Reader Sim", icon: Radio },
-    { href: "/verify", label: "Verify Proof", icon: FileCheck2 },
-    { href: "/docs", label: "Docs", icon: BookOpen },
+    { href: "/verify", label: "Verify", icon: ScanFace },
   ];
+
+  const isActive = (href: string) =>
+    href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
 
   return (
     <header className="sticky top-0 z-40 border-b border-[#DFDDD4] bg-[#F4F3EF]/92 backdrop-blur-md">
       <div className="tt-container flex h-16 items-center justify-between gap-4">
         {/* Brand */}
         <Link href="/" className="flex shrink-0 items-center gap-2.5 text-[#141619]">
-          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#141619] text-white">
+          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#0F5132] text-white">
             <ShieldCheck className="h-5 w-5" />
           </span>
           <span className="text-lg font-bold tracking-tight">TapTrust</span>
@@ -44,17 +41,19 @@ export function TopNav({ chainMode }: NavProps) {
         {/* Desktop Links */}
         <nav className="hidden items-center gap-1 md:flex" aria-label="Primary navigation">
           {links.map((l) => {
-            const active = pathname === l.href || pathname.startsWith(`${l.href}/`);
+            const Icon = l.icon;
+            const active = isActive(l.href);
             return (
               <Link
                 key={l.href}
                 href={l.href}
-                className={`rounded-lg px-3.5 py-2 text-sm font-medium transition ${
+                className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition ${
                   active
-                    ? "bg-[#FFFFFF] text-[#0F5132] shadow-xs ring-1 ring-[#DFDDD4]"
+                    ? "bg-white text-[#0F5132] shadow-xs ring-1 ring-[#DFDDD4]"
                     : "text-[#4A5160] hover:bg-[#ECEAE3] hover:text-[#141619]"
                 }`}
               >
+                <Icon className="h-4 w-4" />
                 {l.label}
               </Link>
             );
@@ -63,25 +62,9 @@ export function TopNav({ chainMode }: NavProps) {
 
         {/* Right actions */}
         <div className="flex shrink-0 items-center gap-3">
-          {chainMode ? (
-            <span
-              className={`hidden items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium lg:inline-flex ${
-                chainMode === "onchain"
-                  ? "border-[#B8D9C8] bg-[#E8F3EE] text-[#0F5132]"
-                  : "border-[#EBD194] bg-[#FFF8E6] text-[#8A4B08]"
-              }`}
-            >
-              <span
-                className={`h-1.5 w-1.5 rounded-full ${
-                  chainMode === "onchain" ? "bg-[#0F5132]" : "bg-[#B45309]"
-                }`}
-              />
-              {chainMode === "onchain" ? "Polygon Amoy" : "Simulated chain"}
-            </span>
-          ) : null}
-
-          <Link href="/wallet" className="tt-btn-primary hidden py-2 text-sm sm:inline-flex">
-            Open Wallet
+          <Link href="/upload" className="tt-btn-primary hidden py-2 text-sm sm:inline-flex">
+            <Upload className="h-4 w-4" />
+            Upload Document
           </Link>
 
           <button
@@ -101,7 +84,7 @@ export function TopNav({ chainMode }: NavProps) {
           <nav className="flex flex-col gap-1" aria-label="Mobile navigation">
             {links.map((l) => {
               const Icon = l.icon;
-              const active = pathname === l.href || pathname.startsWith(`${l.href}/`);
+              const active = isActive(l.href);
               return (
                 <Link
                   key={l.href}

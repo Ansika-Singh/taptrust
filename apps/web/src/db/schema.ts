@@ -171,3 +171,21 @@ export const chainLedger = pgTable("chain_ledger", {
   txId: text("tx_id").notNull(),
   ts: integer("ts").notNull(),
 });
+
+export const identityRecords = pgTable("identity_records", {
+  id: text("id").primaryKey(),
+  username: text("username").notNull(),
+  usernameKey: text("username_key").notNull(),
+  docType: text("doc_type").notNull(),
+  dob: text("dob").notNull(),
+  age: integer("age").notNull(),
+  isAdult: boolean("is_adult").notNull(),
+  docLast4: text("doc_last4"),
+  documentImage: text("document_image").notNull(),
+  faceImage: text("face_image").notNull(),
+  verifyCode: text("verify_code").notNull(),
+  codeExpiresAt: integer("code_expires_at").notNull(),
+  visitCount: integer("visit_count").notNull().default(0),
+  lastVisitAt: integer("last_visit_at"),
+  createdAt: integer("created_at").notNull(),
+});

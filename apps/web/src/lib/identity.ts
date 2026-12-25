@@ -1,0 +1,135 @@
+export const DOC_TYPES = [
+  "Aadhaar Card",
+  "PAN Card",
+  "Passport",
+  "Driving Licence",
+  "Student ID",
+] as const;
+
+export type DocType = (typeof DOC_TYPES)[number];
+
+/**
+ * Privacy-safe public view of a saved record.
+ * NEVER includes documentImage, dob, or docLast4.
+ */
+export interface IdentityRecordDTO {
+  id: string;
+  username: string;
+  isAdult: boolean;
+  verifyCode: string;
+  codeExpiresAt: number;
+  visitCount: number;
+  lastVisitAt: number | null;
+  createdAt: number;
+}
+
+export const CODE_TTL_SECONDS = 300; // 5 minutes
+const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+
+export function normalizeUsername(name: string): string {
+  return name.trim().replace(/\s+/g, " ").toLowerCase();
+}
+
+export function calculateAge(dob: string, refDate: Date = new Date()): number | null {
+  const m = dob.trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!m) return null;
+  const year = Number(m[1]);
+  const month = Number(m[2]);
+  const day = Number(m[3]);
+  if (month < 1 || month > 12 || day < 1 || day > 31) return null;
+
+  const check = new Date(Date.UTC(year, month - 1, day));
+  if (
+    check.getUTCFullYear() !== year ||
+    check.getUTCMonth() !== month - 1 ||
+    check.getUTCDate() !== day
+  ) {
+    return null;
+  }
+
+  const refYear = refDate.getUTCFullYear();
+  const refMonth = refDate.getUTCMonth() + 1;
+  const refDay = refDate.getUTCDate();
+
+  let age = refYear - year;
+  if (refMonth < month || (refMonth === month && refDay < day)) {
+    age -= 1;
+  }
+  if (age < 0 || age > 130) return null;
+  return age;
+}
+
+export function isAdultFromDob(dob: string, refDate: Date = new Date()): boolean {
+  const age = calculateAge(dob, refDate);
+  return age !== null && age >= 18;
+}
+
+export function generateVerifyCode(length = 6): string {
+  let out = "";
+  const bytes = new Uint8Array(length);
+  if (typeof globalThis.crypto !== "undefined" && globalThis.crypto.getRandomValues) {
+    globalThis.crypto.getRandomValues(bytes);
+    for (let i = 0; i < length; i++) {
+      out += CODE_ALPHABET[bytes[i]! % CODE_ALPHABET.length];
+    }
+    return out;
+  }
+  for (let i = 0; i < length; i++) {
+    out += CODE_ALPHABET[Math.floor(Math.random() * CODE_ALPHABET.length)];
+  }
+  return out;
+}
+
+export function buildQrPayload(record: {
+  id: string;
+  username: string;
+  verifyCode: string;
+  isAdult: boolean;
+  codeExpiresAt: number;
+}): string {
+  return JSON.stringify({
+    v: 1,
+    app: "TapTrust",
+    id: record.id,
+    name: record.username,
+    code: record.verifyCode,
+    age18Plus: record.isAdult,
+    exp: record.codeExpiresAt,
+  });
+}
+
+export function parseQrPayload(raw: string): { code: string; id?: string; name?: string } | null {
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+
+  // Support raw 6-char code
+  if (/^[A-Za-z0-9]{4,10}$/.test(trimmed)) {
+    return { code: trimmed.toUpperCase() };
+  }
+
+  try {
+    const parsed = JSON.parse(trimmed) as Record<string, unknown>;
+    if (typeof parsed.code === "string" && parsed.code.trim().length > 0) {
+      return {
+        code: parsed.code.trim().toUpperCase(),
+        id: typeof parsed.id === "string" ? parsed.id : undefined,
+        name: typeof parsed.name === "string" ? parsed.name : undefined,
+      };
+    }
+  } catch {
+    // ignore invalid JSON
+  }
+  return null;
+}
+
+export function formatCountdown(expiresAtSec: number, nowSec: number): string {
+  const rem = Math.max(0, expiresAtSec - nowSec);
+  const mins = Math.floor(rem / 60);
+  const secs = rem % 60;
+  return `${mins}:${secs.toString().padStart(2, "0")}`;
+}
+
+export function maskLast4(last4: string | null | undefined): string {
+  if (!last4 || !last4.trim()) return "Not stored";
+  return `•••• •••• ${last4.trim().slice(-4)}`;
+}
