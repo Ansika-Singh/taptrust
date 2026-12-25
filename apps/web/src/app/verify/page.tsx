@@ -16,6 +16,7 @@ import {
   Search,
   ShieldAlert,
   ShieldCheck,
+  Sparkles,
   Upload,
   UserCheck,
   X,
@@ -24,6 +25,11 @@ import {
 import { TopNav } from "@/components/TopNav";
 import { Badge, formatTimestamp } from "@/components/UiBits";
 import { type FaceMatchResult, compareFaceImages } from "@/lib/face-match";
+import {
+  type GuardSummaryStats,
+  formatSafetySummary,
+  parsePolicyCommand,
+} from "@/lib/guard-agent";
 import {
   type IdentityRecordDTO,
   VENUE_POLICIES,
@@ -56,6 +62,11 @@ function VerifyContent() {
   const [codeUsed, setCodeUsed] = useState(false);
   const [lookupError, setLookupError] = useState<string | null>(null);
 
+  // Guard Agent: plain-English policy copilot + zero-PII daily safety summary
+  const [agentInput, setAgentInput] = useState("");
+  const [agentReply, setAgentReply] = useState<string | null>(null);
+  const [summaryText, setSummaryText] = useState<string>("");
+
   // QR Scanner camera state
   const qrVideoRef = useRef<HTMLVideoElement>(null);
   const qrStreamRef = useRef<MediaStream | null>(null);
@@ -73,6 +84,34 @@ function VerifyContent() {
   const [comparing, setComparing] = useState(false);
   const [faceResult, setFaceResult] = useState<FaceMatchResult | null>(null);
   const [faceError, setFaceError] = useState<string | null>(null);
+
+  const loadSummary = useCallback(async () => {
+    try {
+      const res = await fetch("/api/records/summary");
+      const data = (await res.json()) as { ok: boolean; stats?: GuardSummaryStats };
+      if (data.ok && data.stats) {
+        setSummaryText(formatSafetySummary(data.stats));
+      }
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadSummary();
+  }, [loadSummary]);
+
+  function handleAgentSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    const res = parsePolicyCommand(agentInput);
+    setAgentReply(res.reply);
+    if (res.action === "set_policy") {
+      setVenuePolicy(res.policy);
+    } else if (res.action === "show_summary") {
+      void loadSummary();
+    }
+    setAgentInput("");
+  }
 
   const stopQrCamera = useCallback(() => {
     if (qrScanTimerRef.current) {
@@ -442,6 +481,34 @@ function VerifyContent() {
           </div>
         </div>
       ) : null}
+
+      {/* Guard Agent: Plain-English Policy Copilot + Live Safety Summary */}
+      <section className="tt-card mt-6 border-[#B8D9C8] bg-[#FCFDFC] p-4 sm:p-5">
+        <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#0F5132]">
+            <Sparkles className="h-4 w-4" />
+            Guard Agent · Zero-PII Policy &amp; Safety Copilot
+          </div>
+          {summaryText ? (
+            <span className="text-xs font-medium text-[#4A5160]">{summaryText}</span>
+          ) : null}
+        </div>
+        <form onSubmit={handleAgentSubmit} className="mt-3 flex flex-col gap-2 sm:flex-row">
+          <input
+            type="text"
+            value={agentInput}
+            onChange={(e) => setAgentInput(e.target.value)}
+            placeholder='Ask agent: "21+ only tonight", "school mode", "hotel 18+ mode", or "safety summary"…'
+            className="tt-input py-2 text-sm"
+          />
+          <button type="submit" className="tt-btn-dark py-2 text-sm">
+            Run Agent
+          </button>
+        </form>
+        {agentReply ? (
+          <p className="mt-2 text-xs font-semibold text-[#0F5132]">Agent: {agentReply}</p>
+        ) : null}
+      </section>
 
       {/* Step 1: Lookup */}
       <section className="tt-card mt-8 p-6">

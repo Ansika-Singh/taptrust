@@ -21,6 +21,7 @@ import {
   type DocumentAnalysisResult,
   analyzeUploadedDocument,
 } from "@/lib/doc-analyzer";
+import { evaluateDocumentUpload } from "@/lib/guard-agent";
 import {
   DOC_TYPES,
   type DocType,
@@ -110,6 +111,9 @@ export default function UploadPage() {
   const derivedAge = extractedDob ? calculateAge(extractedDob) : null;
   const derivedAdult = derivedAge !== null && derivedAge >= 18;
   const isSuspicious = analysis?.verdict === "suspicious";
+  const guardVerdict = analysis
+    ? evaluateDocumentUpload(analysis, Boolean(faceImage || documentImage))
+    : null;
 
   const loadRecords = useCallback(async () => {
     try {
@@ -647,6 +651,31 @@ export default function UploadPage() {
                     </div>
                   )}
                 </div>
+
+                {/* Guard Agent Triage Decision */}
+                {guardVerdict && !analyzing ? (
+                  <div
+                    className={`rounded-xl border p-4 text-xs ${
+                      guardVerdict.decision === "AUTO_APPROVE"
+                        ? "border-[#B8D9C8] bg-[#E8F3EE] text-[#0F5132]"
+                        : guardVerdict.decision === "REQUEST_RECAPTURE"
+                          ? "border-[#EBD194] bg-[#FFF8E6] text-[#8A4B08]"
+                          : "border-[#F3C4C4] bg-[#FEF2F2] text-[#991B1B]"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="font-bold uppercase tracking-wider">
+                        Guard Agent · {guardVerdict.decision.replace("_", " ")}
+                      </span>
+                      <span className="font-mono text-[10px] uppercase opacity-80">
+                        Risk: {guardVerdict.riskLevel}
+                      </span>
+                    </div>
+                    <div className="mt-1.5 text-sm font-bold">{guardVerdict.headline}</div>
+                    <p className="mt-1 opacity-90">{guardVerdict.explanation}</p>
+                    <p className="mt-1.5 font-medium">Next: {guardVerdict.nextAction}</p>
+                  </div>
+                ) : null}
 
                 <div>
                   <label htmlFor="docLast4" className="mb-1.5 block text-sm font-medium text-[#141619]">

@@ -5,6 +5,11 @@ import {
   extractNameFromText,
 } from "./doc-analyzer";
 import {
+  evaluateDocumentUpload,
+  formatSafetySummary,
+  parsePolicyCommand,
+} from "./guard-agent";
+import {
   buildQrPayload,
   calculateAge,
   formatCountdown,
@@ -86,5 +91,63 @@ describe("identity record helpers", () => {
     expect(extractLast4FromText(sampleOcr)).toBe("4821");
     expect(extractDobFromText("Year of Birth: 1998")).toBe("1998-01-01");
     expect(extractDobFromText("no date here")).toBeNull();
+  });
+
+  it("triages documents and parses Guard Agent policy commands", () => {
+    const autoOk = evaluateDocumentUpload(
+      {
+        verdict: "real",
+        label: "Document Appears Real",
+        reasons: [],
+        extractedDob: "2002-04-10",
+        suggestedName: "Aarav Rao",
+        extractedLast4: "4821",
+        metadataFlags: [],
+        elaAnomaly: false,
+        syntheticTexture: false,
+        checks: { metadata: "pass", ela: "pass", texture: "pass", ocr: "pass" },
+      },
+      true,
+    );
+    expect(autoOk.decision).toBe("AUTO_APPROVE");
+
+    const escalate = evaluateDocumentUpload(
+      {
+        verdict: "suspicious",
+        label: "Suspected AI-Generated / Tampered Document",
+        reasons: ["Metadata flagged photoshop."],
+        extractedDob: "2002-04-10",
+        suggestedName: "Test",
+        extractedLast4: null,
+        metadataFlags: ["photoshop"],
+        elaAnomaly: false,
+        syntheticTexture: false,
+        checks: { metadata: "fail", ela: "pass", texture: "pass", ocr: "pass" },
+      },
+      true,
+    );
+    expect(escalate.decision).toBe("ESCALATE_STAFF");
+
+    expect(parsePolicyCommand("allow 21+ only tonight")).toMatchObject({
+      action: "set_policy",
+      policy: "restricted_21",
+    });
+    expect(parsePolicyCommand("school mode")).toMatchObject({
+      action: "set_policy",
+      policy: "school_all",
+    });
+    expect(parsePolicyCommand("show safety summary")).toMatchObject({
+      action: "show_summary",
+    });
+    expect(
+      formatSafetySummary({
+        totalRegistered: 10,
+        returningGuests: 4,
+        totalVisits: 9,
+        adultEligible: 8,
+        verifiedByPhone: 3,
+        consumedCodes: 3,
+      }),
+    ).toContain("0 documents exposed");
   });
 });
