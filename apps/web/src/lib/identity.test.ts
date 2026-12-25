@@ -91,6 +91,14 @@ describe("identity record helpers", () => {
     expect(extractLast4FromText(sampleOcr)).toBe("4821");
     expect(extractDobFromText("Year of Birth: 1998")).toBe("1998-01-01");
     expect(extractDobFromText("DOB : 14 / O3 / 2OO4")).toBe("2004-03-14");
+    // Passport month-name dates: picks oldest date (DOB), ignores Issue & Expiry
+    expect(
+      extractDobFromText("PASSPORT\n14 MAR 2003\nISSUE 10 AUG 2024\nEXPIRY 09 AUG 2034"),
+    ).toBe("2003-03-14");
+    // Synthetic passport MRZ line 2 (YYMMDD = 030314)
+    expect(extractDobFromText("P123456789IND0303145M3408091<<<<<<<<<<<<02")).toBe(
+      "2003-03-14",
+    );
     expect(extractDobFromText("no date here")).toBeNull();
   });
 

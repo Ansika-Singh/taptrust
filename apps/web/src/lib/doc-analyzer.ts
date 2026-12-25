@@ -52,14 +52,80 @@ function fixOcrDigits(raw: string): string {
     .replace(/[Bb]/g, "8");
 }
 
+const MONTH_MAP: Record<string, string> = {
+  jan: "01",
+  january: "01",
+  feb: "02",
+  february: "02",
+  mar: "03",
+  march: "03",
+  apr: "04",
+  april: "04",
+  may: "05",
+  jun: "06",
+  june: "06",
+  jul: "07",
+  july: "07",
+  aug: "08",
+  august: "08",
+  sep: "09",
+  sept: "09",
+  september: "09",
+  oct: "10",
+  october: "10",
+  nov: "11",
+  november: "11",
+  dec: "12",
+  december: "12",
+};
+
 /**
- * Extract DOB in YYYY-MM-DD format from OCR text (supports Aadhaar DD/MM/YYYY,
- * DD-MM-YYYY, spaces around slashes, OCR char confusion, YYYY-MM-DD, and YOB: YYYY).
+ * Extract DOB from ICAO 9303 Passport MRZ line 2 (YYMMDD right before gender M/F/X/<).
+ */
+function extractDobFromMrz(text: string): string | null {
+  const compact = text.toUpperCase().replace(/\s+/g, "");
+  // Standard passport MRZ line 2 pattern: ...<3-letter-country><6-digit-DOB><check><M|F|X|<><6-digit-exp>
+  const m = compact.match(/[A-Z]{3}(\d{6})\d[MFX<](\d{6})/);
+  if (!m) return null;
+  const yy = Number(m[1]!.slice(0, 2));
+  const mm = m[1]!.slice(2, 4);
+  const dd = m[1]!.slice(4, 6);
+  const currentYY = new Date().getUTCFullYear() % 100;
+  const yyyy = yy <= currentYY ? 2000 + yy : 1900 + yy;
+  const candidate = `${yyyy}-${mm}-${dd}`;
+  return isPlausibleDob(candidate) ? candidate : null;
+}
+
+/**
+ * Extract DOB in YYYY-MM-DD format from OCR text.
+ * Supports:
+ * - Aadhaar numeric dates: DD/MM/YYYY, DD-MM-YYYY, spaces, OCR typos
+ * - Passport / Licence month-name dates: 16 FEB 2005, 14 March 2004
+ * - Passport MRZ line 2: YYMMDD
+ * - YYYY-MM-DD and Year of Birth: YYYY
  */
 export function extractDobFromText(text: string): string | null {
+  // Pass 0: Passport MRZ line 2 (extremely accurate when present!)
+  const mrzDob = extractDobFromMrz(text);
+  if (mrzDob) return mrzDob;
+
   const cleaned = text.replace(/\|/g, "/").replace(/\s+/g, " ");
 
-  // Pass 1: Explicit DOB label (allows spaces around separators like "14 / 03 / 2004")
+  // Pass 1: Explicit DOB label with month name (e.g. "Date of Birth 16 FEB 2005")
+  const labeledMonth = cleaned.match(
+    /(?:d\s*\.?\s*o\s*\.?\s*b|birth|date\s*of\s*birth)[^0-9A-Za-z]{0,16}(\d{1,2})\s+([A-Za-z]{3,9})\s+(\d{4})/i,
+  );
+  if (labeledMonth) {
+    const dd = labeledMonth[1]!.padStart(2, "0");
+    const mm = MONTH_MAP[labeledMonth[2]!.toLowerCase()];
+    const yyyy = labeledMonth[3]!;
+    if (mm) {
+      const candidate = `${yyyy}-${mm}-${dd}`;
+      if (isPlausibleDob(candidate)) return candidate;
+    }
+  }
+
+  // Pass 2: Explicit DOB label with numeric date (allows spaces around separators)
   const labeled = cleaned.match(
     /(?:d\s*\.?\s*o\s*\.?\s*b|birth|date\s*of\s*birth|born)[^0-9A-Za-z]{0,14}([0-9OoIlSsZzBb]{1,2})\s*[/\-. ]\s*([0-9OoIlSsZzBb]{1,2})\s*[/\-. ]\s*([0-9OoIlSsZzBb]{4})/i,
   );
@@ -71,21 +137,46 @@ export function extractDobFromText(text: string): string | null {
     if (isPlausibleDob(candidate)) return candidate;
   }
 
-  // Pass 2: General DD/MM/YYYY or DD-MM-YYYY (with optional spaces around separator)
+  // Pass 3: Month-name dates anywhere on card/passport (e.g. "16 FEB 2005")
+  // On passports, multiple dates exist (DOB, Date of Issue, Date of Expiry) —
+  // pick the OLDEST plausible date (which is always the Date of Birth!).
+  const monthCandidates: string[] = [];
+  const monthRegex = /\b(\d{1,2})\s+([A-Za-z]{3,9})\s+(\d{4})\b/g;
+  for (const m of cleaned.matchAll(monthRegex)) {
+    const dd = m[1]!.padStart(2, "0");
+    const mm = MONTH_MAP[m[2]!.toLowerCase()];
+    const yyyy = m[3]!;
+    if (!mm) continue;
+    const candidate = `${yyyy}-${mm}-${dd}`;
+    if (isPlausibleDob(candidate)) {
+      monthCandidates.push(candidate);
+    }
+  }
+  if (monthCandidates.length > 0) {
+    monthCandidates.sort();
+    return monthCandidates[0]!;
+  }
+
+  // Pass 4: General DD/MM/YYYY or DD-MM-YYYY (with optional spaces around separator)
   const dmyMatches = [
     ...cleaned.matchAll(
       /\b([0-9OoIlSsZzBb]{2})\s*[/\-.]\s*([0-9OoIlSsZzBb]{2})\s*[/\-.]\s*([0-9OoIlSsZzBb]{4})\b/g,
     ),
   ];
+  const numericCandidates: string[] = [];
   for (const m of dmyMatches) {
     const dd = fixOcrDigits(m[1]!);
     const mm = fixOcrDigits(m[2]!);
     const yyyy = fixOcrDigits(m[3]!);
     const candidate = `${yyyy}-${mm}-${dd}`;
-    if (isPlausibleDob(candidate)) return candidate;
+    if (isPlausibleDob(candidate)) numericCandidates.push(candidate);
+  }
+  if (numericCandidates.length > 0) {
+    numericCandidates.sort();
+    return numericCandidates[0]!;
   }
 
-  // Pass 3: YYYY-MM-DD
+  // Pass 5: YYYY-MM-DD
   const ymdMatch = cleaned.match(/\b(\d{4})\s*[/\-.]\s*(\d{2})\s*[/\-.]\s*(\d{2})\b/);
   if (ymdMatch) {
     const [, yyyy, mm, dd] = ymdMatch;
@@ -93,7 +184,7 @@ export function extractDobFromText(text: string): string | null {
     if (isPlausibleDob(candidate)) return candidate;
   }
 
-  // Pass 4: Year of Birth (older Aadhaar cards only print YOB)
+  // Pass 6: Year of Birth (older Aadhaar cards only print YOB)
   const yobMatch = cleaned.match(/(?:year\s*of\s*birth|y\s*\.?\s*o\s*\.?\s*b)[^0-9]{0,12}(\d{4})/i);
   if (yobMatch) {
     const yyyy = yobMatch[1]!;
@@ -133,11 +224,29 @@ export function extractLast4FromText(text: string): string | null {
 }
 
 /**
- * Best-effort name suggestion from OCR lines (skips known ID header words).
+ * Best-effort name suggestion from OCR lines (supports Passport MRZ line 1
+ * `P<CCCSURNAME<<GIVEN<NAMES<<<<` and skips known ID header words).
  */
 export function extractNameFromText(text: string): string | null {
+  // Passport MRZ line 1 gives clean, exact name!
+  const mrzName = text
+    .toUpperCase()
+    .match(/P<[A-Z<]{3}([A-Z<]+)<<([A-Z<]+)/);
+  if (mrzName) {
+    const surname = (mrzName[1] ?? "").replace(/<+/g, " ").trim();
+    const given = (mrzName[2] ?? "").replace(/<+/g, " ").trim();
+    const combined = `${given} ${surname}`.trim();
+    if (combined.length >= 3 && combined.length <= 50) {
+      return combined
+        .split(/\s+/)
+        .filter(Boolean)
+        .map((w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())
+        .join(" ");
+    }
+  }
+
   const skipPattern =
-    /(government|india|authority|unique|identification|aadhaar|aadhar|uidai|male|female|dob|birth|year|address|valid|sample|synthetic|demo|card|passport|income|tax|permanent|account|taptrust|affiliated|masked|number|full\s*name)/i;
+    /(government|india|nepal|passport|authority|unique|identification|aadhaar|aadhar|uidai|male|female|dob|birth|year|address|valid|sample|synthetic|demo|card|income|tax|permanent|account|taptrust|affiliated|masked|number|full\s*name|surname|nationality|issue|expiry|ministry|department)/i;
 
   const lines = text
     .split(/\r?\n/)
