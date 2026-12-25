@@ -172,7 +172,6 @@ function VerifyContent() {
     } else if (mode === "name" && !isFromQrScan) {
       void searchByName(initialQuery);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {

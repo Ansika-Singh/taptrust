@@ -1,53 +1,9 @@
 import { expect, test } from "@playwright/test";
 
-async function ownerLogin(page: import("@playwright/test").Page) {
-  await page.goto("/owner");
-  await page.locator("#owner-passcode").fill(process.env.OWNER_PASSCODE || "demo1234");
-  await page.getByRole("button", { name: /Sign in as Owner/i }).click();
-  await expect(page).toHaveURL(/\/owner\/devices/);
-}
+const TINY_PNG =
+  "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=";
 
-async function unlockIfPrompted(page: import("@playwright/test").Page) {
-  const unlockBtn = page.getByRole("button", { name: /^Unlock$/i });
-  if (await unlockBtn.isVisible({ timeout: 1500 }).catch(() => false)) {
-    const pw = page.locator('input[type="password"]');
-    await pw.fill("1234");
-    await unlockBtn.click();
-  }
-}
-
-async function onboardPersona(
-  page: import("@playwright/test").Page,
-  persona: "Aarav Rao" | "Meera Nair" | "Kabir Shah",
-) {
-  await page.goto("/wallet/onboard");
-  const pinInput = page.locator("#onboard-pin");
-  if (await pinInput.isVisible({ timeout: 1500 }).catch(() => false)) {
-    await pinInput.fill("1234");
-    await page.getByRole("button", { name: /Create Encrypted Keypair|Unlock & Continue/i }).click();
-  }
-  await page.getByRole("button", { name: new RegExp(persona, "i") }).click();
-  await expect(page.locator("#ekyc-xml")).toContainText("OfflinePaperlessKyc");
-  await page.getByRole("button", { name: /Verify XMLDSig & Issue Credential/i }).click();
-  await expect(page.getByText(/Signature Verified!/i)).toBeVisible();
-  await page.getByRole("button", { name: /Go to Wallet/i }).click();
-  await expect(page.getByText(persona)).toBeVisible();
-}
-
-async function presentCode(
-  walletPage: import("@playwright/test").Page,
-  code: string,
-) {
-  await walletPage.goto(`/wallet/present?code=${code}`);
-  await unlockIfPrompted(walletPage);
-  await walletPage.getByRole("button", { name: /Verify Reader & Review Request/i }).click();
-  await expect(walletPage.getByText(/This device WILL learn/i)).toBeVisible();
-  await expect(walletPage.getByText(/This device will NOT learn/i)).toBeVisible();
-  await walletPage.getByRole("button", { name: /Approve & Send/i }).click();
-  await expect(walletPage.getByText(/Pass Submitted!/i)).toBeVisible();
-}
-
-test.describe("TapTrust End-to-End Flows (PART K)", () => {
+test.describe("TapTrust End-to-End Flows", () => {
   test("1. landing page & health endpoint OK", async ({ page, request }) => {
     const health = await request.get("/api/health");
     expect(health.ok()).toBe(true);
@@ -55,134 +11,115 @@ test.describe("TapTrust End-to-End Flows (PART K)", () => {
     expect(json.ok).toBe(true);
 
     await page.goto("/");
-    await expect(page.getByRole("heading", { name: /Prove a claim/i })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /Verify your age/i })).toBeVisible();
     await expect(page.getByText(/Not affiliated with UIDAI/i)).toBeVisible();
   });
 
-  test("2-6. full wallet, invite, GRANTED, Meera DENIED, Kabir DENIED, revoke, offline sync", async ({
-    browser,
-  }) => {
-    const readerCtx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
-    const walletCtx = await browser.newContext({ viewport: { width: 390, height: 844 } });
-    const readerPage = await readerCtx.newPage();
-    const walletPage = await walletCtx.newPage();
-
-    try {
-      // Pair Hostel Gate A simulated reader
-      await readerPage.goto("/sim/reader/dev_hostel_gate");
-      const pairBtn = readerPage.getByRole("button", { name: /Pair Reader/i });
-      if (await pairBtn.isVisible({ timeout: 2000 }).catch(() => false)) {
-        await readerPage.locator("#pair-code").fill("GATEA001");
-        await pairBtn.click();
-      }
-      await expect(readerPage.getByTestId("relay-code-display")).not.toHaveText("……");
-      await expect(readerPage.getByTestId("relay-code-display")).not.toHaveText("");
-
-      // (1) Onboard Aarav Rao
-      await onboardPersona(walletPage, "Aarav Rao");
-      await expect(walletPage.getByText("SAMPLE DATA", { exact: true })).toBeVisible();
-      await expect(walletPage.getByText(/XXXX-XXXX-0000/i)).toBeVisible();
-
-      // (2) Accept hostel-a invite grant
-      await walletPage.goto("/wallet/join?token=INV-HOSTEL-DEMO");
-      await unlockIfPrompted(walletPage);
-      await walletPage.getByRole("button", { name: /Accept & Store Grant/i }).click();
-      await expect(walletPage.getByText(/Grant Received!/i)).toBeVisible();
-
-      // Present pass to reader -> GRANTED
-      const code1 = (await readerPage.getByTestId("relay-code-display").innerText()).trim();
-      await presentCode(walletPage, code1);
-      await expect(readerPage.getByTestId("reader-result")).toContainText("GRANTED");
-      await expect(readerPage.getByTestId("reader-result")).toContainText("OK");
-
-      // (3) Meera (17) -> DENIED ERR_CLAIM_FAIL
-      await onboardPersona(walletPage, "Meera Nair");
-      const code2 = (await readerPage.getByTestId("relay-code-display").innerText()).trim();
-      await presentCode(walletPage, code2);
-      await expect(readerPage.getByTestId("reader-result")).toContainText("DENIED");
-      await expect(readerPage.getByTestId("reader-result")).toContainText("ERR_CLAIM_FAIL");
-
-      // (4) Kabir (adult, no grant) -> DENIED ERR_GRANT_MISSING
-      const freshKabirCtx = await browser.newContext({ viewport: { width: 390, height: 844 } });
-      const kabirPage = await freshKabirCtx.newPage();
-      await onboardPersona(kabirPage, "Kabir Shah");
-      const code3 = (await readerPage.getByTestId("relay-code-display").innerText()).trim();
-      await presentCode(kabirPage, code3);
-      await expect(readerPage.getByTestId("reader-result")).toContainText("DENIED");
-      await expect(readerPage.getByTestId("reader-result")).toContainText("ERR_GRANT_MISSING");
-      await freshKabirCtx.close();
-
-      // (5) Owner revokes Aarav's grant -> refresh reader -> DENIED ERR_REVOKED
-      await onboardPersona(walletPage, "Aarav Rao");
-      const ownerPage = await readerCtx.newPage();
-      await ownerLogin(ownerPage);
-      await ownerPage.goto("/owner/members");
-      const revokeBtn = ownerPage.getByRole("button", { name: /Revoke/i }).first();
-      await revokeBtn.click();
-      await expect(ownerPage.getByText(/Grant revoked!/i)).toBeVisible();
-      await ownerPage.close();
-
-      await readerPage.getByRole("button", { name: /Refresh Policy/i }).click();
-      await expect(readerPage.getByText(/Policy refreshed/i)).toBeVisible();
-      const code4 = (await readerPage.getByTestId("relay-code-display").innerText()).trim();
-      await presentCode(walletPage, code4);
-      await expect(readerPage.getByTestId("reader-result")).toContainText("DENIED");
-      await expect(readerPage.getByTestId("reader-result")).toContainText("ERR_REVOKED");
-
-      // (6) Offline toggle works & restores cleanly
-      await readerPage.getByRole("button", { name: /Simulate Network Loss/i }).click();
-      await expect(readerPage.getByText(/Network loss simulated/i)).toBeVisible();
-      await readerPage.getByRole("button", { name: /Restore Network/i }).click();
-      await expect(readerPage.getByText(/Network restored/i)).toBeVisible();
-    } finally {
-      await readerCtx.close();
-      await walletCtx.close();
-    }
-  });
-
-  test("7. locker metered session -> mock UPI pay -> signed receipt", async ({ browser }) => {
-    const readerCtx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
-    const walletCtx = await browser.newContext({ viewport: { width: 390, height: 844 } });
-    const readerPage = await readerCtx.newPage();
-    const walletPage = await walletCtx.newPage();
-
-    try {
-      await readerPage.goto("/sim/reader/dev_locker_07");
-      const pairBtn = readerPage.getByRole("button", { name: /Pair Reader/i });
-      if (await pairBtn.isVisible({ timeout: 2000 }).catch(() => false)) {
-        await readerPage.locator("#pair-code").fill("LOCKR007");
-        await pairBtn.click();
-      }
-      await expect(readerPage.getByTestId("relay-code-display")).not.toHaveText("……");
-
-      await onboardPersona(walletPage, "Aarav Rao");
-      const code = (await readerPage.getByTestId("relay-code-display").innerText()).trim();
-      await presentCode(walletPage, code);
-
-      await expect(readerPage.getByTestId("reader-result")).toContainText("GRANTED");
-      await readerPage.getByRole("button", { name: /End Session & Bill/i }).click();
-      await expect(readerPage.getByText(/MOCK PAYMENT/i)).toBeVisible();
-      await readerPage.getByRole("button", { name: /Simulate Successful Payment/i }).click();
-      await expect(readerPage.getByText(/Signed Receipt Issued/i)).toBeVisible();
-    } finally {
-      await readerCtx.close();
-      await walletCtx.close();
-    }
-  });
-
-  test("8. audit anchor batch -> inclusion proof verifies -> tamper toggle fails", async ({
+  test("2. upload, wallet, and verify pages render cleanly without manual DOB", async ({
     page,
   }) => {
-    await ownerLogin(page);
-    await page.goto("/owner/audit");
-    await expect(page.getByTestId("audit-proof-status")).toContainText("VERIFIED");
-    await page.getByLabel(/Simulate tampering/i).check();
-    await expect(page.getByTestId("audit-proof-status")).toContainText("TAMPER DETECTED");
+    await page.goto("/upload");
+    await expect(
+      page.getByRole("heading", { name: /Upload Document & Save Record/i }),
+    ).toBeVisible();
+    // Ensure manual Date of Birth input was removed
+    await expect(page.locator('input[type="date"]')).toHaveCount(0);
 
-    // Also test public /verify page
+    await page.goto("/wallet");
+    await expect(page.getByRole("heading", { name: /Identity Wallet/i })).toBeVisible();
+    await expect(page.locator("#wallet-search")).toBeVisible();
+
     await page.goto("/verify");
-    await page.getByRole("button", { name: /Load Sample Proof/i }).click();
-    await page.getByRole("button", { name: /Verify Inclusion Proof/i }).click();
-    await expect(page.getByText(/VALID PROOF/i)).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: /Verify Guest Entry/i }),
+    ).toBeVisible();
+  });
+
+  test("3. zero-exposure API lifecycle, suspicious doc block, phone QR Send & Verify, and delete", async ({
+    page,
+    request,
+  }) => {
+    // Suspicious / AI-tampered document must be blocked server-side with HTTP 422
+    const blockedRes = await request.post("/api/records", {
+      data: {
+        username: "Blocked Fake User",
+        docType: "Aadhaar Card",
+        dob: "2000-01-01",
+        authenticityStatus: "suspicious",
+        documentImage: TINY_PNG,
+        faceImage: TINY_PNG,
+      },
+    });
+    expect(blockedRes.status()).toBe(422);
+
+    // Valid adult record creation
+    const createRes = await request.post("/api/records", {
+      data: {
+        username: "Aarav E2E Guest",
+        docType: "Aadhaar Card",
+        dob: "2000-01-15",
+        authenticityStatus: "real",
+        docLast4: "4821",
+        documentImage: TINY_PNG,
+        faceImage: TINY_PNG,
+      },
+    });
+    expect(createRes.status()).toBe(201);
+    const created = await createRes.json();
+    expect(created.ok).toBe(true);
+    expect(created.record.isAdult).toBe(true);
+    for (const secret of ["documentImage", "dob", "age", "docLast4", "faceImage"]) {
+      expect(secret in created.record).toBe(false);
+    }
+    const id = created.record.id as string;
+
+    try {
+      // Search returns safe DTOs only
+      const searchRes = await request.get("/api/records?q=Aarav%20E2E");
+      expect(searchRes.ok()).toBe(true);
+      const searched = await searchRes.json();
+      const found = (searched.records as Array<Record<string, unknown>>).find(
+        (r) => r.id === id,
+      );
+      expect(found).toBeTruthy();
+      for (const secret of ["documentImage", "dob", "age", "docLast4", "faceImage"]) {
+        expect(secret in (found ?? {})).toBe(false);
+      }
+
+      // Dedicated /face endpoint never exposes documentImage or dob
+      const faceRes = await request.get(`/api/records/${id}/face`);
+      expect(faceRes.ok()).toBe(true);
+      const faceJson = await faceRes.json();
+      expect(typeof faceJson.faceImage).toBe("string");
+      expect("documentImage" in faceJson).toBe(false);
+      expect("dob" in faceJson).toBe(false);
+
+      // Returning check-in increments visitCount and issues fresh code
+      const checkinRes = await request.post(`/api/records/${id}/checkin`);
+      expect(checkinRes.ok()).toBe(true);
+      const checkinJson = await checkinRes.json();
+      expect(checkinJson.record.visitCount).toBe(1);
+      const code = checkinJson.record.verifyCode as string;
+
+      // Verify by code hides all sensitive document details
+      const verifyRes = await request.get(`/api/records/verify?code=${encodeURIComponent(code)}`);
+      expect(verifyRes.ok()).toBe(true);
+      const verifyJson = await verifyRes.json();
+      expect(verifyJson.codeExpired).toBe(false);
+      expect(verifyJson.record.isAdult).toBe(true);
+      for (const secret of ["documentImage", "dob", "age", "docLast4", "faceImage"]) {
+        expect(secret in verifyJson.record).toBe(false);
+      }
+
+      // Phone camera QR scan landing (?code=...&auto=1) -> Send & Verify -> PASSED 18+
+      await page.goto(`/verify?code=${encodeURIComponent(code)}&auto=1`);
+      await expect(page.getByText(/Ready to Send & Verify/i)).toBeVisible();
+      await page.getByRole("button", { name: /Send & Verify 18\+/i }).click();
+      await expect(page.getByText(/PASSED — 18\+ VERIFIED/i)).toBeVisible();
+      await expect(page.getByText(/Document Details Protected/i)).toBeVisible();
+    } finally {
+      const delRes = await request.delete(`/api/records/${id}`);
+      expect(delRes.ok()).toBe(true);
+    }
   });
 });
