@@ -36,12 +36,15 @@ export async function GET(
       return NextResponse.json({ ok: false, error: "Not found." }, { status: 404 });
     }
 
-    return NextResponse.json({
-      ok: true,
-      verifyCode: r.verifyCode,
-      codeUsedAt: r.codeUsedAt ?? null,
-      verifiedByPhoneAt: r.verifiedByPhoneAt ?? null,
-    });
+    return NextResponse.json(
+      {
+        ok: true,
+        verifyCode: r.verifyCode,
+        codeUsedAt: r.codeUsedAt ?? null,
+        verifiedByPhoneAt: r.verifiedByPhoneAt ?? null,
+      },
+      { headers: { "Cache-Control": "no-store, max-age=0" } },
+    );
   } catch {
     return NextResponse.json({ ok: false, error: "Status check failed." }, { status: 500 });
   }

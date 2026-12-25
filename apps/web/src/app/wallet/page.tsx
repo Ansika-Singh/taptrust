@@ -103,7 +103,7 @@ function WalletContent() {
     const activeCode = selected.verifyCode;
     const timer = window.setInterval(async () => {
       try {
-        const res = await fetch(`/api/records/${selected.id}/status`);
+        const res = await fetch(`/api/records/${selected.id}/status`, { cache: "no-store" });
         const data = (await res.json()) as {
           ok: boolean;
           verifyCode?: string;
