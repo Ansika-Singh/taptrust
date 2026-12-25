@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
+  extractDobFromText,
+  extractLast4FromText,
+  extractNameFromText,
+} from "./doc-analyzer";
+import {
   buildQrPayload,
   calculateAge,
   formatCountdown,
@@ -66,5 +71,20 @@ describe("identity record helpers", () => {
     expect(formatCountdown(10, 50)).toBe("0:00");
     expect(maskLast4("4821")).toBe("•••• •••• 4821");
     expect(maskLast4(null)).toBe("Not stored");
+  });
+
+  it("extracts DOB, name, and masked last-4 digits from OCR text", () => {
+    const sampleOcr = `
+      Government of India
+      Aarav Rao
+      DOB: 14/03/2004
+      MALE
+      XXXX XXXX 4821
+    `;
+    expect(extractDobFromText(sampleOcr)).toBe("2004-03-14");
+    expect(extractNameFromText(sampleOcr)).toBe("Aarav Rao");
+    expect(extractLast4FromText(sampleOcr)).toBe("4821");
+    expect(extractDobFromText("Year of Birth: 1998")).toBe("1998-01-01");
+    expect(extractDobFromText("no date here")).toBeNull();
   });
 });

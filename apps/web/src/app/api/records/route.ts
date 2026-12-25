@@ -30,7 +30,8 @@ function toPublicDTO(r: typeof schema.identityRecords.$inferSelect): IdentityRec
 const CreateRecordSchema = z.object({
   username: z.string().trim().min(2, "Name must be at least 2 characters").max(80),
   docType: z.enum(DOC_TYPES).default("Aadhaar Card"),
-  dob: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Date of birth must be YYYY-MM-DD"),
+  dob: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Date of birth could not be extracted from document"),
+  authenticityStatus: z.enum(["real", "suspicious"]).default("real"),
   docLast4: z
     .string()
     .trim()
@@ -121,7 +122,21 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const { username, docType, dob, docLast4, documentImage, faceImage } = parsed.data;
+    const { username, docType, dob, authenticityStatus, docLast4, documentImage, faceImage } =
+      parsed.data;
+
+    // Block suspected AI-generated or tampered documents server-side too
+    if (authenticityStatus === "suspicious") {
+      return NextResponse.json(
+        {
+          ok: false,
+          error:
+            "Blocked: this document was flagged as suspected AI-generated or tampered and cannot be saved.",
+        },
+        { status: 422 },
+      );
+    }
+
     const age = calculateAge(dob);
     if (age === null) {
       return NextResponse.json(

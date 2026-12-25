@@ -7,6 +7,8 @@ import {
   Crop,
   ImagePlus,
   Loader2,
+  ShieldAlert,
+  ShieldCheck,
   Sparkles,
   Trash2,
   Upload,
@@ -16,6 +18,10 @@ import {
 } from "lucide-react";
 import { TopNav } from "@/components/TopNav";
 import { Badge } from "@/components/UiBits";
+import {
+  type DocumentAnalysisResult,
+  analyzeUploadedDocument,
+} from "@/lib/doc-analyzer";
 import {
   DOC_TYPES,
   type DocType,
@@ -197,8 +203,10 @@ export default function UploadPage() {
 
   const [username, setUsername] = useState("");
   const [docType, setDocType] = useState<DocType>("Aadhaar Card");
-  const [dob, setDob] = useState("");
+  const [extractedDob, setExtractedDob] = useState<string>("");
   const [docLast4, setDocLast4] = useState("");
+  const [analyzing, setAnalyzing] = useState(false);
+  const [analysis, setAnalysis] = useState<DocumentAnalysisResult | null>(null);
 
   const [documentImage, setDocumentImage] = useState<string>("");
   const [faceImage, setFaceImage] = useState<string>("");
@@ -216,8 +224,9 @@ export default function UploadPage() {
   const [records, setRecords] = useState<IdentityRecordDTO[]>([]);
   const [loadingRecords, setLoadingRecords] = useState(true);
 
-  const derivedAge = dob ? calculateAge(dob) : null;
+  const derivedAge = extractedDob ? calculateAge(extractedDob) : null;
   const derivedAdult = derivedAge !== null && derivedAge >= 18;
+  const isSuspicious = analysis?.verdict === "suspicious";
 
   const loadRecords = useCallback(async () => {
     try {
@@ -256,13 +265,31 @@ export default function UploadPage() {
       return;
     }
     setError(null);
+    setAnalysis(null);
+    setExtractedDob("");
     setCustomFaceOverride(false);
+    setSavedRecord(null);
+    setAnalyzing(true);
     try {
-      const compressed = await compressDataUrl(file, 1000, 0.82);
+      const compressed = await compressDataUrl(file, 1000, 0.85);
       setDocumentImage(compressed);
-      setSavedRecord(null);
+
+      const res = await analyzeUploadedDocument(compressed, file);
+      setAnalysis(res);
+
+      if (res.extractedDob) {
+        setExtractedDob(res.extractedDob);
+      }
+      if (res.suggestedName && !username.trim()) {
+        setUsername(res.suggestedName);
+      }
+      if (res.extractedLast4) {
+        setDocLast4(res.extractedLast4);
+      }
     } catch {
       setError("Could not read the uploaded image. Please try another photo.");
+    } finally {
+      setAnalyzing(false);
     }
   }
 
@@ -277,7 +304,7 @@ export default function UploadPage() {
     }
   }
 
-  function loadDemo(persona: "aarav" | "meera") {
+  function loadDemo(persona: "aarav" | "meera" | "fake") {
     setError(null);
     setSavedRecord(null);
     setCustomFaceOverride(true);
@@ -290,12 +317,23 @@ export default function UploadPage() {
         "#1E3A8A",
       );
       setUsername("Aarav Rao");
-      setDob("2004-03-14");
+      setExtractedDob("2004-03-14");
       setDocType("Aadhaar Card");
       setDocLast4("4821");
       setDocumentImage(sample.doc);
       setFaceImage(sample.face);
-    } else {
+      setAnalysis({
+        verdict: "real",
+        label: "Document Appears Real",
+        reasons: [],
+        extractedDob: "2004-03-14",
+        suggestedName: "Aarav Rao",
+        extractedLast4: "4821",
+        metadataFlags: [],
+        elaAnomaly: false,
+        syntheticTexture: false,
+      });
+    } else if (persona === "meera") {
       const sample = createSyntheticCardDataUrl(
         "Meera Nair",
         "2009-08-22",
@@ -304,11 +342,50 @@ export default function UploadPage() {
         "#7C2D12",
       );
       setUsername("Meera Nair");
-      setDob("2009-08-22");
+      setExtractedDob("2009-08-22");
       setDocType("Aadhaar Card");
       setDocLast4("7390");
       setDocumentImage(sample.doc);
       setFaceImage(sample.face);
+      setAnalysis({
+        verdict: "real",
+        label: "Document Appears Real",
+        reasons: [],
+        extractedDob: "2009-08-22",
+        suggestedName: "Meera Nair",
+        extractedLast4: "7390",
+        metadataFlags: [],
+        elaAnomaly: false,
+        syntheticTexture: false,
+      });
+    } else {
+      const sample = createSyntheticCardDataUrl(
+        "Fake Edited Card",
+        "1999-01-01",
+        "0000",
+        "#991B1B",
+        "#374151",
+      );
+      setUsername("Fake Edited Card");
+      setExtractedDob("1999-01-01");
+      setDocType("Aadhaar Card");
+      setDocLast4("0000");
+      setDocumentImage(sample.doc);
+      setFaceImage(sample.face);
+      setAnalysis({
+        verdict: "suspicious",
+        label: "Suspected AI-Generated / Tampered Document",
+        reasons: [
+          "Image metadata indicates AI generator or editing software (photoshop, canva).",
+          "Compression mismatch detected across regions (possible edited or pasted Date of Birth).",
+        ],
+        extractedDob: "1999-01-01",
+        suggestedName: "Fake Edited Card",
+        extractedLast4: "0000",
+        metadataFlags: ["photoshop", "canva"],
+        elaAnomaly: true,
+        syntheticTexture: false,
+      });
     }
   }
 
@@ -321,12 +398,18 @@ export default function UploadPage() {
       setError("Please upload your document image first.");
       return;
     }
+    if (isSuspicious) {
+      setError("This document is flagged as suspected AI-generated or tampered and cannot be saved.");
+      return;
+    }
     if (!username.trim() || username.trim().length < 2) {
       setError("Please enter your full name (used to search later).");
       return;
     }
-    if (!dob || derivedAge === null) {
-      setError("Please enter a valid date of birth.");
+    if (!extractedDob || derivedAge === null) {
+      setError(
+        "Date of Birth could not be automatically read from this image. Please upload a clearer, sharper photo of the document.",
+      );
       return;
     }
     if (docLast4 && !/^\d{4}$/.test(docLast4.trim())) {
@@ -342,7 +425,8 @@ export default function UploadPage() {
         body: JSON.stringify({
           username: username.trim(),
           docType,
-          dob,
+          dob: extractedDob,
+          authenticityStatus: analysis?.verdict ?? "real",
           docLast4: docLast4.trim(),
           documentImage,
           faceImage: faceImage || documentImage,
@@ -418,6 +502,14 @@ export default function UploadPage() {
             >
               <Sparkles className="h-4 w-4 text-[#8A4B08]" />
               Try Sample (Under 18)
+            </button>
+            <button
+              type="button"
+              onClick={() => loadDemo("fake")}
+              className="tt-btn-danger py-2 text-xs sm:text-sm"
+            >
+              <ShieldAlert className="h-4 w-4" />
+              Try Fake / AI Card
             </button>
           </div>
         </div>
@@ -687,27 +779,59 @@ export default function UploadPage() {
                   </select>
                 </div>
 
-                <div>
-                  <label htmlFor="dob" className="mb-1.5 block text-sm font-medium text-[#141619]">
-                    Date of Birth *
-                  </label>
-                  <input
-                    id="dob"
-                    type="date"
-                    required
-                    value={dob}
-                    onChange={(e) => setDob(e.target.value)}
-                    className="tt-input"
-                  />
-                  {derivedAge !== null ? (
-                    <div className="mt-2">
-                      <Badge tone={derivedAdult ? "teal" : "red"}>
-                        {derivedAdult
-                          ? `18+ Eligible (Age ${derivedAge})`
-                          : `Under 18 (Age ${derivedAge})`}
-                      </Badge>
+                {/* Automatic AI / Tamper Check & OCR Status (No Manual DOB!) */}
+                <div className="rounded-xl border border-[#DFDDD4] bg-[#F9F8F5] p-4">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-semibold uppercase tracking-wider text-[#4A5160]">
+                      Automatic Document Check
+                    </span>
+                    <Badge tone="muted">OCR + Forensic demo</Badge>
+                  </div>
+
+                  {analyzing ? (
+                    <div className="mt-3 flex items-center gap-2 text-sm text-[#4A5160]">
+                      <Loader2 className="h-4 w-4 animate-spin text-[#0F5132]" />
+                      Scanning for AI edits &amp; reading DOB from card…
                     </div>
-                  ) : null}
+                  ) : !documentImage ? (
+                    <p className="mt-2 text-xs text-[#6C7382]">
+                      Upload your ID image first. TapTrust automatically reads the Date of Birth
+                      (no manual typing) and checks if the document looks tampered or AI-generated.
+                    </p>
+                  ) : analysis?.verdict === "suspicious" ? (
+                    <div className="mt-3 rounded-lg border border-[#F3C4C4] bg-[#FEF2F2] p-3 text-[#991B1B]">
+                      <div className="flex items-center gap-2 text-sm font-bold">
+                        <ShieldAlert className="h-4.5 w-4.5 shrink-0" />
+                        Blocked: Suspected AI / Tampered Document
+                      </div>
+                      <ul className="mt-2 space-y-1 text-xs">
+                        {analysis.reasons.map((reason) => (
+                          <li key={reason}>• {reason}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  ) : (
+                    <div className="mt-3 space-y-2">
+                      <div className="flex items-center gap-2 text-sm font-bold text-[#0F5132]">
+                        <ShieldCheck className="h-4.5 w-4.5 shrink-0" />
+                        Document Appears Real
+                      </div>
+                      {derivedAge !== null ? (
+                        <div>
+                          <Badge tone={derivedAdult ? "teal" : "red"}>
+                            {derivedAdult
+                              ? "Auto-Detected: 18+ Eligible"
+                              : "Auto-Detected: Under 18"}
+                          </Badge>
+                        </div>
+                      ) : (
+                        <p className="text-xs font-medium text-[#8A4B08]">
+                          Could not read Date of Birth clearly from this photo. Please upload a
+                          clearer, sharper image of the card.
+                        </p>
+                      )}
+                    </div>
+                  )}
                 </div>
 
                 <div>
@@ -731,7 +855,7 @@ export default function UploadPage() {
 
                 <button
                   type="submit"
-                  disabled={saving || !documentImage}
+                  disabled={saving || analyzing || !documentImage || isSuspicious || !extractedDob}
                   className="tt-btn-primary mt-2 w-full py-3 text-base"
                 >
                   {saving ? (
