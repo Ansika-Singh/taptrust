@@ -76,7 +76,7 @@ export interface GuardSummaryStats {
 }
 
 export function formatSafetySummary(stats: GuardSummaryStats): string {
-  return `${stats.totalRegistered} registered · ${stats.returningGuests} returning (${stats.totalVisits} visits) · ${stats.verifiedByPhone} phone-verified · ${stats.consumedCodes} one-time codes used · 0 documents exposed`;
+  return `${stats.totalRegistered} registered (${stats.adultEligible} are 18+) · ${stats.returningGuests} returning (${stats.totalVisits} visits) · ${stats.verifiedByPhone} phone-verified · ${stats.consumedCodes} one-time codes used · 0 documents exposed`;
 }
 
 export type PolicyCommandResult =
