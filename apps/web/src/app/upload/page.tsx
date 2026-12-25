@@ -158,10 +158,15 @@ export default function UploadPage() {
     setSavedRecord(null);
     setAnalyzing(true);
     try {
-      const compressed = await compressDataUrl(file, 1000, 0.85);
+      // Keep a compact image for storage, but run OCR on a sharp high-res copy
+      // so phone camera photos of ID cards read cleanly.
+      const [compressed, highResForOcr] = await Promise.all([
+        compressDataUrl(file, 1000, 0.85),
+        compressDataUrl(file, 1800, 0.94),
+      ]);
       setDocumentImage(compressed);
 
-      const res = await analyzeUploadedDocument(compressed, file);
+      const res = await analyzeUploadedDocument(highResForOcr, file);
       setAnalysis(res);
 
       if (res.extractedDob) {
@@ -212,6 +217,10 @@ export default function UploadPage() {
       setError(
         "Date of Birth could not be automatically read from this image. Please upload a clearer, sharper photo of the document.",
       );
+      return;
+    }
+    if (derivedAge < 18) {
+      setError("Restricted: Under 18 documents are blocked from 18+ registration.");
       return;
     }
     if (docLast4 && !/^\d{4}$/.test(docLast4.trim())) {
@@ -635,12 +644,17 @@ export default function UploadPage() {
                         </div>
                       ) : null}
                       {derivedAge !== null ? (
-                        <div>
+                        <div className="space-y-1.5">
                           <Badge tone={derivedAdult ? "teal" : "red"}>
                             {derivedAdult
                               ? "Auto-Detected: 18+ Eligible"
-                              : "Auto-Detected: Under 18"}
+                              : "Blocked: Under 18 Restricted"}
                           </Badge>
+                          {!derivedAdult ? (
+                            <p className="text-xs font-semibold text-[#991B1B]">
+                              Under 18 documents are restricted and cannot be saved for 18+ access.
+                            </p>
+                          ) : null}
                         </div>
                       ) : (
                         <p className="text-xs font-medium text-[#8A4B08]">
@@ -698,7 +712,14 @@ export default function UploadPage() {
 
                 <button
                   type="submit"
-                  disabled={saving || analyzing || !documentImage || isSuspicious || !extractedDob}
+                  disabled={
+                    saving ||
+                    analyzing ||
+                    !documentImage ||
+                    isSuspicious ||
+                    !extractedDob ||
+                    (derivedAge !== null && derivedAge < 18)
+                  }
                   className="tt-btn-primary mt-2 w-full py-3 text-base"
                 >
                   {saving ? (

@@ -90,6 +90,7 @@ describe("identity record helpers", () => {
     expect(extractNameFromText(sampleOcr)).toBe("Aarav Rao");
     expect(extractLast4FromText(sampleOcr)).toBe("4821");
     expect(extractDobFromText("Year of Birth: 1998")).toBe("1998-01-01");
+    expect(extractDobFromText("DOB : 14 / O3 / 2OO4")).toBe("2004-03-14");
     expect(extractDobFromText("no date here")).toBeNull();
   });
 

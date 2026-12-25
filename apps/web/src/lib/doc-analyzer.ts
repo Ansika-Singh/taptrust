@@ -41,40 +41,60 @@ const SUSPICIOUS_METADATA_SIGNATURES = [
 ];
 
 /**
+ * Normalize common OCR digit misreads ONLY inside potential date tokens.
+ */
+function fixOcrDigits(raw: string): string {
+  return raw
+    .replace(/[OoQq]/g, "0")
+    .replace(/[Il|!]/g, "1")
+    .replace(/[Ss]/g, "5")
+    .replace(/[Zz]/g, "2")
+    .replace(/[Bb]/g, "8");
+}
+
+/**
  * Extract DOB in YYYY-MM-DD format from OCR text (supports Aadhaar DD/MM/YYYY,
- * DD-MM-YYYY, YYYY-MM-DD, and Year of Birth: YYYY).
+ * DD-MM-YYYY, spaces around slashes, OCR char confusion, YYYY-MM-DD, and YOB: YYYY).
  */
 export function extractDobFromText(text: string): string | null {
   const cleaned = text.replace(/\|/g, "/").replace(/\s+/g, " ");
 
-  // Explicit DOB label first
+  // Pass 1: Explicit DOB label (allows spaces around separators like "14 / 03 / 2004")
   const labeled = cleaned.match(
-    /(?:dob|d\.o\.b|birth|date of birth)[^0-9]{0,12}(\d{2})[/\-.](\d{2})[/\-.](\d{4})/i,
+    /(?:d\s*\.?\s*o\s*\.?\s*b|birth|date\s*of\s*birth|born)[^0-9A-Za-z]{0,14}([0-9OoIlSsZzBb]{1,2})\s*[/\-. ]\s*([0-9OoIlSsZzBb]{1,2})\s*[/\-. ]\s*([0-9OoIlSsZzBb]{4})/i,
   );
   if (labeled) {
-    const [, dd, mm, yyyy] = labeled;
+    const dd = fixOcrDigits(labeled[1]!).padStart(2, "0");
+    const mm = fixOcrDigits(labeled[2]!).padStart(2, "0");
+    const yyyy = fixOcrDigits(labeled[3]!);
     const candidate = `${yyyy}-${mm}-${dd}`;
     if (isPlausibleDob(candidate)) return candidate;
   }
 
-  // General DD/MM/YYYY or DD-MM-YYYY
-  const dmyMatches = [...cleaned.matchAll(/\b(\d{2})[/\-.](\d{2})[/\-.](\d{4})\b/g)];
+  // Pass 2: General DD/MM/YYYY or DD-MM-YYYY (with optional spaces around separator)
+  const dmyMatches = [
+    ...cleaned.matchAll(
+      /\b([0-9OoIlSsZzBb]{2})\s*[/\-.]\s*([0-9OoIlSsZzBb]{2})\s*[/\-.]\s*([0-9OoIlSsZzBb]{4})\b/g,
+    ),
+  ];
   for (const m of dmyMatches) {
-    const [, dd, mm, yyyy] = m;
+    const dd = fixOcrDigits(m[1]!);
+    const mm = fixOcrDigits(m[2]!);
+    const yyyy = fixOcrDigits(m[3]!);
     const candidate = `${yyyy}-${mm}-${dd}`;
     if (isPlausibleDob(candidate)) return candidate;
   }
 
-  // YYYY-MM-DD
-  const ymdMatch = cleaned.match(/\b(\d{4})[/\-.](\d{2})[/\-.](\d{2})\b/);
+  // Pass 3: YYYY-MM-DD
+  const ymdMatch = cleaned.match(/\b(\d{4})\s*[/\-.]\s*(\d{2})\s*[/\-.]\s*(\d{2})\b/);
   if (ymdMatch) {
     const [, yyyy, mm, dd] = ymdMatch;
     const candidate = `${yyyy}-${mm}-${dd}`;
     if (isPlausibleDob(candidate)) return candidate;
   }
 
-  // Year of Birth (older Aadhaar cards only print YOB)
-  const yobMatch = cleaned.match(/(?:year of birth|yob)[^0-9]{0,10}(\d{4})/i);
+  // Pass 4: Year of Birth (older Aadhaar cards only print YOB)
+  const yobMatch = cleaned.match(/(?:year\s*of\s*birth|y\s*\.?\s*o\s*\.?\s*b)[^0-9]{0,12}(\d{4})/i);
   if (yobMatch) {
     const yyyy = yobMatch[1]!;
     const candidate = `${yyyy}-01-01`;
@@ -245,10 +265,61 @@ async function analyzeImageForensics(dataUrl: string): Promise<{
 }
 
 /**
+ * Create a high-contrast grayscale version of a phone camera photo for
+ * dramatically better OCR accuracy on indoor lighting / slightly shadowed ID cards.
+ */
+async function buildOcrPreprocessedCanvas(dataUrl: string): Promise<HTMLCanvasElement> {
+  const img = await loadImage(dataUrl);
+  const srcW = img.naturalWidth || img.width;
+  const srcH = img.naturalHeight || img.height;
+  // Upscale small photos or cap huge photos at 2000px wide for fast, sharp OCR
+  const targetW = Math.min(2000, Math.max(1200, srcW));
+  const scale = targetW / Math.max(1, srcW);
+  const w = Math.round(srcW * scale);
+  const h = Math.round(srcH * scale);
+
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return canvas;
+
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(img, 0, 0, w, h);
+
+  const imgData = ctx.getImageData(0, 0, w, h);
+  const d = imgData.data;
+
+  // Percentile-like min/max stretch (robust to single glare/shadow pixels)
+  let min = 255;
+  let max = 0;
+  for (let i = 0; i < d.length; i += 16) {
+    const g = 0.299 * (d[i] ?? 0) + 0.587 * (d[i + 1] ?? 0) + 0.114 * (d[i + 2] ?? 0);
+    if (g < min) min = g;
+    if (g > max) max = g;
+  }
+  const range = Math.max(32, max - min);
+
+  for (let i = 0; i < d.length; i += 4) {
+    const g = 0.299 * (d[i] ?? 0) + 0.587 * (d[i + 1] ?? 0) + 0.114 * (d[i + 2] ?? 0);
+    // Contrast stretch + mild gamma boost for crisp dark printed DOB text
+    let v = ((g - min) / range) * 255;
+    v = Math.max(0, Math.min(255, (v - 128) * 1.35 + 128));
+    d[i] = v;
+    d[i + 1] = v;
+    d[i + 2] = v;
+  }
+
+  ctx.putImageData(imgData, 0, 0);
+  return canvas;
+}
+
+/**
  * Full document analysis pipeline:
  * 1) Metadata scan for AI generators / editors
  * 2) Browser ELA & texture forensics for possible tampering
- * 3) Real OCR via tesseract.js to extract DOB (no manual DOB typing!)
+ * 3) Multi-pass OCR via tesseract.js (raw high-res + contrast-enhanced grayscale)
  */
 export async function analyzeUploadedDocument(
   dataUrl: string,
@@ -286,17 +357,29 @@ export async function analyzeUploadedDocument(
     }
   }
 
-  // Run real in-browser OCR using tesseract.js
+  // Multi-pass in-browser OCR using tesseract.js
   let ocrText = "";
+  let extractedDob: string | null = null;
   try {
     const Tesseract = await import("tesseract.js");
-    const result = await Tesseract.recognize(dataUrl, "eng");
-    ocrText = result.data?.text ?? "";
+
+    // Pass 1: Enhanced high-contrast grayscale (best for phone photos!)
+    const enhancedCanvas = await buildOcrPreprocessedCanvas(dataUrl);
+    const pass1 = await Tesseract.recognize(enhancedCanvas, "eng");
+    ocrText = pass1.data?.text ?? "";
+    extractedDob = extractDobFromText(ocrText);
+
+    // Pass 2: Fallback to original color image if DOB wasn't detected in pass 1
+    if (!extractedDob) {
+      const pass2 = await Tesseract.recognize(dataUrl, "eng");
+      const text2 = pass2.data?.text ?? "";
+      ocrText = `${ocrText}\n${text2}`;
+      extractedDob = extractDobFromText(text2) ?? extractDobFromText(ocrText);
+    }
   } catch {
     ocrText = "";
   }
 
-  const extractedDob = extractDobFromText(ocrText);
   const suggestedName = extractNameFromText(ocrText);
   const extractedLast4 = extractLast4FromText(ocrText);
 
