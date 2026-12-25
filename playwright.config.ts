@@ -26,10 +26,12 @@ export default defineConfig({
     ? {}
     : {
         webServer: {
-          command: "node apps/web/node_modules/next/dist/bin/next start apps/web --port 3000",
+          command: "pnpm --filter @taptrust/web start",
           url: `${baseURL}/api/health`,
           reuseExistingServer: !process.env.CI,
           timeout: 120_000,
+          stdout: "pipe",
+          stderr: "pipe",
           env: {
             CHAIN_MODE: "simulated",
             PAYMENT_PROVIDER: "mock",
